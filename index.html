@@ -987,8 +987,12 @@ input,select,textarea{max-width:100%}
             </div>
         </form>
         <div style="margin-top:18px;border-top:1px solid #e2e8f0;padding-top:14px">
-            <h4 style="font-weight:700;margin:0 0 10px">Acciones del cliente</h4>
-            <div id="edit-management-actions" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+            <div style="position:relative;display:inline-block">
+                <button type="button" onclick="toggleClientActionsMenu()" aria-haspopup="true" aria-expanded="false" id="edit-actions-toggle" style="padding:10px 14px;border-radius:10px;background:#047857;color:white;font-weight:700;font-size:13px">
+                    ⚙️ Acciones del cliente ▾
+                </button>
+                <div id="edit-management-actions" role="menu" aria-label="Acciones del cliente" style="display:none;position:absolute;left:0;bottom:calc(100% + 6px);z-index:60;min-width:240px;max-width:85vw;max-height:50vh;overflow-y:auto;padding:8px;border:1px solid #a7f3d0;border-radius:12px;background:#fff;box-shadow:0 12px 28px #0002"></div>
+            </div>
         </div>
     </div>
 </div>
@@ -1164,8 +1168,213 @@ input,select,textarea{max-width:100%}
     </svg>
 </a>
 
+<!-- ASISTENTE BÁSICA FABIOLA (sin IA; respuestas y rutas públicas) -->
+<div id="fabiola-widget" class="fixed right-6 bottom-[11rem] z-50 flex flex-col items-end">
+    <div id="fabiola-bienvenida" class="rounded-2xl border border-emerald-200 bg-white p-3 text-left shadow-xl" style="position:absolute;right:0;bottom:calc(100% + 12px);width:min(84vw,310px)">
+        <button type="button" onclick="fabiolaAlternar()" class="pr-6 text-left text-sm leading-5 text-slate-700">
+            <strong class="block text-emerald-800">¡Hola, mor! Soy Fabiola 👋</strong>
+            Te ayudo con lo que necesités sobre la página. Escribime aquí, pues.
+        </button>
+        <button type="button" onclick="event.stopPropagation(); document.getElementById('fabiola-bienvenida').classList.add('hidden')" aria-label="Cerrar saludo" class="absolute right-2 top-2 rounded px-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
+    </div>
+    <section id="fabiola-panel" class="hidden mb-3 w-[min(92vw,360px)] overflow-hidden rounded-2xl border border-emerald-200 bg-white shadow-2xl" aria-label="Chat con Fabiola">
+        <div class="flex items-center justify-between bg-emerald-800 px-4 py-3 text-white">
+            <div><strong class="block text-sm">Fabiola · Conectado2</strong><span class="text-xs text-emerald-100">Asistente virtual</span></div>
+            <button type="button" onclick="fabiolaAlternar()" aria-label="Cerrar chat" class="rounded-lg px-2 py-1 text-white hover:bg-emerald-700">✕</button>
+        </div>
+        <div id="fabiola-mensajes" class="max-h-72 space-y-3 overflow-y-auto bg-slate-50 p-3" aria-live="polite">
+            <div class="max-w-[90%] rounded-2xl rounded-tl-sm bg-white p-3 text-sm text-slate-700 shadow-sm">¡Hola, mor! Soy Fabiola, la asistente de Conectado2. ¿Qué necesitás? Elegí una opción o escribime.</div>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="fabiolaAtajo('precios')" class="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs text-emerald-800">Planes y precios</button>
+                <button type="button" onclick="fabiolaAtajo('factura')" class="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs text-emerald-800">Consultar factura</button>
+                <button type="button" onclick="fabiolaAtajo('servicio')" class="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs text-emerald-800">Cobertura y servicio</button>
+                <button type="button" onclick="fabiolaAtajo('tienda')" class="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs text-emerald-800">Ver tienda</button>
+            </div>
+        </div>
+        <form onsubmit="fabiolaEnviar(event)" class="flex gap-2 border-t bg-white p-3">
+            <label for="fabiola-input" class="sr-only">Escribe tu pregunta</label>
+            <input id="fabiola-input" type="text" autocomplete="off" maxlength="300" placeholder="Escribí tu pregunta…" class="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
+            <button type="submit" aria-label="Enviar mensaje" class="rounded-xl bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-800">Enviar</button>
+        </form>
+    </section>
+    <button type="button" onclick="fabiolaAlternar()" aria-expanded="false" aria-controls="fabiola-panel" class="flex items-center gap-2 rounded-full bg-emerald-800 px-4 py-3 text-sm font-bold text-white shadow-xl transition hover:bg-emerald-900">
+        <span aria-hidden="true">💬</span><span>Fabiola</span>
+    </button>
+</div>
+
 <!-- SCRIPT LÓGICA Y CONEXIÓN -->
 <script>
+    function fabiolaAlternar() {
+        const panel = document.getElementById('fabiola-panel');
+        const boton = document.querySelector('#fabiola-widget > button');
+        const abrir = panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !abrir);
+        boton.setAttribute('aria-expanded', String(abrir));
+        if (abrir) {
+            document.getElementById('fabiola-bienvenida').classList.add('hidden');
+            document.getElementById('fabiola-input').focus();
+        }
+    }
+
+    function fabiolaAgregarMensaje(texto, quien = 'bot') {
+        const lista = document.getElementById('fabiola-mensajes');
+        const burbuja = document.createElement('div');
+        burbuja.className = quien === 'usuario'
+            ? 'ml-auto max-w-[90%] rounded-2xl rounded-tr-sm bg-emerald-700 p-3 text-sm text-white'
+            : 'max-w-[90%] rounded-2xl rounded-tl-sm bg-white p-3 text-sm text-slate-700 shadow-sm';
+        burbuja.textContent = texto;
+        burbuja.style.whiteSpace = 'pre-line';
+        lista.appendChild(burbuja);
+        lista.scrollTop = lista.scrollHeight;
+    }
+
+    function fabiolaAgregarAccion(texto, etiqueta, accion) {
+        const lista = document.getElementById('fabiola-mensajes');
+        const fila = document.createElement('div');
+        fila.className = 'flex flex-wrap gap-2';
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.className = 'rounded-full border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-100';
+        boton.textContent = etiqueta;
+        boton.addEventListener('click', accion);
+        fila.appendChild(boton);
+        lista.appendChild(fila);
+        lista.scrollTop = lista.scrollHeight;
+    }
+
+    function fabiolaIrPortal() {
+        fabiolaAlternar();
+        abrirModalAuthExclusivo('user');
+    }
+
+    function fabiolaPrecioActual(producto) {
+        const precio = Number(producto.precio);
+        const oferta = Number(producto.precio_oferta);
+        return producto.precio_oferta && Number.isFinite(oferta) && oferta > 0 && oferta < precio ? oferta : precio;
+    }
+
+    function fabiolaFormatoPrecio(valor) {
+        return '$' + Number(valor).toLocaleString('es-CO') + ' COP';
+    }
+
+    function fabiolaInfoTarifaMensual() {
+        const fechaAumento = new Date(2027, 0, 24);
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+        const sectorial = 'Las casas que tengan instalada una antena sectorial de Conectado2, según el acuerdo del servicio, tendrán $10.000 de descuento y pagarán $50.000 al mes desde esa fecha.';
+        if (hoy < fechaAumento) {
+            return `Mor, el plan mensual de 20 Mbps cuesta $50.000 hasta el 23 de enero de 2027. Desde el 24 de enero de 2027 quedará en $60.000 al mes. ${sectorial} La instalación cuesta $60.000 por casa.`;
+        }
+        return `Mor, el plan mensual de 20 Mbps cuesta $60.000 al mes desde el 24 de enero de 2027. ${sectorial} La instalación cuesta $60.000 por casa.`;
+    }
+
+    function fabiolaCategoriasDePregunta(texto) {
+        const q = texto.toLowerCase();
+        if (/router/.test(q)) return ['Routers'];
+        if (/celular|telefono|movil/.test(q)) return ['Celulares'];
+        if (/tv\s*box|tvbox/.test(q)) return ['TV Box'];
+        if (/televisor|television|\btv\b/.test(q)) return ['Televisores', 'TV Box'];
+        if (/antena|sectorial/.test(q)) return ['Antenas Ubiquiti'];
+        return null;
+    }
+
+    async function fabiolaPreciosProductos(categorias) {
+        if (!catalogoTiendaCargado) await cargarProductosTienda();
+        const resultado = [];
+        for (const categoria of categorias) {
+            const productos = listaProductosTienda.filter(p =>
+                String(p.categoria || '').trim().toLowerCase() === categoria.toLowerCase()
+                && Number.isFinite(fabiolaPrecioActual(p))
+            );
+            if (productos.length) {
+                const lista = productos.slice(0, 10).map(p => {
+                    const precio = fabiolaPrecioActual(p);
+                    const tieneOferta = Number(p.precio_oferta) > 0 && Number(p.precio_oferta) < Number(p.precio);
+                    return `${p.nombre}: ${fabiolaFormatoPrecio(precio)}${tieneOferta ? ' (precio de oferta)' : ''}`;
+                });
+                resultado.push(`${categoria}:\n- ${lista.join('\n- ')}`);
+            }
+        }
+        return resultado;
+    }
+
+    async function fabiolaAtajo(tipo, textoUsuario = '') {
+        if (textoUsuario) fabiolaAgregarMensaje(textoUsuario, 'usuario');
+        let respuesta = '';
+        let mostrarTienda = false;
+        let mostrarPortal = false;
+        let descargarFactura = false;
+        let mensajesAdicionales = [];
+
+        if (tipo === 'factura' && usuarioActual) {
+            const estado = usuarioActual.estado_pago || 'Pendiente';
+            const periodo = obtenerPeriodoFacturacion();
+            respuesta = `Mor, la factura de ${periodo.mes} de ${periodo.anio} aparece ${estado.toLowerCase()} por ${fabiolaFormatoPrecio(usuarioActual.valor_servicio || 0)}. Si ya pagaste y todavía figura pendiente, escribinos por WhatsApp para revisar el comprobante.`;
+            descargarFactura = true;
+        } else if (tipo === 'factura') {
+            respuesta = 'Mor, para consultar si tu factura aparece pendiente o pagada y descargarla, entrá al Portal de Clientes con tu cédula. Por privacidad, Fabiola solo puede mostrar esos datos después de que hayas ingresado al portal.';
+            mostrarPortal = true;
+        } else if (tipo === 'precios') {
+            const precios = await fabiolaPreciosProductos(['Antenas Ubiquiti', 'Routers', 'Celulares', 'Televisores', 'TV Box']);
+            respuesta = fabiolaInfoTarifaMensual();
+            if (precios.length) mensajesAdicionales = ['Y ve, estos son los precios actuales de los equipos:', ...precios];
+            else mensajesAdicionales = ['En este momento no pude cargar los precios de los equipos. Podés consultar el catálogo completo aquí abajo.'];
+            mostrarTienda = true;
+        } else if (tipo === 'productos') {
+            const categorias = fabiolaCategoriasDePregunta(textoUsuario) || [];
+            const precios = await fabiolaPreciosProductos(categorias);
+            respuesta = precios.length
+                ? '¡Claro, mor! Ya te miro los precios que aparecen ahora en el catálogo.'
+                : 'Ve, no me aparece ningún producto disponible en esa categoría en este momento. Si querés, revisá el catálogo completo o preguntanos por WhatsApp.';
+            if (precios.length) mensajesAdicionales = precios;
+            mostrarTienda = true;
+        } else if (tipo === 'servicio') {
+            respuesta = '¡Con mucho gusto, mor! La instalación depende de que haya cobertura en tu vereda o finca. Mandá la solicitud desde aquí y el equipo de Conectado2 revisa la disponibilidad contigo.';
+        } else if (tipo === 'tienda') {
+            respuesta = '¡Hágale pues! Si me decís qué equipo buscás, te cuento el precio que aparece en el catálogo. También podés abrir la tienda completa aquí abajo.';
+            mostrarTienda = true;
+        } else if (tipo === 'contacto') {
+            respuesta = 'Si preferís hablar con una persona, escribinos por WhatsApp y te ayudamos con mucho gusto.';
+        } else {
+            respuesta = '¡Ve, contame un poquito más qué necesitás y te indico por dónde seguir! Podés preguntarme por el plan, los equipos, la factura o la cobertura.';
+        }
+
+        fabiolaAgregarMensaje(respuesta);
+        mensajesAdicionales.forEach(mensaje => fabiolaAgregarMensaje(mensaje));
+        if (mostrarPortal) fabiolaAgregarAccion('', 'Abrir Portal de Clientes', fabiolaIrPortal);
+        if (descargarFactura) fabiolaAgregarAccion('', 'Descargar factura PDF', () => {
+            const cliente = usuarioActual;
+            fabiolaAlternar();
+            generarPDFFactura(cliente);
+        });
+        if (tipo === 'factura' && usuarioActual) fabiolaAgregarAccion('', 'Hablar por WhatsApp', () => window.open('https://wa.me/573024472764?text=Hola%20Conectado2,%20necesito%20ayuda%20con%20mi%20factura', '_blank', 'noopener'));
+        if (tipo === 'servicio') fabiolaAgregarAccion('', 'Solicitar servicio', () => { fabiolaAlternar(); abrirModalSolicitud(); });
+        if (mostrarTienda) fabiolaAgregarAccion('', 'Ver catálogo completo', () => { fabiolaAlternar(); abrirTiendaPublica(); });
+        if (tipo === 'contacto') fabiolaAgregarAccion('', 'Abrir WhatsApp', () => window.open('https://wa.me/573024472764?text=Hola%20Conectado2,%20necesito%20informaci%C3%B3n', '_blank', 'noopener'));
+    }
+
+    function fabiolaEnviar(event) {
+        event.preventDefault();
+        const entrada = document.getElementById('fabiola-input');
+        const texto = entrada.value.trim();
+        if (!texto) return;
+        entrada.value = '';
+        const normalizado = texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        let tipo = 'general';
+        if (/factur|pague|pago|pagada|pagado|debo|deuda|descarg|comprobante/.test(normalizado)) tipo = 'factura';
+        else if (fabiolaCategoriasDePregunta(normalizado) && /precio|cuanto|cuesta|vale|valor|venden|costo|hay/.test(normalizado)) tipo = 'productos';
+        else if (/precio|cuanto|plan|mensual|megas|costo|instalacion|internet vale|mes vale/.test(normalizado)) tipo = 'precios';
+        else if (/cobertura|vereda|finca|contratar|solicitar|instalar|servicio nuevo/.test(normalizado)) tipo = 'servicio';
+        else if (/tienda|catalogo|producto|comprar|equipo/.test(normalizado)) tipo = 'tienda';
+        else if (/whatsapp|asesor|persona|llamar|contacto/.test(normalizado)) tipo = 'contacto';
+        else if (/hola|buenas|buenos dias|buenas tardes|buenas noches|mor/.test(normalizado)) {
+            fabiolaAgregarMensaje(texto, 'usuario');
+            fabiolaAgregarMensaje('¡Hola, mor! Qué bueno saludarte. ¿Querés consultar tu factura, revisar precios, ver la tienda o pedir el servicio?');
+            return;
+        }
+        fabiolaAtajo(tipo, texto);
+    }
+
     const supabaseUrl = 'https://vebsnjvihcxigmkvcsem.supabase.co';
     const supabaseKey = 'sb_publishable_hTGwIFWA4k9Hp17yq4S9Ig_pey76aob';
     const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
@@ -1174,6 +1383,7 @@ input,select,textarea{max-width:100%}
     let adminActual = null;
     let listaUsuariosGlobal = [];
     let listaProductosTienda = [];
+    let catalogoTiendaCargado = false;
     let listaEquiposRed = [];
     let filtroCobroActual = 'todos';
     let datosExcelPendientes = [];
@@ -1554,6 +1764,7 @@ input,select,textarea{max-width:100%}
     }
 
     function iniciarPanelAdmin(nombreMsg) {
+        document.getElementById('fabiola-widget')?.classList.add('hidden');
         cerrarModalAuth();
         document.getElementById('vista-home-publica').classList.add('hidden');
         document.getElementById('vista-tienda-publica').classList.add('hidden');
@@ -1668,6 +1879,7 @@ input,select,textarea{max-width:100%}
     }
 
 async function cerrarSesion() {
+document.getElementById('fabiola-widget')?.classList.remove('hidden');
 cerrarVistaContrato();
 limpiarVistaContrato();
 document.getElementById('admin-actions-menu').classList.add('hidden');
@@ -2252,11 +2464,21 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         const cedula = String(user.cedula);
         const actions = document.getElementById('edit-management-actions');
         actions.replaceChildren();
+        actions.style.display = 'none';
+        document.getElementById('edit-actions-toggle').setAttribute('aria-expanded', 'false');
         const addAction = (label, callback, danger=false) => {
             const btn=document.createElement('button');
-            btn.type='button'; btn.textContent=label;
-            btn.style.cssText=`padding:9px 12px;border-radius:9px;border:1px solid ${danger?'#fecaca':'#a7f3d0'};background:${danger?'#fef2f2':'#ecfdf5'};color:${danger?'#991b1b':'#065f46'};font-weight:600;font-size:12px`;
-            btn.addEventListener('click',callback);actions.appendChild(btn);
+            btn.type='button'; btn.setAttribute('role','menuitem'); btn.textContent=label;
+            btn.style.cssText=`display:block;width:100%;padding:10px 12px;border:0;border-radius:8px;background:transparent;color:${danger?'#b91c1c':'#334155'};font-weight:600;font-size:13px;text-align:left;cursor:pointer`;
+            btn.addEventListener('mouseenter',()=>btn.style.background=danger?'#fef2f2':'#ecfdf5');
+            btn.addEventListener('mouseleave',()=>btn.style.background='transparent');
+            btn.addEventListener('click', async () => {
+                actions.style.display = 'none';
+                document.getElementById('edit-actions-toggle').setAttribute('aria-expanded', 'false');
+                cerrarModalEditar();
+                await callback();
+            });
+            actions.appendChild(btn);
             return btn;
         };
         let botonPago;
@@ -2274,7 +2496,20 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         addAction('🪪 Ver cédula',()=>abrirModalCedulaAdmin(user));
         addAction('🗑 Eliminar cliente',()=>eliminarUsuario(cedula),true);
     }
-    function cerrarModalEditar() { document.getElementById('modal-editar').classList.add('hidden'); }
+    function toggleClientActionsMenu() {
+        const menu = document.getElementById('edit-management-actions');
+        const boton = document.getElementById('edit-actions-toggle');
+        const abierto = menu.style.display === 'block';
+        menu.style.display = abierto ? 'none' : 'block';
+        boton.setAttribute('aria-expanded', String(!abierto));
+    }
+
+    function cerrarModalEditar() {
+        document.getElementById('modal-editar').classList.add('hidden');
+        const menu = document.getElementById('edit-management-actions');
+        const boton = document.getElementById('edit-actions-toggle');
+        if (menu && boton) { menu.style.display = 'none'; boton.setAttribute('aria-expanded', 'false'); }
+    }
     function autocompletarValorEspecial() {
         const esEspecial = document.getElementById('edit-promocion').value;
         const inputValor = document.getElementById('edit-valor');
@@ -2449,6 +2684,7 @@ cargarDatosAdmin();
         if (error) {
             console.error('No se pudo cargar el catálogo público:', error);
             listaProductosTienda = [];
+            catalogoTiendaCargado = true;
             if (catalogoPublico) {
                 catalogoPublico.innerHTML = '<p class="col-span-3 rounded-xl border border-amber-200 bg-amber-50 p-5 text-center text-amber-900">No se pudo cargar el catálogo. Revisa los permisos de lectura pública de productos en Supabase.</p>';
             }
@@ -2460,6 +2696,7 @@ cargarDatosAdmin();
         }
 
         listaProductosTienda = data || [];
+        catalogoTiendaCargado = true;
         renderTiendaGeneral('catalogo-productos-publico');
         renderTiendaGeneral('catalogo-productos');
         if (adminActual) renderTiendaAdmin();
