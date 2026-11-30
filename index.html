@@ -332,7 +332,7 @@ input,select,textarea{max-width:100%}
 
 <div class="fixed inset-0 -z-10 overflow-hidden">
   <video autoplay muted loop playsinline class="w-full h-full object-cover opacity-60">
-    <source src="https://vebsnjvihcxigmkvcsem.supabase.co/storage/v1/object/public/branding/VIDEO 1.mp4" type="video/mp4">
+    <source src="https://vebsnjvihcxigmkvcsem.supabase.co/storage/v1/object/public/branding/VIDEO.mp4" type="video/mp4">
   </video>
   <div class="absolute inset-0 bg-white/70"></div>
 </div>
@@ -503,7 +503,7 @@ input,select,textarea{max-width:100%}
         <!-- TABLA DE SOLICITUDES NUEVAS -->
         <div id="seccion-admin-solicitudes" class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden hidden">
             <div class="p-4 border-b border-slate-100">
-                <h3 class="font-semibold text-slate-800">Solicitudes Nuevas de Instalación ($100.000)</h3>
+                <h3 class="font-semibold text-slate-800">Solicitudes Nuevas de Instalación ($60.000 por casa)</h3>
                 <p class="text-xs text-slate-500">Agendar fecha de visita y aprobar directamente a la base de datos de activos.</p>
             </div>
             <div class="overflow-x-auto">
@@ -515,6 +515,7 @@ input,select,textarea{max-width:100%}
                                 Solicitante <span id="contador-solicitantes" aria-live="polite" class="ml-1 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-emerald-800">—</span>
                             </th>
                             <th class="p-3">Celular / Wpp</th>
+                            <th class="p-3">Equipos elegidos</th>
                             <th class="p-3">Fecha de Visita Asignada</th>
                             <th class="p-3 text-center">Acciones (Agendar / Pasar a Activo)</th>
                         </tr>
@@ -822,32 +823,56 @@ input,select,textarea{max-width:100%}
         <div class="bg-amber-50 border border-amber-200 text-amber-900 text-xs p-4 rounded-xl space-y-2">
             <p><strong>Condiciones del Servicio:</strong></p>
             <ul class="list-disc pl-4 space-y-1">
-                <li>Costo de instalación: <strong>$100.000 Pesos Colombianos</strong>.</li>
+                <li>Costo de instalación: <strong>$60.000 COP por casa</strong>.</li>
                 <li>El usuario debe recoger al técnico en carretera, a caballo, moto y/o carro se debe agendar visita.</li>
                 <li>Antenas Ubiquiti punto a punto con velocidad desde <strong>10 a 20 Mbps Máximo</strong>.</li>
-                <li>Los equipos instalados son responsabilidad del usuario; cualquier daño debe ser cubierto por el mismo cliente ya que no se cobra por los equipos en la tienda puede ver el valor de cada uno.</li>
+                <li>El cliente asumirá el costo total de la antena y el router; sus valores se informarán y cobrarán aparte de la instalación. Los equipos seguirán siendo propiedad de Conectado2 y se entregan en comodato. Si se dañan, Conectado2 los revisará y repondrá sin cobrar nuevamente el equipo.</li>
                 <li>Te recordamos que nuestro servicio está sujeto a disponibilidad, ya que actualmente no contamos con cobertura en todas las zonas. Sin embargo, estamos trabajando continuamente en la expansión de nuestra infraestructura para que muy pronto tú también puedas conectarte y disfrutar de nuestro servicio. ¡Gracias por tu comprensión!</li>
             </ul>
         </div>
-        <form onsubmit="enviarNuevaSolicitudLibre(event)" class="space-y-3">
-            <div class="grid grid-cols-2 gap-3">
-                <div><label class="block text-xs font-semibold">Cédula</label><input type="text" id="sol-cedula" required class="w-full px-3 py-2 border rounded-lg text-sm"></div>
-                <div><label class="block text-xs font-semibold">Celular</label><input type="text" id="sol-celular" required class="w-full px-3 py-2 border rounded-lg text-sm"></div>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-                <div><label class="block text-xs font-semibold">Nombres</label><input type="text" id="sol-nombre" required class="w-full px-3 py-2 border rounded-lg text-sm"></div>
-                <div><label class="block text-xs font-semibold">Apellidos</label><input type="text" id="sol-apellido" required class="w-full px-3 py-2 border rounded-lg text-sm"></div>
-            </div>
-            <div><label class="block text-xs font-semibold">Correo</label><input type="email" id="sol-correo" class="w-full px-3 py-2 border rounded-lg text-sm"></div>
-            
-            <div class="flex items-center gap-2 pt-2">
-                <input type="checkbox" id="sol-acepto" required class="w-4 h-4 text-emerald-600">
-                <label for="sol-acepto" class="text-xs">Acepto condiciones de instalación y responsabilidad de equipos.</label>
-            </div>
-            <div class="flex justify-end space-x-3 pt-3 border-t">
-                <button type="button" onclick="cerrarModalSolicitud()" class="px-4 py-2 bg-slate-100 rounded-lg text-sm">Cancelar</button>
-                <button id="btn-enviar-sol" type="submit" class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold">Enviar Solicitud</button>
-            </div>
+        <form id="form-solicitud-servicio" onsubmit="enviarNuevaSolicitudLibre(event)" class="space-y-3">
+            <fieldset id="solicitud-paso-datos" class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-semibold">Cédula</label><input type="text" id="sol-cedula" required class="w-full px-3 py-2 border rounded-lg text-sm"></div>
+                    <div><label class="block text-xs font-semibold">Celular</label><input type="text" id="sol-celular" required class="w-full px-3 py-2 border rounded-lg text-sm"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-semibold">Nombres</label><input type="text" id="sol-nombre" required class="w-full px-3 py-2 border rounded-lg text-sm"></div>
+                    <div><label class="block text-xs font-semibold">Apellidos</label><input type="text" id="sol-apellido" required class="w-full px-3 py-2 border rounded-lg text-sm"></div>
+                </div>
+                <div><label class="block text-xs font-semibold">Correo</label><input type="email" id="sol-correo" class="w-full px-3 py-2 border rounded-lg text-sm"></div>
+                <div class="flex items-center gap-2 pt-2">
+                    <input type="checkbox" id="sol-acepto" required class="w-4 h-4 text-emerald-600">
+                    <label for="sol-acepto" class="text-xs">Confirmo que leí y acepto las condiciones del servicio.</label>
+                </div>
+                <div class="flex justify-end space-x-3 pt-3 border-t">
+                    <button type="button" onclick="cerrarModalSolicitud()" class="px-4 py-2 bg-slate-100 rounded-lg text-sm">Cancelar</button>
+                    <button id="btn-continuar-sol" type="submit" class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold">Continuar a elegir equipos</button>
+                </div>
+            </fieldset>
+            <section id="solicitud-paso-equipos" class="hidden space-y-4">
+                <div>
+                    <h4 class="font-bold text-slate-900">Elige los equipos para tu instalación</h4>
+                    <p class="text-xs text-slate-600">Selecciona una antena. Los precios se toman del catálogo actual de Conectado2.</p>
+                </div>
+                <div>
+                    <h5 class="text-sm font-semibold text-slate-800 mb-2">Antena <span class="text-red-600">(obligatoria)</span></h5>
+                    <div id="solicitud-opciones-antena" class="grid grid-cols-1 gap-2"></div>
+                </div>
+                <div>
+                    <h5 class="text-sm font-semibold text-slate-800 mb-2">Router <span class="text-slate-500 font-normal">(opcional)</span></h5>
+                    <div id="solicitud-opciones-router" class="grid grid-cols-1 gap-2"></div>
+                </div>
+                <div id="solicitud-resumen-equipos" class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950" aria-live="polite"></div>
+                <p class="text-xs text-slate-600">No se realiza ningún pago en esta página. Un agente se comunicará contigo para coordinar la compra de los equipos, acordar la consignación y programar la visita.</p>
+                <div class="flex flex-wrap justify-between gap-2 pt-3 border-t">
+                    <button type="button" onclick="volverSolicitudDatos()" class="px-4 py-2 bg-slate-100 rounded-lg text-sm">Volver a mis datos</button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="cerrarModalSolicitud()" class="px-4 py-2 bg-slate-100 rounded-lg text-sm">Cancelar</button>
+                        <button id="btn-enviar-sol" type="submit" class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold">Enviar solicitud</button>
+                    </div>
+                </div>
+            </section>
         </form>
     </div>
 </div>
@@ -1673,36 +1698,172 @@ history.replaceState(null, '', window.location.pathname + window.location.search
 }
 }
 
-    function abrirModalSolicitud() { document.getElementById('modal-solicitud').classList.add('flex'); document.getElementById('modal-solicitud').classList.remove('hidden'); }
-    function cerrarModalSolicitud() { document.getElementById('modal-solicitud').classList.add('hidden'); }
+    function abrirModalSolicitud() {
+        const modal = document.getElementById('modal-solicitud');
+        modal.classList.add('flex');
+        modal.classList.remove('hidden');
+        volverSolicitudDatos();
+    }
+
+    function cerrarModalSolicitud() {
+        const modal = document.getElementById('modal-solicitud');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        const datosPaso = document.getElementById('solicitud-paso-datos');
+        const equiposPaso = document.getElementById('solicitud-paso-equipos');
+        datosPaso.disabled = false;
+        datosPaso.classList.remove('hidden');
+        equiposPaso.classList.add('hidden');
+        document.getElementById('btn-continuar-sol').textContent = 'Continuar a elegir equipos';
+        const btnEnviar = document.getElementById('btn-enviar-sol');
+        btnEnviar.disabled = false;
+        btnEnviar.textContent = 'Enviar solicitud';
+    }
+
+    function volverSolicitudDatos() {
+        const datosPaso = document.getElementById('solicitud-paso-datos');
+        datosPaso.disabled = false;
+        datosPaso.classList.remove('hidden');
+        document.getElementById('solicitud-paso-equipos').classList.add('hidden');
+        document.getElementById('btn-continuar-sol').textContent = 'Continuar a elegir equipos';
+    }
+
+    function escaparHtmlSolicitud(valor) {
+        return String(valor ?? '').replace(/[&<>"']/g, caracter => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[caracter]);
+    }
+
+    function precioActualProducto(producto) {
+        const precio = Number(producto.precio);
+        const oferta = Number(producto.precio_oferta);
+        return producto.precio_oferta && oferta > 0 && oferta < precio ? oferta : precio;
+    }
+
+    function renderOpcionesEquiposSolicitud() {
+        const antenas = listaProductosTienda.filter(p =>
+            String(p.categoria || '').trim().toLowerCase() === 'antenas ubiquiti' && Number.isFinite(precioActualProducto(p))
+        );
+        const routers = listaProductosTienda.filter(p =>
+            String(p.categoria || '').trim().toLowerCase() === 'routers' && Number.isFinite(precioActualProducto(p))
+        );
+        const contAntenas = document.getElementById('solicitud-opciones-antena');
+        const contRouters = document.getElementById('solicitud-opciones-router');
+        const formatoPrecio = valor => '$' + Number(valor).toLocaleString('es-CO') + ' COP';
+
+        contAntenas.innerHTML = antenas.map(p => {
+            const precio = precioActualProducto(p);
+            return `<label class="flex items-center gap-3 rounded-xl border border-slate-200 p-3 cursor-pointer hover:border-emerald-400 hover:bg-emerald-50">
+                <input type="radio" name="sol-antena" value="${escaparHtmlSolicitud(p.id)}" required class="h-4 w-4 accent-emerald-600">
+                <span class="min-w-0 flex-1"><strong class="block text-sm text-slate-900">${escaparHtmlSolicitud(p.nombre)}</strong><span class="text-xs text-slate-500">${escaparHtmlSolicitud(p.descripcion || 'Antena para instalación de internet rural')}</span></span>
+                <strong class="whitespace-nowrap text-sm text-emerald-700">${formatoPrecio(precio)}</strong>
+            </label>`;
+        }).join('') || '<p class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">No hay antenas disponibles en el catálogo. Comunícate con Conectado2 para continuar.</p>';
+
+        const opcionNoRouter = `<label class="flex items-center gap-3 rounded-xl border border-slate-200 p-3 cursor-pointer hover:border-emerald-400 hover:bg-emerald-50">
+            <input type="radio" name="sol-router" value="" checked class="h-4 w-4 accent-emerald-600">
+            <span class="flex-1"><strong class="block text-sm text-slate-900">No necesito router</strong><span class="text-xs text-slate-500">Ya tengo uno o no deseo solicitarlo.</span></span>
+            <strong class="text-sm text-slate-600">$0 COP</strong>
+        </label>`;
+        contRouters.innerHTML = opcionNoRouter + routers.map(p => {
+            const precio = precioActualProducto(p);
+            return `<label class="flex items-center gap-3 rounded-xl border border-slate-200 p-3 cursor-pointer hover:border-emerald-400 hover:bg-emerald-50">
+                <input type="radio" name="sol-router" value="${escaparHtmlSolicitud(p.id)}" class="h-4 w-4 accent-emerald-600">
+                <span class="min-w-0 flex-1"><strong class="block text-sm text-slate-900">${escaparHtmlSolicitud(p.nombre)}</strong><span class="text-xs text-slate-500">${escaparHtmlSolicitud(p.descripcion || 'Router Wi-Fi')}</span></span>
+                <strong class="whitespace-nowrap text-sm text-emerald-700">${formatoPrecio(precio)}</strong>
+            </label>`;
+        }).join('');
+
+        document.querySelectorAll('#solicitud-paso-equipos input[type="radio"]').forEach(input => {
+            input.addEventListener('change', actualizarResumenEquiposSolicitud);
+        });
+        actualizarResumenEquiposSolicitud();
+    }
+
+    function equiposElegidosSolicitud() {
+        const elegidos = [];
+        for (const nombre of ['sol-antena', 'sol-router']) {
+            const opcion = document.querySelector(`input[name="${nombre}"]:checked`);
+            if (!opcion || !opcion.value) continue;
+            const producto = listaProductosTienda.find(p => String(p.id) === String(opcion.value));
+            if (producto) elegidos.push({
+                id: producto.id,
+                nombre: String(producto.nombre || ''),
+                categoria: String(producto.categoria || ''),
+                precio: precioActualProducto(producto)
+            });
+        }
+        return elegidos;
+    }
+
+    function actualizarResumenEquiposSolicitud() {
+        const seleccionados = equiposElegidosSolicitud();
+        const totalEquipos = seleccionados.reduce((total, p) => total + Number(p.precio || 0), 0);
+        const formato = valor => '$' + Number(valor).toLocaleString('es-CO') + ' COP';
+        const equipoResumen = seleccionados.length
+            ? seleccionados.map(p => `<div>${escaparHtmlSolicitud(p.nombre)}: <strong>${formato(p.precio)}</strong></div>`).join('')
+            : '<div>Selecciona una antena para ver el estimado.</div>';
+        document.getElementById('solicitud-resumen-equipos').innerHTML = `${equipoResumen}
+            <div class="mt-2 border-t border-emerald-200 pt-2">Equipos: <strong>${formato(totalEquipos)}</strong></div>
+            <div>Instalación por casa: <strong>${formato(60000)}</strong></div>
+            <div class="mt-1 text-base">Total estimado: <strong>${formato(totalEquipos + 60000)}</strong></div>`;
+    }
 
     async function enviarNuevaSolicitudLibre(e) {
         e.preventDefault();
-        const btn = document.getElementById('btn-enviar-sol'); 
-        btn.disabled = true; 
-        btn.innerText = 'Enviando...';
-        
+        const datosPaso = document.getElementById('solicitud-paso-datos');
+        const equiposPaso = document.getElementById('solicitud-paso-equipos');
+        const formulario = e.currentTarget;
+
+        if (equiposPaso.classList.contains('hidden')) {
+            const btnContinuar = document.getElementById('btn-continuar-sol');
+            btnContinuar.disabled = true;
+            btnContinuar.textContent = 'Cargando tienda…';
+            try {
+                const productos = await cargarProductosTienda();
+                const antenas = (productos || []).filter(p => String(p.categoria || '').trim().toLowerCase() === 'antenas ubiquiti');
+                if (!antenas.length) throw new Error('No hay antenas disponibles en la tienda. Comunícate con Conectado2 para continuar.');
+                renderOpcionesEquiposSolicitud();
+                datosPaso.disabled = true;
+                datosPaso.classList.add('hidden');
+                equiposPaso.classList.remove('hidden');
+            } catch (err) {
+                alert(err.message || 'No se pudo cargar el catálogo de equipos.');
+            } finally {
+                btnContinuar.disabled = false;
+                btnContinuar.textContent = 'Continuar a elegir equipos';
+            }
+            return;
+        }
+
+        const seleccionados = equiposElegidosSolicitud();
+        if (!seleccionados.some(p => String(p.categoria).trim().toLowerCase() === 'antenas ubiquiti')) {
+            alert('Selecciona una antena para continuar.');
+            return;
+        }
+        const btn = document.getElementById('btn-enviar-sol');
+        btn.disabled = true;
+        btn.textContent = 'Enviando solicitud…';
         try {
             const sol = {
-                cedula: document.getElementById('sol-cedula').value.trim(), 
-                nombre: document.getElementById('sol-nombre').value.trim(), 
+                cedula: document.getElementById('sol-cedula').value.trim(),
+                nombre: document.getElementById('sol-nombre').value.trim(),
                 apellido: document.getElementById('sol-apellido').value.trim(),
                 celular: document.getElementById('sol-celular').value.trim(),
                 correo: document.getElementById('sol-correo').value.trim(),
+                equipos_seleccionados: seleccionados,
                 estado: 'Pendiente'
             };
-
             const { error } = await supabaseClient.from('solicitudes_nuevas').insert([sol]);
             if (error) throw error;
-
-            alert('¡Solicitud enviada con éxito! Nos pondremos en contacto.'); 
+            alert('¡Solicitud recibida! Un agente de Conectado2 se comunicará contigo para coordinar la compra de los equipos, acordar la consignación y programar la visita. No realices pagos desde esta página. ¡Saludos!');
+            formulario.reset();
             cerrarModalSolicitud();
-            e.target.reset();
-        } catch(err) { 
-            alert('Error al enviar la solicitud: ' + err.message); 
-        } finally { 
-            btn.disabled = false; 
-            btn.innerText = 'Enviar Solicitud'; 
+        } catch(err) {
+            alert('Error al enviar la solicitud: ' + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Enviar solicitud';
         }
     }
 
@@ -1820,13 +1981,29 @@ history.replaceState(null, '', window.location.pathname + window.location.search
     }
 
     async function cambiarEstadoPago(cedula, nuevoEstado) {
-        if(!verificarPermisoEsteban('editar')) return;
-        const { error } = await supabaseClient.from('usuarios_conectado2').update({ estado_pago: nuevoEstado }).eq('cedula', cedula);
-        if(error) { alert('⚠️ Error al actualizar estado de pago: ' + error.message); return; }
-        const user = listaUsuariosGlobal.find(u => u.cedula === cedula);
+        if(!verificarPermisoEsteban('editar')) return false;
+        const { data, error } = await supabaseClient
+            .from('usuarios_conectado2')
+            .update({ estado_pago: nuevoEstado })
+            .eq('cedula', String(cedula))
+            .select('cedula')
+            .maybeSingle();
+        if(error) {
+            alert('⚠️ Error al actualizar estado de pago: ' + error.message);
+            return false;
+        }
+        if(!data) {
+            alert('No se encontró el cliente para actualizar su estado de pago.');
+            return false;
+        }
+        const user = listaUsuariosGlobal.find(u => String(u.cedula) === String(cedula));
         if(user) user.estado_pago = nuevoEstado;
         actualizarContadoresFiltros();
         renderTablaAdmin();
+        alert(nuevoEstado === 'Pagado'
+            ? 'Se marcó como pagado exitosamente.'
+            : 'El pago quedó marcado como pendiente.');
+        return true;
     }
 
     async function cambiarEstadoServicio(cedula, nuevoEstado) {
@@ -1944,6 +2121,17 @@ history.replaceState(null, '', window.location.pathname + window.location.search
 
     let ultimaConsultaSolicitudes = 0;
     let filasSolicitudesRenderizadas;
+    function resumenEquiposSolicitudAdmin(valor) {
+        let items = valor;
+        if (typeof items === 'string') {
+            try { items = JSON.parse(items); } catch (_) { items = []; }
+        }
+        if (!Array.isArray(items) || !items.length) return '<span class="text-slate-400">Sin equipos indicados</span>';
+        const formato = importe => '$' + Number(importe || 0).toLocaleString('es-CO') + ' COP';
+        const total = items.reduce((sum, item) => sum + Number(item.precio || 0), 0);
+        return `<div class="space-y-1">${items.map(item => `<div>${escaparHtmlSolicitud(item.nombre)} <span class="font-semibold">${formato(item.precio)}</span></div>`).join('')}<div class="border-t pt-1 font-bold text-emerald-700">Equipos: ${formato(total)}</div><div class="text-slate-500">Instalación aparte: ${formato(60000)}</div></div>`;
+    }
+
     async function cargarSolicitudesNuevasAdmin() {
         if (!adminActual) return;
         const consulta = ++ultimaConsultaSolicitudes;
@@ -1958,7 +2146,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         contador.textContent = (count ?? data.length).toLocaleString('es-CO');
 
         const filas = data.length === 0
-            ? '<tr><td colspan="5" class="p-4 text-center text-slate-400">No hay solicitudes nuevas pendientes.</td></tr>'
+            ? '<tr><td colspan="6" class="p-4 text-center text-slate-400">No hay solicitudes nuevas pendientes.</td></tr>'
             : data.map(s => `
                 <tr class="hover:bg-slate-50 border-b border-slate-100">
                     <td class="p-3">
@@ -1967,6 +2155,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
                     </td>
                     <td class="p-3 font-medium">${s.nombre} ${s.apellido} (${s.cedula})</td>
                     <td class="p-3">${s.celular}</td>
+                    <td class="p-3 text-xs">${resumenEquiposSolicitudAdmin(s.equipos_seleccionados)}</td>
                     <td class="p-3 font-semibold text-emerald-700">${s.fecha_visita ? new Date(s.fecha_visita).toLocaleString() : '<span class="text-amber-600 font-normal">Sin fecha</span>'}</td>
                     <td class="p-3 text-center space-x-2">
                         <button onclick='abrirModalAgendarVisita("${s.cedula}")' class="bg-emerald-700 text-white px-3 py-1 rounded text-xs font-semibold">📅 Visita</button>
@@ -2015,6 +2204,9 @@ history.replaceState(null, '', window.location.pathname + window.location.search
                 cantidad_megas: '20 Mbps',
                 fecha_corte: '24',
                 promocion: 'No',
+                solicitud_tienda: Array.isArray(solicitud.equipos_seleccionados)
+                    ? solicitud.equipos_seleccionados.map(item => `${item.nombre} ($${Number(item.precio || 0).toLocaleString('es-CO')})`).join(' + ')
+                    : '',
                 aprobado: true
             };
 
@@ -2065,11 +2257,17 @@ history.replaceState(null, '', window.location.pathname + window.location.search
             btn.type='button'; btn.textContent=label;
             btn.style.cssText=`padding:9px 12px;border-radius:9px;border:1px solid ${danger?'#fecaca':'#a7f3d0'};background:${danger?'#fef2f2':'#ecfdf5'};color:${danger?'#991b1b':'#065f46'};font-weight:600;font-size:12px`;
             btn.addEventListener('click',callback);actions.appendChild(btn);
+            return btn;
         };
-        addAction(user.estado_pago === 'Pagado'?'↩ Marcar pendiente':'💵 Marcar pagado',()=>cambiarEstadoPago(cedula,user.estado_pago==='Pagado'?'Pendiente':'Pagado'));
-        addAction('Agregar PDF a Drive', () => window.abrirDriveCliente(user, 'factura'));
-        addAction('Crear o abrir carpeta en Drive', () => window.abrirDriveCliente(user, 'carpeta'));
-        addAction('Subir comprobante', () => window.abrirDriveCliente(user, 'comprobante'));
+        let botonPago;
+        botonPago = addAction(user.estado_pago === 'Pagado'?'↩ Marcar pendiente':'💵 Marcar pagado', async () => {
+            const nuevoEstado = user.estado_pago === 'Pagado' ? 'Pendiente' : 'Pagado';
+            const actualizado = await cambiarEstadoPago(cedula, nuevoEstado);
+            if (actualizado) {
+                user.estado_pago = nuevoEstado;
+                botonPago.textContent = nuevoEstado === 'Pagado' ? '↩ Marcar pendiente' : '💵 Marcar pagado';
+            }
+        });
         addAction('📲 Factura WhatsApp',()=>enviarFacturaWhatsApp(cedula));
         addAction('⭐ Tarifa especial / normal',()=>cambiarTarifaEspecial(cedula,!(user.promocion==='Sí')));
         addAction(user.estado_servicio==='Suspendido'?'✅ Reactivar':'🚫 Suspender',()=>cambiarEstadoServicio(cedula,user.estado_servicio==='Suspendido'?'Activo':'Suspendido'));
@@ -2258,13 +2456,14 @@ cargarDatosAdmin();
             if (catalogoCliente) {
                 catalogoCliente.innerHTML = '<p class="col-span-3 py-6 text-center text-slate-500">No se pudo cargar el catálogo.</p>';
             }
-            return;
+            return [];
         }
 
         listaProductosTienda = data || [];
         renderTiendaGeneral('catalogo-productos-publico');
         renderTiendaGeneral('catalogo-productos');
         if (adminActual) renderTiendaAdmin();
+        return listaProductosTienda;
     }
 
     let categoriaActualTienda = 'Todas';
@@ -2622,7 +2821,7 @@ Velocidad contratada: {{plan}}
 
 Valor mensual: {{tarifa}}, impuestos incluidos cuando corresponda.
 
-Costo de instalación: $100.000 COP, según las condiciones comerciales informadas y aceptadas.
+Costo de instalación: $60.000 COP por casa. Este valor es independiente del costo total de la antena y el router, que será informado y cobrado aparte al CLIENTE.
 
 Periodo de facturación: Mensual.
 
@@ -2643,7 +2842,7 @@ Cableado y accesorios suministrados.
 Router, cuando sea proporcionado por CONECTADO2.
 
 Otros elementos detallados en el acta de instalación.
-** Los equipos entregados en comodato son propiedad exclusiva de CONECTADO2 y no se consideran vendidos al CLIENTE.
+** El CLIENTE asumirá el costo total informado para la antena y el router. Este pago no transfiere la propiedad: los equipos seguirán siendo propiedad exclusiva de CONECTADO2 y se entregarán en comodato mientras se preste el servicio.
 La entrega deberá quedar registrada mediante un inventario o acta con la identificación y el estado de los equipos.
 
 5. RESPONSABILIDADES DEL CLIENTE SOBRE LOS EQUIPOS
@@ -2661,10 +2860,7 @@ Informar oportunamente sobre fallas, daños, pérdidas o anomalías.
 Permitir el acceso previamente coordinado al personal autorizado para mantenimiento, revisión o retiro.
 
 Adoptar medidas razonables para proteger los equipos de daños evitables.
-** Responsabilidad económica por daños:
-Cuando se compruebe que un equipo sufrió daños por uso indebido, manipulación no autorizada, negligencia o actuación atribuible al CLIENTE, este deberá asumir el costo razonable y debidamente sustentado de su reparación o reposición.
-Antes de efectuar cualquier cobro, CONECTADO2 deberá informar al CLIENTE el diagnóstico, la causa del daño y el valor correspondiente.
-** El CLIENTE no será responsable automáticamente por fallas de fabricación, desgaste normal, defectos de instalación, daños imputables a CONECTADO2 o acontecimientos de fuerza mayor que no le sean atribuibles.
+En caso de daño o falla de la antena o el router, el CLIENTE deberá reportarlo y permitir la revisión técnica. CONECTADO2 realizará el diagnóstico y repondrá el equipo afectado sin cobrar nuevamente el valor del equipo de reemplazo.
 
 6. OBLIGACIONES DE CONECTADO2
 
@@ -3214,12 +3410,12 @@ document.addEventListener("DOMContentLoaded", async () => {
             </ul>
         </section>
         <section>
-            <h3 style="font-size:1rem;font-weight:700;margin:1.25rem 0 .4rem;">3. Propiedad de los Equipos (Comodato) y Responsabilidad por Daños</h3>
+            <h3 style="font-size:1rem;font-weight:700;margin:1.25rem 0 .4rem;">3. Propiedad de los Equipos, Costos y Reposición</h3>
             <ul style="list-style:disc;padding-left:1.4rem;">
-                <li style="margin-bottom:.5rem;">Todos los equipos instalados para la prestación del servicio —incluyendo <strong>antenas receptoras Ubiquiti</strong> (LiteBeam, NanoStation u otras referencias), fuentes PoE, mástiles, cableado exterior y <strong>routers Wi-Fi</strong> (TP-Link u otras marcas)— son y seguirán siendo <strong>propiedad exclusiva de Conectado2</strong>, entregados al Cliente únicamente en calidad de <strong>comodato (préstamo de uso)</strong> mientras el servicio se encuentre activo.</li>
-                <li style="margin-bottom:.5rem;">Queda estrictamente prohibido vender, empeñar, trasladar de vivienda sin autorización, abrir o manipular internamente los equipos. Al finalizar el contrato, el Cliente deberá devolver la totalidad de los equipos en buen estado.</li>
-                <li style="margin-bottom:.5rem;"><strong>Cobertura de daños físicos y eléctricos:</strong> El Cliente es responsable del cuidado y custodia de los equipos dentro de su propiedad. Cualquier daño físico, golpe, caída, humedad por mala ubicación interior, manipulación indebida o daño eléctrico (incluyendo quemaduras por tormentas eléctricas al no desconectar los equipos de la corriente durante tempestades) <strong>deberá ser cubierto en su totalidad (100%) por el Cliente</strong>.</li>
-                <li style="margin-bottom:.5rem;"><strong>Valores de reposición:</strong> En caso de daño total, pérdida o robo de cualquiera de los dispositivos, el Cliente deberá asumir el valor comercial de reposición del equipo afectado, el cual puede ser consultado y verificado en cualquier momento directamente en nuestra página web oficial en la sección de tarifas y equipos.</li>
+                <li style="margin-bottom:.5rem;">El Cliente asumirá el costo total de la antena y el router, cuyos valores serán informados y cobrados por separado del costo de instalación de <strong>$60.000 COP por casa</strong>. El pago de estos equipos no transfiere su propiedad: las antenas receptoras Ubiquiti, fuentes PoE, mástiles, cableado exterior y routers Wi-Fi seguirán siendo <strong>propiedad de Conectado2</strong> y se entregan en <strong>comodato (préstamo de uso)</strong> mientras el servicio se encuentre activo.</li>
+                <li style="margin-bottom:.5rem;">Queda prohibido vender, empeñar, trasladar sin autorización, abrir o manipular internamente los equipos. El Cliente debe cuidarlos, usarlos para el servicio contratado e informar oportunamente cualquier falla o daño.</li>
+                <li style="margin-bottom:.5rem;">En caso de daño o falla de la antena o el router, Conectado2 realizará una revisión técnica y repondrá el equipo afectado <strong>sin cobrar nuevamente el costo del equipo de reemplazo</strong>.</li>
+                <li style="margin-bottom:.5rem;">Al finalizar el contrato, el Cliente deberá coordinar la devolución de los equipos entregados en comodato.</li>
             </ul>
         </section>
         <section>
@@ -3233,509 +3429,5 @@ document.addEventListener("DOMContentLoaded", async () => {
     </div>
 </dialog>
 
-<dialog id="documentos-drive" aria-labelledby="titulo-documentos-drive"
-    style="margin:auto;width:min(92vw,520px);padding:24px;border:0;border-radius:12px;background:white;color:#334155;">
-    <form method="dialog" style="float:right;"><button>Cerrar</button></form>
-    <h2 id="titulo-documentos-drive" style="font-size:1.25rem;font-weight:700;">Documentos</h2>
-    <p style="margin:12px 0;">Elige una carpeta privada en Google Drive y selecciona el documento que deseas subir.</p>
-    <button id="elegir-carpeta-drive" type="button" class="bg-emerald-700 text-white px-3 py-2 rounded-lg">Elegir carpeta en Drive</button>
-    <p id="carpeta-drive" style="margin:8px 0;">Ninguna carpeta seleccionada.</p>
-    <fieldset style="margin:12px 0;padding:12px;border:1px solid #cbd5e1;border-radius:8px;">
-        <legend>Facturas y comprobantes por cliente</legend>
-        <p id="cliente-drive-actual"></p>
-        <label>Carpeta de facturación <button type="button" id="raiz-facturas">Elegir en Drive</button></label>
-        <p id="nombre-raiz-facturas">Sin carpeta de facturación</p>
-        <label>Mes <input type="month" id="mes-facturas"></label>
-        <label id="selector-cliente-drive">Cliente <select id="cliente-facturas"></select></label>
-        <button type="button" id="abrir-carpeta-cliente-drive">Crear o abrir carpeta del cliente</button>
-        <div class="flex flex-wrap gap-2">
-            <button type="button" id="guardar-factura-drive">Guardar factura</button>
-            <button type="button" id="guardar-lote-drive">Guardar facturas del mes</button>
-        </div>
-        <label>Comprobante <input type="file" id="comprobante-drive" accept="application/pdf,image/*"></label>
-        <button type="button" id="guardar-comprobante-drive">Subir comprobante</button>
-        <p id="estado-facturas-drive" role="status"></p>
-        <a id="enlace-facturas-drive" class="hidden" target="_blank" rel="noopener noreferrer">Abrir documento en Drive</a>
-    </fieldset>
-    <div id="archivos-generales-drive">
-    <label for="archivo-drive">Archivo (máximo 5 MB)</label>
-    <input id="archivo-drive" type="file" style="display:block;margin-bottom:12px;">
-    <button id="subir-archivo-drive" type="button" class="bg-emerald-700 text-white px-3 py-2 rounded-lg">Subir archivo</button>
-    <p id="estado-drive" role="status" style="margin-top:12px;"></p>
-    <a id="abrir-archivo-drive" class="hidden text-emerald-700" target="_blank" rel="noopener noreferrer">Abrir en Google Drive</a>
-    </div>
-</dialog>
-<script>
-(() => {
-    const googleDrive = {
-        clientId: '612379181399-tceof0th0hh4a2qaj6d8okju9g18r4tq.apps.googleusercontent.com',  // ID de cliente OAuth de aplicación web
-        projectNumber: '612379181399',  // Número del proyecto de Google Cloud
-        apiKey: 'AIzaSyDUshG03aVLklRSYwe-W8VyDUn273ard_Q'  // Clave de API restringida al sitio y a Google Picker
-    };
-    const scope = 'https://www.googleapis.com/auth/drive.file';
-    const menu = document.getElementById('admin-actions-list');
-    const toolbar = menu.querySelector('.flex.flex-wrap');
-    const dialog = document.getElementById('documentos-drive');
-    const selectFolder = document.getElementById('elegir-carpeta-drive');
-    const upload = document.getElementById('subir-archivo-drive');
-    const fileInput = document.getElementById('archivo-drive');
-    const folderLabel = document.getElementById('carpeta-drive');
-    const status = document.getElementById('estado-drive');
-    const fileLink = document.getElementById('abrir-archivo-drive');
-    let folder = null;
-    let accessToken = '';
-    let expiresAt = 0;
-    let libraries;
-
-    const open = document.createElement('button');
-    open.type = 'button';
-    open.textContent = 'Documentos';
-    open.className = 'px-3 py-2 text-sm text-emerald-700';
-    toolbar.append(open);
-    open.addEventListener('click', () => {
-        menu.classList.add('hidden');
-        dialog.showModal();
-    });
-    document.addEventListener('click', (event) => {
-        if (!document.getElementById('admin-actions-menu').contains(event.target)) {
-            menu.classList.add('hidden');
-        }
-    });
-
-    async function verifyAdmin() {
-        const { data, error } = await supabaseClient.auth.getUser();
-        if (error || !data.user || !obtenerRolAdmin(data.user.email)) {
-            throw new Error('Inicia sesión como administrador para usar Documentos.');
-        }
-    }
-
-    function loadScript(url) {
-        return new Promise((resolve, reject) => {
-            const script = document.createElement('script');
-            script.src = url;
-            script.onload = resolve;
-            script.onerror = () => reject(new Error('No se pudo cargar la conexión con Google.'));
-            document.head.append(script);
-        });
-    }
-
-    function loadGoogle() {
-        libraries ??= Promise.all([
-            loadScript('https://accounts.google.com/gsi/client'),
-            loadScript('https://apis.google.com/js/api.js').then(() =>
-                new Promise((resolve, reject) => gapi.load('picker', {
-                    callback: resolve,
-                    onerror: () => reject(new Error('No se pudo cargar el selector de carpetas.')),
-                    timeout: 10000,
-                    ontimeout: () => reject(new Error('El selector de carpetas tardó demasiado.'))
-                }))
-            )
-        ]).catch((error) => {
-            libraries = undefined;
-            throw error;
-        });
-        return libraries;
-    }
-
-    function authorize() {
-        return new Promise((resolve, reject) => {
-            const client = google.accounts.oauth2.initTokenClient({
-                client_id: googleDrive.clientId,
-                scope,
-                include_granted_scopes: false,
-                callback: (response) => {
-                    if (response.error || !google.accounts.oauth2.hasGrantedAllScopes(response, scope)) {
-                        reject(new Error('Google no concedió acceso a Drive.'));
-                        return;
-                    }
-                    accessToken = response.access_token;
-                    expiresAt = Date.now() + Number(response.expires_in) * 1000;
-                    resolve();
-                },
-                error_callback: () => reject(new Error('No se completó la autorización de Google.'))
-            });
-            client.requestAccessToken();
-        });
-    }
-
-    selectFolder.addEventListener('click', () => elegirCarpeta(false));
-    async function elegirCarpeta(paraFacturas) {
-        selectFolder.disabled = true;
-        upload.disabled = true;
-        status.textContent = '';
-        try {
-            if (!googleDrive.clientId || !googleDrive.projectNumber || !googleDrive.apiKey) {
-                throw new Error('Falta configurar Google Cloud en el archivo index.html.');
-            }
-            await verifyAdmin();
-            await loadGoogle();
-            if (!accessToken || Date.now() >= expiresAt - 10000) await authorize();
-            const pickerApi = google.picker;
-            const view = new pickerApi.DocsView(pickerApi.ViewId.FOLDERS)
-                .setIncludeFolders(true).setSelectFolderEnabled(true);
-            const picker = new pickerApi.PickerBuilder()
-                .addView(view)
-                .setAppId(googleDrive.projectNumber)
-                .setDeveloperKey(googleDrive.apiKey)
-                .setOAuthToken(accessToken)
-                .setOrigin(window.location.origin)
-                .setTitle('Elige la carpeta de destino')
-                .setCallback((data) => {
-                    if (data.action === pickerApi.Action.PICKED) {
-                        if (paraFacturas) {
-                            raizFacturas = data.docs[0];
-                            buscar('nombre-raiz-facturas').textContent = raizFacturas.name;
-                            ultimoLote = '';
-                            void revisarLote();
-                        } else {
-                            folder = data.docs[0];
-                            folderLabel.textContent = 'Carpeta: ' + folder.name;
-                        }
-                    }
-                    if (data.action === pickerApi.Action.PICKED || data.action === pickerApi.Action.CANCEL) {
-                        dialog.showModal();
-                    }
-                }).build();
-            dialog.close();
-            picker.setVisible(true);
-        } catch (error) {
-            if (!dialog.open) dialog.showModal();
-            status.textContent = error.message;
-        } finally {
-            selectFolder.disabled = false;
-            upload.disabled = false;
-        }
-    }
-
-    upload.addEventListener('click', async () => {
-        upload.disabled = true;
-        selectFolder.disabled = true;
-        status.textContent = '';
-        fileLink.classList.add('hidden');
-        try {
-            await verifyAdmin();
-            const file = fileInput.files[0];
-            if (!folder || !file) throw new Error('Selecciona una carpeta y un archivo.');
-            if (file.size > 5000000) throw new Error('Selecciona un archivo de hasta 5 MB.');
-            if (!accessToken || Date.now() >= expiresAt - 10000) {
-                throw new Error('La autorización venció. Vuelve a elegir la carpeta en Drive.');
-            }
-            const boundary = 'conectado2-' + crypto.randomUUID();
-            const metadata = JSON.stringify({ name: file.name, parents: [folder.id] });
-            const body = new Blob([
-                '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + metadata,
-                '\r\n--' + boundary + '\r\nContent-Type: application/octet-stream\r\n\r\n',
-                file, '\r\n--' + boundary + '--\r\n'
-            ]);
-            status.textContent = 'Subiendo ' + file.name + '…';
-            const response = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=name,webViewLink', {
-                method: 'POST',
-                headers: {
-                    Authorization: 'Bearer ' + accessToken,
-                    'Content-Type': 'multipart/related; boundary=' + boundary
-                },
-                body
-            });
-            if (response.status === 401) {
-                accessToken = '';
-                throw new Error('La autorización venció. Vuelve a elegir la carpeta en Drive.');
-            }
-            if (!response.ok) throw new Error('Google Drive no aceptó la carga. Revisa que tengas permiso de edición en la carpeta.');
-            const result = await response.json();
-            status.textContent = 'Guardado en ' + folder.name + ': ' + result.name;
-            fileInput.value = '';
-            if (result.webViewLink) {
-                fileLink.href = result.webViewLink;
-                fileLink.classList.remove('hidden');
-            }
-        } catch (error) {
-            status.textContent = error.message;
-        } finally {
-            upload.disabled = false;
-            selectFolder.disabled = false;
-        }
-    });
-
-    const buscar = (id) => document.getElementById(id);
-    const mesInput = buscar('mes-facturas');
-    const clientes = buscar('cliente-facturas');
-    const estado = buscar('estado-facturas-drive');
-    const enlace = buscar('enlace-facturas-drive');
-    let raizFacturas = null;
-    let clienteEnFicha = null;
-    let ocupado = false;
-    let ultimoLote = '';
-
-    function fechaBogota() {
-        const partes = new Intl.DateTimeFormat('en-CA', {
-            timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit',
-            hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
-        }).formatToParts(new Date());
-        return Object.fromEntries(partes.map(({type, value}) => [type, value]));
-    }
-
-    function mesActual() {
-        const { year, month } = fechaBogota();
-        return year + '-' + month;
-    }
-
-    function actualizarSelectorClientes() {
-        const anterior = clientes.value;
-        clientes.replaceChildren(new Option('Selecciona un cliente', ''));
-        for (const u of listaUsuariosGlobal) {
-            if (u.cedula) clientes.add(new Option([u.nombre, u.apellido].filter(Boolean).join(' '), u.cedula));
-        }
-        clientes.value = anterior;
-        if (!mesInput.value) mesInput.value = mesActual();
-    }
-
-    function mostrarModoCliente(usuario) {
-        clienteEnFicha = usuario;
-        buscar('cliente-drive-actual').textContent = usuario
-            ? [usuario.nombre, usuario.apellido].filter(Boolean).join(' ') : '';
-        buscar('selector-cliente-drive').hidden = Boolean(usuario);
-        buscar('guardar-lote-drive').hidden = Boolean(usuario);
-        buscar('archivos-generales-drive').hidden = Boolean(usuario);
-        estado.textContent = '';
-        enlace.classList.add('hidden');
-    }
-
-    open.addEventListener('click', () => {
-        mostrarModoCliente(null);
-        actualizarSelectorClientes();
-    });
-
-    window.abrirDriveCliente = (usuario, accion) => {
-        if (ocupado || !verificarPermisoEsteban('factura')) return;
-        mostrarModoCliente(usuario);
-        mesInput.value = mesActual();
-        buscar('comprobante-drive').value = '';
-        dialog.showModal();
-        const controles = {
-            factura: 'guardar-factura-drive', carpeta: 'abrir-carpeta-cliente-drive',
-            comprobante: 'comprobante-drive'
-        };
-        buscar(raizFacturas ? controles[accion] : 'raiz-facturas').focus();
-    };
-
-    buscar('abrir-carpeta-cliente-drive').addEventListener('click', () => ejecutarArchivo(async (raiz) => {
-        const carpeta = await carpetaDelCliente(raiz, usuarioSeleccionado());
-        enlace.href = 'https://drive.google.com/drive/folders/' + encodeURIComponent(carpeta.id);
-        enlace.textContent = 'Abrir carpeta del cliente en Google Drive';
-        enlace.classList.remove('hidden');
-        estado.textContent = 'La carpeta del cliente está lista.';
-    }));
-    buscar('raiz-facturas').addEventListener('click', () => {
-        if (!ocupado) void elegirCarpeta(true);
-    });
-    const mimeCarpeta = 'application/vnd.google-apps.folder';
-    const camposDrive = 'id,name,webViewLink,createdTime';
-
-    async function peticionDrive(url, opciones = {}) {
-        if (!accessToken || Date.now() >= expiresAt - 10000) {
-            throw new Error('Vuelve a elegir la carpeta de facturación para autorizar Drive.');
-        }
-        const respuesta = await fetch('https://www.googleapis.com/' + url, {
-            ...opciones, headers: { ...opciones.headers, Authorization: 'Bearer ' + accessToken }
-        });
-        if (respuesta.status === 401) {
-            accessToken = '';
-            throw new Error('La autorización venció. Vuelve a elegir la carpeta de facturación.');
-        }
-        if (!respuesta.ok) throw new Error('Google Drive rechazó la operación (' + respuesta.status + ').');
-        return respuesta.json();
-    }
-
-    const literalDrive = (x) => "'" + String(x).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
-    async function buscarDocumento(padre, clave) {
-        const q = literalDrive(padre) + " in parents and trashed = false and appProperties has { key='conectado2' and value=" + literalDrive(clave) + " }";
-        const params = new URLSearchParams({ q, fields: 'files(' + camposDrive + ')', pageSize: '1', orderBy: 'createdTime' });
-        return (await peticionDrive('drive/v3/files?' + params)).files[0];
-    }
-
-    async function asegurarCarpeta(padre, nombre, clave) {
-        const existente = await buscarDocumento(padre, clave);
-        if (existente) return existente;
-        return peticionDrive('drive/v3/files?fields=' + camposDrive, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: nombre, parents: [padre], mimeType: mimeCarpeta, appProperties: { conectado2: clave } })
-        });
-    }
-
-    async function cargarDocumento(padre, nombre, blob, clave) {
-        const limite = 'conectado2-' + crypto.randomUUID();
-        const datos = { name: nombre, parents: [padre], mimeType: blob.type || 'application/octet-stream' };
-        if (clave) datos.appProperties = { conectado2: clave };
-        return peticionDrive('upload/drive/v3/files?uploadType=multipart&fields=' + camposDrive, {
-            method: 'POST',
-            headers: { 'Content-Type': 'multipart/related; boundary=' + limite },
-            body: new Blob([
-                '--' + limite + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(datos),
-                '\r\n--' + limite + '\r\nContent-Type: ' + datos.mimeType + '\r\n\r\n',
-                blob, '\r\n--' + limite + '--\r\n'
-            ])
-        });
-    }
-
-    function periodoDrive(mes) {
-        if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) throw new Error('Selecciona un mes válido.');
-        const [anio, numero] = mes.split('-');
-        const texto = new Intl.DateTimeFormat('es-CO', { month: 'long', timeZone: 'UTC' })
-            .format(new Date(mes + '-01T00:00:00Z'));
-        return { mes: texto.charAt(0).toUpperCase() + texto.slice(1), anio, numero };
-    }
-
-    async function carpetaDelCliente(raiz, usuario) {
-        const nombre = [usuario.nombre, usuario.apellido].filter(Boolean).join(' ') || 'Cliente';
-        const clave = 'cliente-' + String(usuario.cedula);
-        return asegurarCarpeta(raiz.id, nombre, clave);
-    }
-
-    async function carpetaDelMes(raiz, usuario, mes) {
-        const cliente = await carpetaDelCliente(raiz, usuario);
-        return asegurarCarpeta(cliente.id, mes, 'periodo-' + mes);
-    }
-
-    async function archivarFactura(raiz, usuario, mes) {
-        const periodo = periodoDrive(mes);
-        const carpeta = await carpetaDelMes(raiz, usuario, mes);
-        const existente = await buscarDocumento(carpeta.id, 'factura');
-        if (existente) return { doc: existente, existente: true };
-        const pdf = generarPDFFactura(usuario, periodo, false).output('blob');
-        const doc = await cargarDocumento(carpeta.id, 'Factura ' + periodo.mes + ' ' + periodo.anio + '.pdf', pdf, 'factura');
-        return { doc, existente: false };
-    }
-
-    function mostrarDocumento(doc) {
-        enlace.textContent = 'Abrir documento en Google Drive';
-        enlace.href = doc.webViewLink || 'https://drive.google.com/open?id=' + encodeURIComponent(doc.id);
-        enlace.classList.remove('hidden');
-    }
-
-    async function ejecutarArchivo(operacion, silencioso = false) {
-        if (ocupado) return;
-        if (typeof verificarPermisoEsteban === 'function' && !verificarPermisoEsteban('factura')) return;
-        ocupado = true;
-        enlace.classList.add('hidden');
-        try {
-            await verifyAdmin();
-            if (!raizFacturas) throw new Error('Elige la carpeta de facturación en Drive.');
-            if (!accessToken || Date.now() >= expiresAt - 10000) {
-                throw new Error('Vuelve a elegir la carpeta de facturación para autorizar Drive.');
-            }
-            const raiz = raizFacturas;
-            if (navigator.locks) {
-                await navigator.locks.request('conectado2-facturacion-' + raiz.id, () => operacion(raiz));
-            } else {
-                await operacion(raiz);
-            }
-        } catch (error) {
-            estado.textContent = error.message;
-            if (silencioso) ultimoLote = '';
-        } finally {
-            ocupado = false;
-        }
-    }
-
-    function usuarioSeleccionado() {
-        const usuario = clienteEnFicha || listaUsuariosGlobal.find((u) => String(u.cedula) === clientes.value);
-        if (!usuario) throw new Error('Selecciona un cliente.');
-        return { ...usuario, cedula: String(usuario.cedula) };
-    }
-
-    function validarMesFactura(mes) {
-        periodoDrive(mes);
-        if (mes > mesActual() || (mes === mesActual() && Number(fechaBogota().day) < 20)) {
-            throw new Error('La factura del mes queda disponible a partir del día 20.');
-        }
-    }
-
-    buscar('guardar-factura-drive').addEventListener('click', () => ejecutarArchivo(async (raiz) => {
-        const mes = mesInput.value;
-        validarMesFactura(mes);
-        const { doc, existente } = await archivarFactura(raiz, usuarioSeleccionado(), mes);
-        estado.textContent = existente ? 'La factura ya estaba guardada.' : 'Factura guardada en Drive.';
-        mostrarDocumento(doc);
-    }));
-
-    buscar('guardar-comprobante-drive').addEventListener('click', () => ejecutarArchivo(async (raiz) => {
-        const entrada = buscar('comprobante-drive');
-        const archivo = entrada.files[0];
-        if (!archivo || archivo.size > 5000000 || !/^(application\/pdf|image\/[^;]+)$/.test(archivo.type)) {
-            throw new Error('Selecciona un PDF o una imagen de hasta 5 MB.');
-        }
-        const mes = mesInput.value;
-        const periodo = periodoDrive(mes);
-        const destino = await carpetaDelMes(raiz, usuarioSeleccionado(), mes);
-        const { year, month, day, hour, minute, second } = fechaBogota();
-        const marca = [year, month, day].join('-') + ' ' + [hour, minute, second].join('-');
-        const extension = (archivo.name.match(/\.[a-z0-9]{1,8}$/i) || [''])[0];
-        const nombre = 'Comprobante ' + periodo.mes + ' ' + periodo.anio + ' - subido ' + marca + extension;
-        const doc = await cargarDocumento(destino.id, nombre, archivo);
-        const fecha = doc.createdTime ? new Date(doc.createdTime).toLocaleString('es-CO', {timeZone:'America/Bogota'}) : marca;
-        estado.textContent = 'Comprobante guardado. Fecha de carga: ' + fecha + ' (Colombia).';
-        entrada.value = '';
-        mostrarDocumento(doc);
-    }));
-
-    async function guardarLote(raiz, mes) {
-        validarMesFactura(mes);
-        const { data, error } = await supabaseClient.from('usuarios_conectado2').select('*');
-        if (error) throw new Error('No se pudo consultar la lista de clientes.');
-        const activos = (data || []).filter((u) => (u.estado_servicio || 'Activo') === 'Activo' && u.cedula);
-        let nuevas = 0;
-        let existentes = 0;
-        let fallidas = 0;
-        for (const u of activos) {
-            if (!raizFacturas || raiz.id !== raizFacturas.id) throw new Error('La operación se interrumpió al cerrar la sesión.');
-            estado.textContent = 'Procesando ' + (nuevas + existentes + fallidas + 1) + ' de ' + activos.length + '…';
-            try {
-                const resultado = await archivarFactura(raiz, { ...u, cedula: String(u.cedula) }, mes);
-                if (resultado.existente) existentes++;
-                else nuevas++;
-            } catch (error) {
-                fallidas++;
-                if (!accessToken || Date.now() >= expiresAt - 10000) break;
-            }
-        }
-        const pendientes = activos.length - nuevas - existentes;
-        estado.textContent = 'Facturas nuevas: ' + nuevas + '. Ya guardadas: ' + existentes + '. Pendientes: ' + pendientes + '.';
-        if (!pendientes) ultimoLote = raiz.id + ':' + mes;
-    }
-
-    buscar('guardar-lote-drive').addEventListener('click', () =>
-        ejecutarArchivo((raiz) => guardarLote(raiz, mesInput.value))
-    );
-
-    function revisarLote() {
-        const mes = mesActual();
-        if (clienteEnFicha || ocupado || !raizFacturas || !accessToken || Date.now() >= expiresAt - 10000
-            || Number(fechaBogota().day) < 20 || ultimoLote === raizFacturas.id + ':' + mes) return;
-        return ejecutarArchivo((raiz) => guardarLote(raiz, mes), true);
-    }
-
-    setInterval(revisarLote, 60000);
-
-    supabaseClient.auth.onAuthStateChange((event) => {
-        if (event === 'SIGNED_OUT') {
-            accessToken = '';
-            expiresAt = 0;
-            folder = null;
-            raizFacturas = null;
-            clienteEnFicha = null;
-            ultimoLote = '';
-            buscar('nombre-raiz-facturas').textContent = 'Sin carpeta de facturación';
-            buscar('comprobante-drive').value = '';
-            estado.textContent = '';
-            enlace.classList.add('hidden');
-            fileInput.value = '';
-            folderLabel.textContent = 'Ninguna carpeta seleccionada.';
-            status.textContent = '';
-            fileLink.classList.add('hidden');
-            if (dialog.open) dialog.close();
-        }
-    });
-})();
-</script>
 </body>
 </html>
