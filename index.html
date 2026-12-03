@@ -389,6 +389,9 @@ input,select,textarea{max-width:100%}
                 <div id="admin-actions-list" class="hidden" style="position:absolute;right:0;top:calc(100% + 8px);z-index:100;min-width:290px;max-width:90vw;max-height:75vh;overflow-y:auto;background:white;border:1px solid #d1fae5;border-radius:14px;box-shadow:0 16px 36px #0002;padding:12px">
                     <div style="display:flex;flex-direction:column;gap:8px">
             <div class="flex flex-wrap items-center gap-2">
+                <button onclick="abrirModalNuevoCliente()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition shadow-sm flex items-center gap-1">
+                    ➕ Crear cliente
+                </button>
                 <button onclick="reiniciarMesCobros()" class="bg-amber-600 hover:bg-amber-700 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition shadow-sm flex items-center gap-1" title="Marca a todos los activos en Pendiente de Pago el día 24">
                     🔄 Reiniciar Mes (Marcar Pendientes)
                 </button>
@@ -963,6 +966,34 @@ input,select,textarea{max-width:100%}
         </form>
     </div>
 </div>
+<!-- MODAL CREAR CLIENTE MANUALMENTE -->
+<div id="modal-nuevo-cliente" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 border border-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div>
+            <h3 class="text-xl font-bold text-slate-900">Crear cliente</h3>
+            <p class="text-sm text-slate-500">Registra manualmente un cliente que ya inició o va a iniciar el servicio.</p>
+        </div>
+        <form onsubmit="guardarNuevoClienteAdmin(event)" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label for="nuevo-cliente-cedula" class="block text-xs font-semibold text-slate-500 uppercase">Cédula</label><input id="nuevo-cliente-cedula" type="text" inputmode="numeric" required class="w-full px-3 py-2 border rounded-lg text-sm" placeholder="Número de documento"></div>
+                <div><label for="nuevo-cliente-celular" class="block text-xs font-semibold text-slate-500 uppercase">Celular / WhatsApp</label><input id="nuevo-cliente-celular" type="tel" class="w-full px-3 py-2 border rounded-lg text-sm" placeholder="3024472764"></div>
+                <div><label for="nuevo-cliente-nombre" class="block text-xs font-semibold text-slate-500 uppercase">Nombre</label><input id="nuevo-cliente-nombre" type="text" required class="w-full px-3 py-2 border rounded-lg text-sm"></div>
+                <div><label for="nuevo-cliente-apellido" class="block text-xs font-semibold text-slate-500 uppercase">Apellido</label><input id="nuevo-cliente-apellido" type="text" required class="w-full px-3 py-2 border rounded-lg text-sm"></div>
+                <div><label for="nuevo-cliente-correo" class="block text-xs font-semibold text-slate-500 uppercase">Correo (opcional)</label><input id="nuevo-cliente-correo" type="email" class="w-full px-3 py-2 border rounded-lg text-sm"></div>
+                <div><label for="nuevo-cliente-direccion" class="block text-xs font-semibold text-slate-500 uppercase">Dirección de instalación</label><input id="nuevo-cliente-direccion" type="text" class="w-full px-3 py-2 border rounded-lg text-sm" placeholder="Vereda, finca o municipio"></div>
+                <div><label for="nuevo-cliente-inicio" class="block text-xs font-semibold text-slate-500 uppercase">Inicio del servicio</label><input id="nuevo-cliente-inicio" type="date" required class="w-full px-3 py-2 border rounded-lg text-sm"></div>
+                <div><label for="nuevo-cliente-megas" class="block text-xs font-semibold text-slate-500 uppercase">Plan / velocidad</label><input id="nuevo-cliente-megas" type="text" value="20 Mbps" required class="w-full px-3 py-2 border rounded-lg text-sm"></div>
+                <div><label for="nuevo-cliente-valor" class="block text-xs font-semibold text-slate-500 uppercase">Valor mensual (COP)</label><input id="nuevo-cliente-valor" type="number" min="0" step="1000" value="50000" required class="w-full px-3 py-2 border rounded-lg text-sm"></div>
+                <div><label for="nuevo-cliente-estado" class="block text-xs font-semibold text-slate-500 uppercase">Estado del servicio</label><select id="nuevo-cliente-estado" class="w-full px-3 py-2 border rounded-lg text-sm"><option value="Activo">Activo</option><option value="Suspendido">Suspendido</option></select></div>
+            </div>
+            <div class="flex justify-end gap-3 pt-3 border-t">
+                <button type="button" onclick="cerrarModalNuevoCliente()" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg text-sm">Cancelar</button>
+                <button type="submit" id="btn-guardar-nuevo-cliente" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-sm font-semibold">Crear cliente</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <!-- MODAL EDITAR USUARIO -->
 <div id="modal-editar" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-100 space-y-4">
@@ -2695,6 +2726,66 @@ history.replaceState(null, '', window.location.pathname + window.location.search
     function validarYGenerarPDF(clienteObj) {
         if(!verificarPermisoEsteban('factura')) return;
         generarPDFFactura(clienteObj);
+    }
+
+    function abrirModalNuevoCliente() {
+        if (!verificarPermisoEsteban('aprobar')) return;
+        const hoy = new Date();
+        document.getElementById('nuevo-cliente-inicio').value = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+        document.getElementById('modal-nuevo-cliente').classList.remove('hidden');
+        document.getElementById('modal-nuevo-cliente').classList.add('flex');
+    }
+
+    function cerrarModalNuevoCliente() {
+        document.getElementById('modal-nuevo-cliente').classList.add('hidden');
+        document.getElementById('modal-nuevo-cliente').classList.remove('flex');
+    }
+
+    async function guardarNuevoClienteAdmin(e) {
+        e.preventDefault();
+        if (!verificarPermisoEsteban('aprobar')) return;
+        const boton = document.getElementById('btn-guardar-nuevo-cliente');
+        const cedula = document.getElementById('nuevo-cliente-cedula').value.trim();
+        const valor = Number(document.getElementById('nuevo-cliente-valor').value);
+        if (!cedula || !Number.isFinite(valor) || valor < 0) {
+            alert('Revisa la cédula y el valor mensual.');
+            return;
+        }
+        const nuevoCliente = {
+            cedula,
+            nombre: document.getElementById('nuevo-cliente-nombre').value.trim(),
+            apellido: document.getElementById('nuevo-cliente-apellido').value.trim(),
+            celular: document.getElementById('nuevo-cliente-celular').value.trim(),
+            correo: document.getElementById('nuevo-cliente-correo').value.trim(),
+            direccion_instalacion: document.getElementById('nuevo-cliente-direccion').value.trim(),
+            fecha_inicio_contrato: document.getElementById('nuevo-cliente-inicio').value,
+            estado_servicio: document.getElementById('nuevo-cliente-estado').value,
+            estado_pago: 'Pendiente',
+            periodo_estado_pago: null,
+            historial_facturas: [],
+            valor_servicio: valor,
+            cantidad_megas: document.getElementById('nuevo-cliente-megas').value.trim(),
+            fecha_corte: '24',
+            promocion: 'No',
+            aprobado: true
+        };
+        boton.disabled = true;
+        boton.textContent = 'Guardando…';
+        const { error } = await supabaseClient
+            .from('usuarios_conectado2')
+            .insert([nuevoCliente]);
+        boton.disabled = false;
+        boton.textContent = 'Crear cliente';
+        if (error) {
+            alert(error.code === '23505'
+                ? 'Ya existe un cliente con esa cédula.'
+                : 'No se pudo crear el cliente: ' + error.message);
+            return;
+        }
+        document.querySelector('#modal-nuevo-cliente form').reset();
+        cerrarModalNuevoCliente();
+        alert('Cliente creado. Ya puede ingresar al portal con su cédula.');
+        await cargarDatosAdmin();
     }
 
     function abrirModalEditar(user) {
