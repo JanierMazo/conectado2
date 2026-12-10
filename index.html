@@ -371,7 +371,7 @@ input,select,textarea{max-width:100%}
         <!-- Botones de Navegación Minimalistas al lado del Logo -->
         <div class="flex flex-wrap items-center gap-2" id="nav-publica">
             <button onclick="abrirModalAuthExclusivo('user')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition shadow-sm flex items-center gap-1.5">
-                👤 Ingreso Clientes
+                👤 Ingreso Usuarios
             </button>
             <button onclick="abrirModalAuthExclusivo('seguimiento')" class="bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-semibold px-4 py-2 rounded-xl transition">
                 📋 Estado Solicitud
@@ -432,13 +432,11 @@ input,select,textarea{max-width:100%}
 
         <!-- Tarjeta Principal: ¿Quieres Contratar? (AHORA EN VERDE DEGRADADO CAMPESTRE) -->
         <div class="bg-gradient-to-r from-emerald-600 via-green-600 to-emerald-700 rounded-3xl p-8 text-white text-center shadow-xl space-y-4 border border-emerald-500/30">
-            <h2 class="text-3xl font-extrabold tracking-tight">¿Quieres contratar Conectado2?</h2>
-            <p class="text-emerald-50 text-sm md:text-base max-w-xl mx-auto">
-                Conéctate al mejor internet rural de alta velocidad con tecnología Ubiquiti en Toledo, Antioquia.
-            </p>
+            <h2>¿Quieres contratar el servicio de Conectado2?</h2>
+<p>Conéctate a internet rural con infraestructura compartida y tecnología Ubiquiti en Toledo, Antioquia.</p>
             <div class="pt-2">
                 <button onclick="abrirModalSolicitud()" class="bg-white text-emerald-800 hover:bg-emerald-50 font-bold px-8 py-3.5 rounded-2xl text-base shadow-lg transition transform hover:-translate-y-0.5">
-                    📝 Solicitar Nuevo Servicio
+                    📝 Solicitar Servicio Nuevo
                 </button>
             </div>
         </div>
@@ -1097,12 +1095,12 @@ input,select,textarea{max-width:100%}
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-emerald-900 pb-8 gap-4">
             <div>
                 <span class="text-emerald-400 text-xs font-bold uppercase tracking-widest">CONECTEMOS TU FINCA</span>
-                <h3 class="text-xl md:text-2xl font-bold text-white mt-1">Internet local, infraestructura propia.</h3>
+                <h3 class="text-xl md:text-2xl font-bold text-white mt-1">Internet e infraestructura local</h3>
             </div>
             <a href="https://wa.me/573024472764?text=Hola%20Conectado2,%20deseo%20más%20información%20sobre%20el%20servicio%20de%20internet" 
                target="_blank" 
                class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition shadow-lg flex items-center gap-2">
-                💬 Hablar con Conectad2 →
+                💬 Hablar con Agente de servicio →
             </a>
         </div>
 
@@ -1115,7 +1113,7 @@ input,select,textarea{max-width:100%}
                     <img src="https://vebsnjvihcxigmkvcsem.supabase.co/storage/v1/object/public/branding/LOGO.jpeg" alt="Conectado2 Logo" class="h-8 w-auto object-contain">
                 </div>
                 <p class="text-emerald-300/80 leading-relaxed">
-                    Conectado2 Red inalámbrica y radioenlace para Toledo, Antioquia y sus zonas rurales.
+                    Conectado2 Red inalámbrica y radioenlace para zonas rurales de Toledo.
                 </p>
             </div>
 
@@ -1126,13 +1124,13 @@ input,select,textarea{max-width:100%}
                     <li><a href="#" onclick="irInicio(); return false;" class="hover:text-white transition">Inicio</a></li>
                     <li><a href="#" onclick="abrirModalSolicitud(); return false;" class="hover:text-white transition">Solicitar Servicio</a></li>
                     <li><a href="#" onclick="abrirTiendaPublica(); return false;" class="hover:text-white transition">Tienda y Equipos</a></li>
-                    <li><a href="#" onclick="abrirModalAuthExclusivo('user'); return false;" class="hover:text-white transition">Portal Clientes</a></li>
+                    <li><a href="#" onclick="abrirModalAuthExclusivo('user'); return false;" class="hover:text-white transition">Portal Usuarios</a></li>
                 </ul>
             </div>
 
             <!-- Columna 3: Legalidad -->
             <div class="space-y-2">
-                <h4 class="font-bold text-white text-sm">Legalidad</h4>
+                <h4 class="font-bold text-white text-sm">Terminos comunitarios</h4>
                 <ul class="space-y-1.5 text-emerald-300/80">
                     <li><button type="button" class="hover:text-white transition" onclick="document.getElementById('terminos-publicos').showModal()">Términos y condiciones</button></li>
                 </ul>
@@ -1381,7 +1379,7 @@ input,select,textarea{max-width:100%}
             respuesta = `Mor, la factura de ${periodo.mes} de ${periodo.anio} aparece ${estado.toLowerCase()}. ${detalle}. Total pendiente: ${fabiolaFormatoPrecio(resumen.totalPendiente)}. Si ya pagaste y todavía figura pendiente, escribinos por WhatsApp para revisar el comprobante.`;
             descargarFactura = true;
         } else if (tipo === 'factura') {
-            respuesta = 'Mor, para consultar si tu factura aparece pendiente o pagada y descargarla, entrá al Portal de Clientes con tu cédula. Por privacidad, Fabiola solo puede mostrar esos datos después de que hayas ingresado al portal.';
+            respuesta = 'Mor, para consultar si tu factura aparece pendiente o pagada y descargarla, entrá al Portal de Usuarios con tu cédula. Por privacidad, Fabiola solo puede mostrar esos datos después de que hayas ingresado al portal.';
             mostrarPortal = true;
         } else if (tipo === 'precios') {
             const precios = await fabiolaPreciosProductos(['Antenas Ubiquiti', 'Routers', 'Celulares', 'Televisores', 'TV Box']);
@@ -1410,7 +1408,7 @@ input,select,textarea{max-width:100%}
 
         fabiolaAgregarMensaje(respuesta);
         mensajesAdicionales.forEach(mensaje => fabiolaAgregarMensaje(mensaje));
-        if (mostrarPortal) fabiolaAgregarAccion('', 'Abrir Portal de Clientes', fabiolaIrPortal);
+        if (mostrarPortal) fabiolaAgregarAccion('', 'Abrir Portal de Usuarios', fabiolaIrPortal);
         if (descargarFactura) fabiolaAgregarAccion('', 'Descargar factura PDF', () => {
             const cliente = usuarioActual;
             fabiolaAlternar();
@@ -1588,7 +1586,7 @@ input,select,textarea{max-width:100%}
         formAdmin.classList.add('hidden');
 
         if(tipo === 'user') {
-            titulo.innerText = "Ingreso a Portal Clientes";
+            titulo.innerText = "Ingreso a Portal Usuarios";
             subtitulo.innerText = "Ingrese su número de cédula para consultar su factura y cuenta";
             formUser.classList.remove('hidden');
         } else if(tipo === 'seguimiento') {
