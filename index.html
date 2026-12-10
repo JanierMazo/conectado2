@@ -2747,6 +2747,23 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         return `<div class="space-y-1">${items.map(item => `<div>${escaparHtmlSolicitud(item.nombre)} <span class="font-semibold">${formato(item.precio)}</span></div>`).join('')}<div class="border-t pt-1 font-bold text-emerald-700">Equipos: ${formato(total)}</div><div class="text-slate-500">Instalación aparte: ${formato(50000)}</div></div>`;
     }
 
+    function enlaceWhatsAppSolicitud(solicitud) {
+        let telefono = String(solicitud.celular || '').replace(/\D/g, '');
+        if (telefono.length === 10) telefono = '57' + telefono;
+        if (!/^57\d{10}$/.test(telefono)) return '';
+
+        let equipos = solicitud.equipos_seleccionados || [];
+        if (typeof equipos === 'string') {
+            try { equipos = JSON.parse(equipos); } catch (_) { equipos = []; }
+        }
+        const seleccion = Array.isArray(equipos) && equipos.length
+            ? equipos.map(equipo => equipo.nombre).filter(Boolean).join(' y ')
+            : 'la antena y el router que elegiste';
+        const nombre = String(solicitud.nombre || '').trim().split(/\s+/)[0] || 'vecino';
+        const mensaje = `Hola, ${nombre} 👋 ¡Qué bueno que te interesaste en Conectado2! Vimos tu solicitud del servicio de internet rural.\n\nAntes de continuar, por favor lee nuestros términos y condiciones: https://janiermazo.github.io/conectado2/\n\nCuando los hayas leído, ¿nos confirmas si estás de acuerdo con las condiciones? Si es así, coordinamos contigo la fecha de instalación, el punto de encuentro o transporte y la consignación para comprar ${seleccion}. Los equipos quedarán a tu nombre una vez pagados. La instalación cuesta $50.000 por vivienda.\n\nQuedamos atentos. ¡Saludos!`;
+        return `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
+    }
+
     async function cargarSolicitudesNuevasAdmin() {
         if (!adminActual) return;
         const consulta = ++ultimaConsultaSolicitudes;
@@ -2765,11 +2782,16 @@ history.replaceState(null, '', window.location.pathname + window.location.search
             : data.map(s => `
                 <tr class="hover:bg-slate-50 border-b border-slate-100">
                     <td class="p-3">
-                        <a href="${s.cedula_frontal_url}" target="_blank" class="text-emerald-700 underline text-xs">Frontal</a> | 
-                        <a href="${s.cedula_trasera_url}" target="_blank" class="text-emerald-700 underline text-xs">Trasera</a>
+                        <a href="${escaparHtmlSolicitud(s.cedula_frontal_url || '#')}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline text-xs">Frontal</a> | 
+                        <a href="${escaparHtmlSolicitud(s.cedula_trasera_url || '#')}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline text-xs">Trasera</a>
                     </td>
-                    <td class="p-3 font-medium">${s.nombre} ${s.apellido} (${s.cedula})</td>
-                    <td class="p-3">${s.celular}</td>
+                    <td class="p-3 font-medium">${escaparHtmlSolicitud(s.nombre)} ${escaparHtmlSolicitud(s.apellido)} (${escaparHtmlSolicitud(s.cedula)})</td>
+                    <td class="p-3">
+                        <span>${escaparHtmlSolicitud(s.celular || 'Sin celular')}</span>
+                        ${enlaceWhatsAppSolicitud(s)
+                            ? `<a href="${enlaceWhatsAppSolicitud(s)}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100">💬 Escribir por WhatsApp</a>`
+                            : '<span class="mt-1 block text-[11px] text-amber-700">Número no válido para WhatsApp</span>'}
+                    </td>
                     <td class="p-3 text-xs">${resumenEquiposSolicitudAdmin(s.equipos_seleccionados)}</td>
                     <td class="p-3 font-semibold text-emerald-700">${s.fecha_visita ? new Date(s.fecha_visita).toLocaleString() : '<span class="text-amber-600 font-normal">Sin fecha</span>'}</td>
                     <td class="p-3 text-center space-x-2">
