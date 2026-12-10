@@ -540,7 +540,7 @@ input,select,textarea{max-width:100%}
         <!-- TABLA DE SOLICITUDES NUEVAS -->
         <div id="seccion-admin-solicitudes" class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden hidden">
             <div class="p-4 border-b border-slate-100">
-                <h3 class="font-semibold text-slate-800">Solicitudes Nuevas de Instalación ($60.000 por casa)</h3>
+                <h3 class="font-semibold text-slate-800">Solicitudes Nuevas de Instalación ($50.000 por casa)</h3>
                 <p class="text-xs text-slate-500">Agendar fecha de visita y aprobar directamente a la base de datos de activos.</p>
             </div>
             <div class="overflow-x-auto">
@@ -870,10 +870,10 @@ input,select,textarea{max-width:100%}
         <form id="form-solicitud-servicio" onsubmit="enviarNuevaSolicitudLibre(event)" class="space-y-3">
           <div id="solicitud-campos" class="space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label for="sol-cedula" class="block text-xs font-semibold text-slate-600 mb-1">Cédula</label><input type="text" id="sol-cedula" required inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" title="Escribe exactamente 10 números" class="w-full px-3 py-2.5 border rounded-lg text-sm" autocomplete="off"></div>
+                <div><label for="sol-cedula" class="block text-xs font-semibold text-slate-600 mb-1">Cédula</label><input type="text" id="sol-cedula" required class="w-full px-3 py-2.5 border rounded-lg text-sm" autocomplete="off"></div>
                 <div><label for="sol-celular" class="block text-xs font-semibold text-slate-600 mb-1">Celular / WhatsApp</label><input type="tel" id="sol-celular" required class="w-full px-3 py-2.5 border rounded-lg text-sm" placeholder="3xx xxx xxxx"></div>
                 <div><label for="sol-nombre" class="block text-xs font-semibold text-slate-600 mb-1">Nombres</label><input type="text" id="sol-nombre" required class="w-full px-3 py-2.5 border rounded-lg text-sm"></div>
-                <div><label for="sol-apellido" class="block text-xs font-semibold text-slate-600 mb-1">Apellidos (primer y segundo apellido)</label><input type="text" id="sol-apellido" required pattern="\S+\s+\S+.*" title="Escribe tus dos apellidos separados por un espacio" class="w-full px-3 py-2.5 border rounded-lg text-sm"></div>
+                <div><label for="sol-apellido" class="block text-xs font-semibold text-slate-600 mb-1">Apellidos</label><input type="text" id="sol-apellido" required class="w-full px-3 py-2.5 border rounded-lg text-sm"></div>
             </div>
             <div><label for="sol-correo" class="block text-xs font-semibold text-slate-600 mb-1">Correo <span class="font-normal">(opcional)</span></label><input type="email" id="sol-correo" class="w-full px-3 py-2.5 border rounded-lg text-sm"></div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
@@ -892,7 +892,7 @@ input,select,textarea{max-width:100%}
                 <input type="checkbox" id="sol-acepto" required class="mt-0.5 h-4 w-4 text-emerald-600">
                 <div class="text-xs text-slate-600"><label for="sol-acepto">Confirmo que leí y acepto las condiciones del servicio.</label> <button type="button" onclick="document.getElementById('terminos-publicos').showModal()" class="font-semibold text-emerald-700 underline">Leer condiciones</button></div>
             </div>
-            <p class="text-xs text-slate-500">Instalación: $60.000 por vivienda. Un agente coordinará contigo la compra de los equipos y la visita.</p>
+            <p class="text-xs text-slate-500">Instalación: $50.000 por vivienda. Un agente coordinará contigo la compra de los equipos y la visita.</p>
             <div class="flex justify-end gap-2 border-t pt-3">
                 <button type="button" onclick="cerrarModalSolicitud()" class="rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-700">Cancelar</button>
                 <button id="btn-revisar-sol" type="submit" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white">Revisar solicitud →</button>
@@ -1329,9 +1329,9 @@ input,select,textarea{max-width:100%}
         hoy.setHours(0, 0, 0, 0);
         const sectorial = 'Las casas que tengan instalada una antena sectorial de Conectado2, según el acuerdo del servicio, tendrán $10.000 de descuento y pagarán $50.000 al mes desde esa fecha.';
         if (hoy < fechaAumento) {
-            return `Mor, el plan mensual de 20 Mbps cuesta $50.000 hasta el 23 de enero de 2027. Desde el 24 de enero de 2027 quedará en $60.000 al mes. ${sectorial} La instalación cuesta $60.000 por casa.`;
+            return `Mor, el plan mensual de 20 Mbps cuesta $50.000 hasta el 23 de enero de 2027. Desde el 24 de enero de 2027 quedará en $60.000 al mes. ${sectorial} La instalación cuesta $50.000 por casa.`;
         }
-        return `Mor, el plan mensual de 20 Mbps cuesta $60.000 al mes desde el 24 de enero de 2027. ${sectorial} La instalación cuesta $60.000 por casa.`;
+        return `Mor, el plan mensual de 20 Mbps cuesta $60.000 al mes desde el 24 de enero de 2027. ${sectorial} La instalación cuesta $50.000 por casa.`;
     }
 
     function fabiolaCategoriasDePregunta(texto) {
@@ -2240,7 +2240,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         const routerTexto = routerSolicitudElegido
             ? `<span class="font-semibold">${escaparHtmlSolicitud(routerSolicitudElegido.nombre)}</span> · ${moneda(routerSolicitudElegido.precio)} <button type="button" onclick="quitarRouterSolicitud()" class="ml-1 text-xs font-semibold text-red-700 underline">Quitar</button>`
             : '<span class="text-slate-500">Sin router</span>';
-        document.getElementById('solicitud-resumen-tienda').innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div>Antena: ${antenaTexto}</div><div>Router: ${routerTexto}</div></div><div class="mt-2 border-t border-emerald-100 pt-2 flex flex-wrap justify-between gap-2"><span>Instalación por vivienda: <strong>${moneda(60000)}</strong></span><span class="font-bold">Estimado: ${moneda(totalEquipos + 60000)}</span></div>`;
+        document.getElementById('solicitud-resumen-tienda').innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div>Antena: ${antenaTexto}</div><div>Router: ${routerTexto}</div></div><div class="mt-2 border-t border-emerald-100 pt-2 flex flex-wrap justify-between gap-2"><span>Instalación por vivienda: <strong>${moneda(50000)}</strong></span><span class="font-bold">Estimado: ${moneda(totalEquipos + 50000)}</span></div>`;
         document.getElementById('btn-continuar-solicitud').disabled = !antenaSolicitudElegida;
         actualizarPestanasSolicitudTienda();
     }
@@ -2311,13 +2311,13 @@ history.replaceState(null, '', window.location.pathname + window.location.search
 
         if (!solicitudEnConfirmacion) {
             const moneda = valor => '$' + Number(valor).toLocaleString('es-CO') + ' COP';
-            const total = seleccionados.reduce((suma, equipo) => suma + equipo.precio, 60000);
+            const total = seleccionados.reduce((suma, equipo) => suma + equipo.precio, 50000);
             document.getElementById('solicitud-resumen-modal').innerHTML = `
                 <p><strong>Nombre:</strong> ${escaparHtmlSolicitud(document.getElementById('sol-nombre').value)} ${escaparHtmlSolicitud(document.getElementById('sol-apellido').value)}</p>
                 <p><strong>Cédula:</strong> ${escaparHtmlSolicitud(document.getElementById('sol-cedula').value)}</p>
                 <p><strong>Antena:</strong> ${escaparHtmlSolicitud(antena.nombre)} · ${moneda(precioActualProducto(antena))}</p>
                 <p><strong>Router:</strong> ${escaparHtmlSolicitud(router.nombre)} · ${moneda(precioActualProducto(router))}</p>
-                <p><strong>Instalación:</strong> ${moneda(60000)}</p>
+                <p><strong>Instalación:</strong> ${moneda(50000)}</p>
                 <p class="mt-2 border-t border-emerald-200 pt-2 text-base font-extrabold">Total estimado: ${moneda(total)}</p>
                 <p class="pt-1 text-xs text-emerald-800">El agente coordinará contigo la compra y la instalación. Este resumen no es un cobro.</p>`;
             solicitudEnConfirmacion = true;
@@ -2746,7 +2746,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         if (!Array.isArray(items) || !items.length) return '<span class="text-slate-400">Sin equipos indicados</span>';
         const formato = importe => '$' + Number(importe || 0).toLocaleString('es-CO') + ' COP';
         const total = items.reduce((sum, item) => sum + Number(item.precio || 0), 0);
-        return `<div class="space-y-1">${items.map(item => `<div>${escaparHtmlSolicitud(item.nombre)} <span class="font-semibold">${formato(item.precio)}</span></div>`).join('')}<div class="border-t pt-1 font-bold text-emerald-700">Equipos: ${formato(total)}</div><div class="text-slate-500">Instalación aparte: ${formato(60000)}</div></div>`;
+        return `<div class="space-y-1">${items.map(item => `<div>${escaparHtmlSolicitud(item.nombre)} <span class="font-semibold">${formato(item.precio)}</span></div>`).join('')}<div class="border-t pt-1 font-bold text-emerald-700">Equipos: ${formato(total)}</div><div class="text-slate-500">Instalación aparte: ${formato(50000)}</div></div>`;
     }
 
     async function cargarSolicitudesNuevasAdmin() {
@@ -3512,6 +3512,7 @@ Las partes acuerdan celebrar el presente contrato de prestación del servicio de
 
 CONECTADO2 se compromete a suministrar al CLIENTE el servicio de acceso a internet mediante tecnología inalámbrica, radioenlaces u otras tecnologías disponibles en la zona de cobertura.
 El servicio estará sujeto a las condiciones técnicas, la disponibilidad de cobertura y las características del plan contratado.
+CONECTADO2 es una iniciativa de conectividad rural con propósito social y comunitario, orientada a acercar el acceso a internet a hogares y comunidades rurales. Los valores cobrados contribuyen al sostenimiento, operación, mantenimiento y atención de la red y del servicio.
 
 3. PLAN CONTRATADO Y TARIFAS
 
@@ -3519,7 +3520,9 @@ Velocidad contratada: {{plan}}
 
 Valor mensual: {{tarifa}}, impuestos incluidos cuando corresponda.
 
-Costo de instalación: $60.000 COP por casa. Este valor es independiente del costo total de la antena y el router, que será informado y cobrado aparte al CLIENTE.
+El valor mensual indicado es un cargo fijo para el plan contratado y no tendrá incrementos automáticos anuales. Cualquier modificación futura será informada previamente al CLIENTE, indicando el nuevo valor y la fecha de aplicación, y respetando la regulación y los derechos del usuario.
+
+Costo de instalación: $50.000 COP por casa. Este valor es independiente del costo de la antena y el router, que serán comprados por el CLIENTE y pasarán a ser de su propiedad una vez pagados.
 
 Periodo de facturación: Mensual.
 
@@ -3527,38 +3530,28 @@ Fecha habitual de pago: Entre los días 24 y 30 de cada mes.
 Las promociones, descuentos y condiciones especiales deberán informarse al CLIENTE antes de la contratación.
 Cualquier modificación tarifaria deberá comunicarse conforme a la normativa vigente.
 
-4. EQUIPOS ENTREGADOS POR CONECTADO2
+4. COMPRA Y PROPIEDAD DE LOS EQUIPOS
 
-Para la prestación del servicio, CONECTADO2 podrá suministrar en calidad de préstamo de uso o comodato los equipos necesarios para establecer la conexión, tales como:
-
-Antena receptora de internet.
-
-Fuente de alimentación PoE.
-
-Cableado y accesorios suministrados.
-
-Router, cuando sea proporcionado por CONECTADO2.
-
-Otros elementos detallados en el acta de instalación.
-** El CLIENTE asumirá el costo total informado para la antena y el router. Este pago no transfiere la propiedad: los equipos seguirán siendo propiedad exclusiva de CONECTADO2 y se entregarán en comodato mientras se preste el servicio.
-La entrega deberá quedar registrada mediante un inventario o acta con la identificación y el estado de los equipos.
+El CLIENTE asumirá el valor informado para la antena y el router seleccionados. Una vez pagados, dichos equipos serán propiedad del CLIENTE y no se entregarán en comodato.
+CONECTADO2 administrará la prestación del servicio y la configuración necesaria para conectar los equipos a su red. Para proteger la estabilidad de la conexión, el CLIENTE deberá coordinar con CONECTADO2 cualquier cambio de ubicación, orientación o configuración de la antena que pueda afectar el enlace.
+La instalación y los equipos deberán quedar registrados en el acta o constancia correspondiente, indicando los elementos instalados y su estado.
 
 5. RESPONSABILIDADES DEL CLIENTE SOBRE LOS EQUIPOS
 
 El CLIENTE se compromete a:
 
-Cuidar los equipos entregados y utilizarlos exclusivamente para el servicio contratado.
+Cuidar los equipos de su propiedad y utilizarlos de forma compatible con el servicio contratado.
 
-No vender, prestar, trasladar, modificar ni manipular los equipos sin autorización de CONECTADO2.
+No revender ni redistribuir el servicio o la señal fuera del uso acordado. Coordinar con CONECTADO2 los cambios técnicos que puedan afectar la antena o la red.
 
 No alterar la orientación de las antenas, conexiones, cableado o configuraciones técnicas.
 
 Informar oportunamente sobre fallas, daños, pérdidas o anomalías.
 
-Permitir el acceso previamente coordinado al personal autorizado para mantenimiento, revisión o retiro.
+Permitir el acceso previamente coordinado al personal autorizado para mantenimiento o revisión técnica.
 
 Adoptar medidas razonables para proteger los equipos de daños evitables.
-En caso de daño o falla de la antena o el router, el CLIENTE deberá reportarlo y permitir la revisión técnica. CONECTADO2 realizará el diagnóstico y repondrá el equipo afectado sin cobrar nuevamente el valor del equipo de reemplazo.
+En caso de daño o falla de la antena o el router, el CLIENTE deberá reportarlo y permitir la revisión técnica. Si el diagnóstico determina que el equipo debe reponerse, CONECTADO2 coordinará su reemplazo sin cobrar nuevamente el valor del equipo de reposición.
 
 6. OBLIGACIONES DE CONECTADO2
 
@@ -3570,7 +3563,7 @@ Brindar atención y soporte técnico mediante los canales informados.
 
 Atender y diagnosticar las fallas reportadas.
 
-Realizar las reparaciones o sustituciones de equipos que correspondan a su responsabilidad.
+Realizar las reparaciones o sustituciones de equipos que correspondan de acuerdo con el diagnóstico y las condiciones informadas al CLIENTE.
 
 Informar sobre mantenimientos programados y afectaciones relevantes del servicio.
 
@@ -3581,6 +3574,9 @@ Respetar los derechos del usuario establecidos en la regulación colombiana apli
 7. DISPONIBILIDAD Y CALIDAD DEL SERVICIO
 
 El CLIENTE reconoce que el servicio se presta en una zona rural mediante infraestructura inalámbrica y que pueden presentarse afectaciones técnicas relacionadas con interferencias, condiciones climáticas, fallas eléctricas o daños de infraestructura.
+La conectividad puede operar mediante infraestructura compartida entre varios hogares de la zona; por ello, la experiencia puede variar según la cobertura, las condiciones técnicas y la capacidad disponible, sin que esto elimine las obligaciones de atención y calidad que correspondan.
+Para mitigar congestiones y cuidar el funcionamiento de la red, CONECTADO2 podrá aplicar prácticas técnicas de gestión de tráfico razonables, transparentes y no discriminatorias, de acuerdo con el plan contratado y la regulación aplicable.
+Conectado2 promoverá reuniones informativas y de coordinación con la Junta de Acción Comunal y representantes de la comunidad para escuchar necesidades y dialogar sobre iniciativas de conectividad. La participación de la Junta no la convierte en responsable del contrato o del servicio de cada usuario, salvo acuerdo escrito en contrario.
 Sin embargo, estas circunstancias no eximen automáticamente a CONECTADO2 de sus obligaciones de calidad, atención, continuidad y compensaciones cuando legalmente correspondan.
 Las velocidades, condiciones de calidad y limitaciones técnicas deberán ser informadas claramente al CLIENTE.
 
@@ -3598,13 +3594,10 @@ Cuando las condiciones de acceso rural lo requieran, el CLIENTE y CONECTADO2 pod
 Cualquier costo adicional deberá informarse y aceptarse antes de realizarse.
 Las visitas técnicas que correspondan a fallas atribuibles al prestador no generarán cobros indebidos al CLIENTE.
 
-10. TERMINACIÓN DEL CONTRATO Y DEVOLUCIÓN DE EQUIPOS
+10. TERMINACIÓN DEL CONTRATO Y EQUIPOS DEL CLIENTE
 
 El CLIENTE podrá solicitar la terminación del contrato conforme a los procedimientos y plazos establecidos por la normativa aplicable.
-Al finalizar la relación contractual, deberá coordinarse la devolución o retiro de los equipos entregados en comodato.
-CONECTADO2 podrá verificar su estado y documentar la entrega mediante un acta.
-Cuando existan equipos faltantes o daños atribuibles al CLIENTE, cualquier cobro deberá estar debidamente justificado y sustentado.
-La terminación del servicio no implica que el CLIENTE adquiera la propiedad de los equipos.
+Al finalizar la relación contractual, el CLIENTE conservará la propiedad de los equipos que haya comprado. CONECTADO2 podrá desactivar la conexión o retirar de su red las credenciales de acceso asociadas al servicio terminado.
 
 11. PETICIONES, QUEJAS Y RECLAMOS
 
@@ -3632,7 +3625,7 @@ Documento: {{documento}}
 Plan contratado: {{plan}}
 Fecha de inicio del servicio: {{fecha}}
 Fecha y hora de aceptación: Sin registro
-Versión del contrato: 1.0
+Versión del contrato: 1.1
 Estado: Aceptación electrónica sin registrar
 ** CONECTADO2 | Internet para Fincas
 Conectamos el campo con nuevas oportunidades.
@@ -3662,7 +3655,7 @@ Conectamos el campo con nuevas oportunidades.
         };
         let y = 15;
 
-        doc.setProperties({ title: 'Contrato de internet rural y comodato - CONECTADO2' });
+        doc.setProperties({ title: 'Contrato de servicio de internet rural - CONECTADO2' });
 
         function texto(contenido, { tamano = 10, negrita = false, color = tinta, sangria = 0, espacio = 2, conSiguiente = false } = {}) {
             doc.setFont('helvetica', negrita ? 'bold' : 'normal');
@@ -3687,7 +3680,7 @@ Conectamos el campo con nuevas oportunidades.
 
         texto('CONECTADO2', { tamano: 22, negrita: true, color: azul });
         texto('INTERNET PARA FINCAS', { tamano: 10, negrita: true, espacio: 6 });
-        texto('CONTRATO DE PRESTACIÓN DEL SERVICIO DE INTERNET RURAL Y ENTREGA DE EQUIPOS EN COMODATO', { tamano: 15, negrita: true, espacio: 5 });
+        texto('CONTRATO DE PRESTACIÓN DEL SERVICIO DE INTERNET RURAL Y COMPRA DE EQUIPOS', { tamano: 15, negrita: true, espacio: 5 });
         texto(`Contrato N.º: ${mostrar(cliente.numero_contrato, 'Pendiente de asignación')}`, { negrita: true });
         texto(`Fecha de inicio: ${fecha}`, { negrita: true, espacio: 5 });
 
@@ -4102,11 +4095,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     </div>
     <div style="font-size:14px;line-height:1.65;">
         <section>
-            <h3 style="font-size:1rem;font-weight:700;margin:1.25rem 0 .4rem;">1. Uso Responsable y Política de Uso Justo (FUP)</h3>
+            <h3 style="font-size:1rem;font-weight:700;margin:1.25rem 0 .4rem;">1. Uso Responsable y Administración de la Red</h3>
             <ul style="list-style:disc;padding-left:1.4rem;">
                 <li style="margin-bottom:.5rem;">El servicio de internet ofrecido por <strong>Conectado2</strong> es de navegación <strong>ilimitada</strong> en cuanto a tiempo de conexión y acceso general; sin embargo, está sujeto a nuestra <strong>Política de Uso Justo y Responsable</strong> para garantizar la estabilidad de toda la red rural.</li>
                 <li style="margin-bottom:.5rem;">El servicio está diseñado para uso doméstico, académico y laboral estándar. No está permitido utilizar la conexión para reventa de señal, nodos de descarga masiva continua (torrents 24/7, servidores de alto tráfico) ni actividades ilícitas.</li>
-                <li style="margin-bottom:.5rem;"><strong>Gestión de tráfico y reducción temporal de velocidad:</strong> Dado que nuestra infraestructura opera mediante enlaces inalámbricos y satelitales compartidos (Starlink / Tigo), si un usuario registra un consumo excesivo y sostenido de datos que afecte el rendimiento de los demás vecinos conectados al mismo nodo, <strong>Conectado2</strong> aplicará una reducción temporal en la velocidad de navegación (hasta de 20 Mbps base según el plan) para equilibrar la red, restableciéndose una vez disminuya la congestión o inicie el nuevo ciclo. Asimismo, en horas pico nocturnas la velocidad puede presentar variaciones normales propias del tráfico en la red.</li>
+                <li style="margin-bottom:.5rem;"><strong>Administración técnica de la red:</strong> Conectado2 administra la infraestructura compartida y podrá aplicar medidas técnicas razonables, transparentes y no discriminatorias para mitigar congestión, proteger la seguridad de la red y procurar la calidad del servicio conforme al plan contratado. Estas medidas se orientarán al funcionamiento de la red y no a limitar arbitrariamente al usuario por la cantidad de datos consumidos. La velocidad puede variar por cobertura, tecnología, capacidad disponible, clima o congestión.</li>
             </ul>
         </section>
         <section>
@@ -4118,20 +4111,28 @@ document.addEventListener("DOMContentLoaded", async () => {
             </ul>
         </section>
         <section>
-            <h3 style="font-size:1rem;font-weight:700;margin:1.25rem 0 .4rem;">3. Propiedad de los Equipos, Costos y Reposición</h3>
+            <h3 style="font-size:1rem;font-weight:700;margin:1.25rem 0 .4rem;">3. Compra y propiedad de los equipos</h3>
             <ul style="list-style:disc;padding-left:1.4rem;">
-                <li style="margin-bottom:.5rem;">El Cliente asumirá el costo total de la antena y el router, cuyos valores serán informados y cobrados por separado del costo de instalación de <strong>$60.000 COP por casa</strong>. El pago de estos equipos no transfiere su propiedad: las antenas receptoras Ubiquiti, fuentes PoE, mástiles, cableado exterior y routers Wi-Fi seguirán siendo <strong>propiedad de Conectado2</strong> y se entregan en <strong>comodato (préstamo de uso)</strong> mientras el servicio se encuentre activo.</li>
-                <li style="margin-bottom:.5rem;">Queda prohibido vender, empeñar, trasladar sin autorización, abrir o manipular internamente los equipos. El Cliente debe cuidarlos, usarlos para el servicio contratado e informar oportunamente cualquier falla o daño.</li>
-                <li style="margin-bottom:.5rem;">En caso de daño o falla de la antena o el router, Conectado2 realizará una revisión técnica y repondrá el equipo afectado <strong>sin cobrar nuevamente el costo del equipo de reemplazo</strong>.</li>
-                <li style="margin-bottom:.5rem;">Al finalizar el contrato, el Cliente deberá coordinar la devolución de los equipos entregados en comodato.</li>
+                <li style="margin-bottom:.5rem;">El Cliente asumirá el costo de la antena y el router seleccionados. Una vez pagados, los equipos serán <strong>propiedad del Cliente</strong> y no se entregarán en comodato. La instalación cuesta <strong>$50.000 COP por vivienda</strong>, aparte del valor de los equipos.</li>
+                <li style="margin-bottom:.5rem;">Conectado2 administra la prestación del servicio, el acceso y la configuración técnica necesaria para conectar los equipos a su red. Para mantener la estabilidad del enlace, el Cliente deberá coordinar con soporte los cambios de ubicación, orientación o configuración de la antena que puedan afectar la red. No se permite revender o redistribuir el servicio fuera del uso acordado.</li>
+                <li style="margin-bottom:.5rem;">Ante una falla o daño, el Cliente deberá reportarlo para diagnóstico. Si se determina que el equipo debe reponerse, Conectado2 coordinará su reemplazo sin cobrar nuevamente el valor del equipo de reposición.</li>
+                <li style="margin-bottom:.5rem;">Al terminar el servicio, el Cliente conserva la propiedad de los equipos que compró; no deberá devolverlos a Conectado2.</li>
             </ul>
         </section>
         <section>
             <h3 style="font-size:1rem;font-weight:700;margin:1.25rem 0 .4rem;">4. Facturación, Pagos y Reconexión</h3>
             <ul style="list-style:disc;padding-left:1.4rem;">
-                <li style="margin-bottom:.5rem;">El valor mensual del servicio (plan base de <strong>$50.000 COP</strong>, salvo acuerdos especiales por hospedaje de nodos/sectoriales) se factura con fecha límite de pago los días <strong>24 de cada mes</strong>, contando con un plazo de gracia hasta el día <strong>30</strong>.</li>
+                <li style="margin-bottom:.5rem;">El valor mensual será el informado para el plan seleccionado y aceptado por el CLIENTE. Corresponde a un cargo fijo para dicho plan y no tendrá incrementos automáticos anuales. Cualquier modificación futura se comunicará previamente, indicando el nuevo valor y su fecha de aplicación, y respetando los derechos del usuario. La factura tendrá como fecha límite de pago los días <strong>24 de cada mes</strong>, con plazo de gracia hasta el día <strong>30</strong>.</li>
                 <li style="margin-bottom:.5rem;">De no registrarse el pago al finalizar el día 30, el sistema suspenderá el servicio automáticamente. Para restablecer la conexión, el Cliente deberá cancelar el saldo pendiente más el cargo por reconexión y desplazamiento técnico (<strong>$80.000 COP</strong> en caso de requerir visita en sitio).</li>
-                <li style="margin-bottom:.5rem;">El servicio no cuenta con cláusula de permanencia mínima; el Cliente puede solicitar su cancelación en cualquier momento notificándolo con antelación y haciendo entrega formal de los equipos.</li>
+                <li style="margin-bottom:.5rem;">El servicio no cuenta con cláusula de permanencia mínima; el Cliente puede solicitar su cancelación conforme al procedimiento aplicable. La terminación no cambia la propiedad de los equipos que haya comprado.</li>
+            </ul>
+        </section>
+        <section>
+            <h3 style="font-size:1rem;font-weight:700;margin:1.25rem 0 .4rem;">5. Propósito comunitario y operación de la red</h3>
+            <ul style="list-style:disc;padding-left:1.4rem;">
+                <li style="margin-bottom:.5rem;">Conectado2 es una iniciativa de conectividad rural con propósito social y comunitario, orientada a acercar el acceso a internet a hogares y comunidades rurales. Los valores cobrados contribuyen al sostenimiento, operación, mantenimiento y atención de la red y del servicio.</li>
+                <li style="margin-bottom:.5rem;">La conectividad puede operar mediante infraestructura compartida entre varios hogares de la zona. Por ello, la experiencia puede variar según cobertura, condiciones técnicas y capacidad disponible, sin que esto elimine las obligaciones de atención y calidad que correspondan.</li>
+                <li style="margin-bottom:.5rem;">Conectado2 promoverá reuniones informativas y de coordinación con la Junta de Acción Comunal y representantes de la comunidad para escuchar necesidades y dialogar sobre iniciativas de conectividad. La participación de la Junta no la convierte en responsable del contrato o del servicio de cada usuario, salvo acuerdo escrito en contrario.</li>
             </ul>
         </section>
     </div>
