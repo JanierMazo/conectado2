@@ -1456,6 +1456,7 @@ input,select,textarea{max-width:100%}
     let antenaSolicitudElegida = null;
     let routerSolicitudElegido = null;
     let solicitudEnConfirmacion = false;
+    let solicitudExistenteEnEdicion = false;
     let listaEquiposRed = [];
     let filtroCobroActual = 'todos';
     let datosExcelPendientes = [];
@@ -2101,6 +2102,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         const formulario = document.getElementById('form-solicitud-servicio');
         formulario.reset();
         solicitudEnConfirmacion = false;
+        solicitudExistenteEnEdicion = false;
         document.getElementById('solicitud-campos').classList.remove('hidden');
         document.getElementById('solicitud-confirmacion').classList.add('hidden');
         if (!catalogoTiendaCargado) await cargarProductosTienda();
@@ -2155,6 +2157,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
 
     function editarSolicitudAntesDeEnviar() {
         solicitudEnConfirmacion = false;
+        solicitudExistenteEnEdicion = false;
         document.getElementById('solicitud-confirmacion').classList.add('hidden');
         document.getElementById('solicitud-campos').classList.remove('hidden');
     }
@@ -2197,6 +2200,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         modal.classList.add('hidden');
         modal.classList.remove('flex');
         solicitudEnConfirmacion = false;
+        solicitudExistenteEnEdicion = false;
         document.getElementById('solicitud-campos').classList.remove('hidden');
         document.getElementById('solicitud-confirmacion').classList.add('hidden');
         const boton = document.getElementById('btn-enviar-sol');
@@ -2308,19 +2312,48 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         }));
 
         if (!solicitudEnConfirmacion) {
-            const moneda = valor => '$' + Number(valor).toLocaleString('es-CO') + ' COP';
-            const total = seleccionados.reduce((suma, equipo) => suma + equipo.precio, 50000);
-            document.getElementById('solicitud-resumen-modal').innerHTML = `
-                <p><strong>Nombre:</strong> ${escaparHtmlSolicitud(document.getElementById('sol-nombre').value)} ${escaparHtmlSolicitud(document.getElementById('sol-apellido').value)}</p>
-                <p><strong>Cédula:</strong> ${escaparHtmlSolicitud(document.getElementById('sol-cedula').value)}</p>
-                <p><strong>Antena:</strong> ${escaparHtmlSolicitud(antena.nombre)} · ${moneda(precioActualProducto(antena))}</p>
-                <p><strong>Router:</strong> ${escaparHtmlSolicitud(router.nombre)} · ${moneda(precioActualProducto(router))}</p>
-                <p><strong>Instalación:</strong> ${moneda(50000)}</p>
-                <p class="mt-2 border-t border-emerald-200 pt-2 text-base font-extrabold">Total estimado: ${moneda(total)}</p>
-                <p class="pt-1 text-xs text-emerald-800">El agente coordinará contigo la compra y la instalación. Este resumen no es un cobro.</p>`;
-            solicitudEnConfirmacion = true;
-            document.getElementById('solicitud-campos').classList.add('hidden');
-            document.getElementById('solicitud-confirmacion').classList.remove('hidden');
+            const botonRevisar = document.getElementById('btn-revisar-sol');
+            botonRevisar.disabled = true;
+            botonRevisar.textContent = 'Verificando cédula…';
+            try {
+                const cedula = document.getElementById('sol-cedula').value.trim();
+                const { data: solicitudEncontrada, error: errorConsulta } = await supabaseClient
+                    .rpc('consultar_solicitud_por_cedula', { p_cedula: cedula })
+                    .maybeSingle();
+                if (errorConsulta) throw errorConsulta;
+
+                solicitudExistenteEnEdicion = Boolean(solicitudEncontrada);
+                if (solicitudExistenteEnEdicion) {
+                    const continuar = confirm('Esta cédula ya tiene una solicitud de servicio registrada. Si continúas, los datos y equipos que ingresaste actualizarán esa solicitud existente; no se creará una nueva. ¿Quieres continuar y editarla?');
+                    if (!continuar) {
+                        solicitudExistenteEnEdicion = false;
+                        return;
+                    }
+                }
+
+                const moneda = valor => '$' + Number(valor).toLocaleString('es-CO') + ' COP';
+                const total = seleccionados.reduce((suma, equipo) => suma + equipo.precio, 50000);
+                const avisoEdicion = solicitudExistenteEnEdicion
+                    ? '<p class="mb-2 rounded-lg bg-amber-50 p-2 text-xs font-semibold text-amber-800">Ya existe una solicitud con esta cédula. Al confirmar, se actualizará con los datos y equipos de este formulario.</p>'
+                    : '';
+                document.getElementById('solicitud-resumen-modal').innerHTML = `${avisoEdicion}
+                    <p><strong>Nombre:</strong> ${escaparHtmlSolicitud(document.getElementById('sol-nombre').value)} ${escaparHtmlSolicitud(document.getElementById('sol-apellido').value)}</p>
+                    <p><strong>Cédula:</strong> ${escaparHtmlSolicitud(cedula)}</p>
+                    <p><strong>Antena:</strong> ${escaparHtmlSolicitud(antena.nombre)} · ${moneda(precioActualProducto(antena))}</p>
+                    <p><strong>Router:</strong> ${escaparHtmlSolicitud(router.nombre)} · ${moneda(precioActualProducto(router))}</p>
+                    <p><strong>Instalación:</strong> ${moneda(50000)}</p>
+                    <p class="mt-2 border-t border-emerald-200 pt-2 text-base font-extrabold">Total estimado: ${moneda(total)}</p>
+                    <p class="pt-1 text-xs text-emerald-800">El agente coordinará contigo la compra y la instalación. Este resumen no es un cobro.</p>`;
+                solicitudEnConfirmacion = true;
+                document.getElementById('solicitud-campos').classList.add('hidden');
+                document.getElementById('solicitud-confirmacion').classList.remove('hidden');
+            } catch (error) {
+                solicitudExistenteEnEdicion = false;
+                alert('No pudimos verificar si ya existe una solicitud con esa cédula. Intenta nuevamente. ' + error.message);
+            } finally {
+                botonRevisar.disabled = false;
+                botonRevisar.textContent = 'Revisar solicitud →';
+            }
             return;
         }
 
@@ -2337,13 +2370,29 @@ history.replaceState(null, '', window.location.pathname + window.location.search
                 equipos_seleccionados: seleccionados,
                 estado: 'Pendiente'
             };
-            const { error } = await supabaseClient.from('solicitudes_nuevas').insert([sol]);
-            if (error) throw error;
+            if (solicitudExistenteEnEdicion) {
+                const { data: actualizada, error } = await supabaseClient.rpc('actualizar_solicitud_por_cedula', {
+                    p_cedula: sol.cedula,
+                    p_nombre: sol.nombre,
+                    p_apellido: sol.apellido,
+                    p_celular: sol.celular,
+                    p_correo: sol.correo,
+                    p_equipos: sol.equipos_seleccionados
+                });
+                if (error) throw error;
+                if (actualizada !== true) throw new Error('No encontramos la solicitud para actualizarla. Vuelve a revisar la cédula.');
+            } else {
+                const { error } = await supabaseClient.from('solicitudes_nuevas').insert([sol]);
+                if (error) throw error;
+            }
+            const fueActualizacion = solicitudExistenteEnEdicion;
             formulario.reset();
             cerrarModalSolicitud();
             limpiarModoSolicitudTienda();
             irInicio();
-            alert('¡Solicitud recibida! Un agente de Conectado2 se comunicará contigo para coordinar la compra de los equipos, acordar la consignación y programar la visita. No realices pagos desde esta página. ¡Saludos!');
+            alert(fueActualizacion
+                ? '¡Tu solicitud existente fue actualizada! Un agente de Conectado2 se comunicará contigo para coordinar la compra de los equipos y la visita.'
+                : '¡Solicitud recibida! Un agente de Conectado2 se comunicará contigo para coordinar la compra de los equipos, acordar la consignación y programar la visita. No realices pagos desde esta página. ¡Saludos!');
         } catch(err) {
             alert('Error al enviar la solicitud: ' + err.message);
         } finally {
