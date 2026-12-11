@@ -411,7 +411,7 @@ input,select,textarea{max-width:100%}
                 <button onclick="abrirModalNuevoCliente()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition shadow-sm flex items-center gap-1">
                     ➕ Crear cliente
                 </button>
-                <button id="btn-reset-claves-masivas" onclick="restablecerClavesMasivas()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-medium px-4 py-2.5 rounded-xl text-sm transition border border-amber-300">🔐 Restablecer claves de todos</button>
+                <button id="btn-reset-claves-masivas" onclick="restablecerClavesMasivas()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-medium px-4 py-2.5 rounded-xl text-sm transition border border-amber-300">🔐 Claves iniciales = cédula</button>
                 <button onclick="reiniciarMesCobros()" class="bg-amber-600 hover:bg-amber-700 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition shadow-sm flex items-center gap-1" title="Desde el día 20, crea las facturas del mes que todavía no existan; no altera pagos registrados">
                     🧾 Generar facturas del mes
                 </button>
@@ -708,12 +708,12 @@ input,select,textarea{max-width:100%}
         <form id="form-user" onsubmit="loginUser(event)" class="space-y-4">
             <div>
                 <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Número de Cédula (Cliente)</label>
-                <input type="text" id="user-cedula" required class="w-full px-4 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="Ingrese su cédula">
+                <input type="text" id="user-cedula" inputmode="numeric" pattern="[0-9]{7,10}" minlength="7" maxlength="10" required class="w-full px-4 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="7 a 10 números">
             </div>
             <div>
                 <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Contraseña</label>
                 <input type="password" id="user-password" required autocomplete="current-password" class="w-full px-4 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="Ingrese su contraseña">
-                <p class="mt-1 text-xs text-slate-500">Si aún no tienes una clave o la olvidaste, comunícate con Conectado2 para solicitar una temporal.</p>
+                <p class="mt-1 text-xs text-slate-500">Tu clave inicial es tu cédula. Al ingresar, el sistema te pedirá crear una contraseña personal.</p>
             </div>
             <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg transition shadow-md text-sm">Ingresar a mi Perfil</button>
             <div class="text-center pt-2">
@@ -725,7 +725,7 @@ input,select,textarea{max-width:100%}
         <form id="form-seguimiento" onsubmit="consultarEstadoSolicitud(event)" class="space-y-4 hidden">
             <div>
                 <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Número de Cédula (Solicitante)</label>
-                <input type="text" id="seg-cedula" required class="w-full px-4 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="Ingrese la cédula registrada">
+                <input type="text" id="seg-cedula" inputmode="numeric" pattern="[0-9]{7,10}" minlength="7" maxlength="10" required class="w-full px-4 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="7 a 10 números">
             </div>
             <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-lg transition shadow-md text-sm">Consultar Estado de Visita</button>
             <div class="text-center pt-2">
@@ -770,7 +770,7 @@ input,select,textarea{max-width:100%}
 <div id="modal-clave-temporal-admin" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
         <h2 id="titulo-clave-temporal-admin" class="text-xl font-bold text-slate-900">Clave temporal del cliente</h2>
-        <p class="text-sm text-slate-600">El botón abrirá el WhatsApp del cliente con su clave temporal y las instrucciones. Revisa el mensaje y pulsa Enviar. La clave dejará de mostrarse al cerrar esta ventana.</p>
+        <p class="text-sm text-slate-600">La clave temporal es la cédula del cliente. El botón prepara un WhatsApp con las instrucciones para ingresar y cambiarla. Revisa el mensaje y pulsa Enviar.</p>
         <input id="valor-clave-temporal-admin" type="text" readonly class="w-full rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-3 font-mono text-center text-lg font-bold tracking-wider text-emerald-950">
         <div class="flex justify-end gap-2">
             <button type="button" onclick="enviarClaveTemporalWhatsApp()" class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">📲 Enviar por WhatsApp</button>
@@ -781,12 +781,12 @@ input,select,textarea{max-width:100%}
 
 <div id="modal-claves-masivas-admin" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-6 space-y-4 max-h-[90vh] flex flex-col">
-        <h2 class="text-xl font-bold text-slate-900">Claves temporales generadas</h2>
-        <p class="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">Cada cliente tiene una clave distinta y deberá cambiarla al ingresar. Esta lista es privada: cópiala, envía cada clave a su dueño y luego ciérrala.</p>
+        <h2 class="text-xl font-bold text-slate-900">Accesos actualizados</h2>
+        <p class="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">Cada persona entra con su cédula como usuario y como clave temporal. Al ingresar, el sistema le pedirá crear una contraseña personal.</p>
         <p id="resumen-claves-masivas" class="text-sm text-slate-600"></p>
         <div id="lista-claves-masivas" class="overflow-auto border border-slate-200 rounded-xl flex-1"></div>
         <div class="flex flex-wrap justify-end gap-2">
-            <button type="button" onclick="copiarClavesMasivas()" class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">Copiar lista</button>
+            <button type="button" onclick="copiarClavesMasivas()" class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">📋 Copiar instrucciones</button>
             <button type="button" onclick="cerrarModalClavesMasivas()" class="rounded-lg bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700">Cerrar y borrar de pantalla</button>
         </div>
     </div>
@@ -939,7 +939,7 @@ input,select,textarea{max-width:100%}
         <form id="form-solicitud-servicio" onsubmit="enviarNuevaSolicitudLibre(event)" class="space-y-3">
           <div id="solicitud-campos" class="space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label for="sol-cedula" class="block text-xs font-semibold text-slate-600 mb-1">Cédula</label><input type="text" id="sol-cedula" required class="w-full px-3 py-2.5 border rounded-lg text-sm" autocomplete="off"></div>
+                <div><label for="sol-cedula" class="block text-xs font-semibold text-slate-600 mb-1">Cédula</label><input type="text" id="sol-cedula" inputmode="numeric" pattern="[0-9]{7,10}" minlength="7" maxlength="10" required class="w-full px-3 py-2.5 border rounded-lg text-sm" autocomplete="off"></div>
                 <div><label for="sol-celular" class="block text-xs font-semibold text-slate-600 mb-1">Celular / WhatsApp</label><input type="tel" id="sol-celular" required class="w-full px-3 py-2.5 border rounded-lg text-sm" placeholder="3xx xxx xxxx"></div>
                 <div><label for="sol-nombre" class="block text-xs font-semibold text-slate-600 mb-1">Nombres</label><input type="text" id="sol-nombre" required class="w-full px-3 py-2.5 border rounded-lg text-sm"></div>
                 <div><label for="sol-apellido" class="block text-xs font-semibold text-slate-600 mb-1">Apellidos</label><input type="text" id="sol-apellido" required class="w-full px-3 py-2.5 border rounded-lg text-sm"></div>
@@ -1052,7 +1052,7 @@ input,select,textarea{max-width:100%}
         </div>
         <form onsubmit="guardarNuevoClienteAdmin(event)" class="space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label for="nuevo-cliente-cedula" class="block text-xs font-semibold text-slate-500 uppercase">Cédula</label><input id="nuevo-cliente-cedula" type="text" inputmode="numeric" required class="w-full px-3 py-2 border rounded-lg text-sm" placeholder="Número de documento"></div>
+                <div><label for="nuevo-cliente-cedula" class="block text-xs font-semibold text-slate-500 uppercase">Cédula</label><input id="nuevo-cliente-cedula" type="text" inputmode="numeric" pattern="[0-9]{7,10}" minlength="7" maxlength="10" required class="w-full px-3 py-2 border rounded-lg text-sm" placeholder="7 a 10 números"></div>
                 <div><label for="nuevo-cliente-celular" class="block text-xs font-semibold text-slate-500 uppercase">Celular / WhatsApp</label><input id="nuevo-cliente-celular" type="tel" class="w-full px-3 py-2 border rounded-lg text-sm" placeholder="3024472764"></div>
                 <div><label for="nuevo-cliente-nombre" class="block text-xs font-semibold text-slate-500 uppercase">Nombre</label><input id="nuevo-cliente-nombre" type="text" required class="w-full px-3 py-2 border rounded-lg text-sm"></div>
                 <div><label for="nuevo-cliente-apellido" class="block text-xs font-semibold text-slate-500 uppercase">Apellido</label><input id="nuevo-cliente-apellido" type="text" required class="w-full px-3 py-2 border rounded-lg text-sm"></div>
@@ -2076,8 +2076,8 @@ input,select,textarea{max-width:100%}
         const cedula = document.getElementById('user-cedula').value.replace(/\D/g, '').trim();
         const password = document.getElementById('user-password').value;
         const boton = e.target.querySelector('button[type="submit"]');
-        if (!/^\d{10,}$/.test(cedula)) {
-            alert('Escribe tu cédula usando solo números y mínimo 10 dígitos.');
+        if (!/^\d{7,10}$/.test(cedula)) {
+            alert('Escribe tu cédula usando solo números, entre 7 y 10 dígitos.');
             return;
         }
         boton.disabled = true;
@@ -2782,7 +2782,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         agregarOpcion(user.promocion === 'Sí' ? '⭐ Volver a tarifa normal' : '⭐ Aplicar tarifa especial', () => cambiarTarifaEspecial(cedula, user.promocion !== 'Sí'));
         agregarOpcion(user.estado_servicio === 'Suspendido' ? '✅ Reactivar servicio' : '🚫 Suspender servicio', () => cambiarEstadoServicio(cedula, user.estado_servicio === 'Suspendido' ? 'Activo' : 'Suspendido'));
         agregarOpcion('🪪 Ver cédula', () => abrirModalCedulaAdmin(user));
-        agregarOpcion('🔐 Crear / restablecer contraseña', () => gestionarClaveClienteAdmin(user));
+        agregarOpcion('🔐 Restablecer clave temporal = cédula', () => gestionarClaveClienteAdmin(user));
         separador();
         agregarOpcion('🗑 Eliminar cliente', () => eliminarUsuario(cedula), true);
 
@@ -2824,12 +2824,12 @@ history.replaceState(null, '', window.location.pathname + window.location.search
     async function gestionarClaveClienteAdmin(user) {
         if (!verificarAdminUnico()) return;
         const cedula = String(user?.cedula || '').trim();
-        if (!/^\d{10,}$/.test(cedula.replace(/\D/g, ''))) {
-            alert('La cédula del cliente no tiene el formato esperado.');
+        if (!/^\d{7,10}$/.test(cedula.replace(/\D/g, ''))) {
+            alert('La cédula debe contener solo números, entre 7 y 10 dígitos.');
             return;
         }
         const nombre = `${user.nombre || ''} ${user.apellido || ''}`.trim() || cedula;
-        if (!confirm(`Se generará una contraseña temporal para ${nombre}. Si ya tenía acceso, la clave anterior dejará de funcionar. ¿Continuar?`)) return;
+        if (!confirm(`La clave temporal de ${nombre} será su propia cédula y tendrá que crear una contraseña personal al ingresar. Si ya tenía acceso, su clave anterior dejará de funcionar. ¿Continuar?`)) return;
         try {
             const { data, error } = await supabaseClient.functions.invoke('gestionar-claves-clientes', {
                 body: { action: 'restablecer', cedula }
@@ -2867,7 +2867,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
             alert('El cliente no tiene un celular colombiano válido registrado. Actualiza su celular en Editar / Gestionar e inténtalo de nuevo.');
             return;
         }
-        const mensaje = `Hola ${credencialTemporalActual.nombre} 👋 Te comparto tu acceso a Conectado2.\n\n1. Entra a https://janiermazo.github.io/conectado2/\n2. Pulsa “Ingreso Clientes”.\n3. Ingresa tu cédula y esta clave temporal: ${credencialTemporalActual.clave}\n4. Al entrar, crea una contraseña personal nueva de mínimo 10 caracteres y confírmala. Desde entonces ingresarás con tu cédula y esa nueva contraseña.\n\nGuárdala en un lugar seguro y no la compartas. Si tienes alguna dificultad, escríbeme.\n\nSaludos, Janier - Conectado2`;
+        const mensaje = `Hola ${credencialTemporalActual.nombre} 👋 Te comparto los pasos para ingresar a Conectado2.\n\n1. Entra a https://janiermazo.github.io/conectado2/\n2. Pulsa “Ingreso Clientes”.\n3. Escribe tu cédula tanto en el campo de cédula como en el de contraseña.\n4. Al entrar, crea y confirma una contraseña personal de mínimo 10 caracteres. Desde entonces ingresarás con tu cédula y esa nueva contraseña.\n\nGuárdala en un lugar seguro y no la compartas. Si tienes alguna dificultad, escríbeme.\n\nSaludos, Janier - Conectado2`;
         const url = `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
         window.open(url, '_blank', 'noopener,noreferrer');
     }
@@ -2883,11 +2883,11 @@ history.replaceState(null, '', window.location.pathname + window.location.search
     let credencialesMasivasEnMemoria = [];
     async function restablecerClavesMasivas() {
         if (!verificarAdminUnico()) return;
-        const confirmado = confirm('Se crearán o restablecerán las claves de TODOS los clientes. Las claves actuales dejarán de funcionar y cada cliente tendrá que cambiar la temporal al ingresar. Se generará una clave distinta para cada persona. ¿Continuar?');
+        const confirmado = confirm('Se restablecerá el acceso de TODOS los clientes: la clave temporal de cada persona será su propia cédula y tendrá que crear una contraseña personal al entrar. Las claves actuales dejarán de funcionar. ¿Continuar?');
         if (!confirmado) return;
         const boton = document.getElementById('btn-reset-claves-masivas');
         boton.disabled = true;
-        boton.textContent = 'Generando claves…';
+        boton.textContent = 'Actualizando accesos…';
         try {
             const { data, error } = await supabaseClient.functions.invoke('gestionar-claves-clientes', {
                 body: { action: 'restablecer_todos' }
@@ -2903,25 +2903,25 @@ history.replaceState(null, '', window.location.pathname + window.location.search
             alert(`No se pudieron generar las claves. ${error.message || ''}`);
         } finally {
             boton.disabled = false;
-            boton.textContent = '🔐 Restablecer claves de todos';
+            boton.textContent = '🔐 Claves iniciales = cédula';
         }
     }
 
     function pintarCredencialesMasivas(fallidas = []) {
         const contenedor = document.getElementById('lista-claves-masivas');
         contenedor.replaceChildren();
-        document.getElementById('resumen-claves-masivas').textContent = `${credencialesMasivasEnMemoria.length} claves listas${fallidas.length ? ` · ${fallidas.length} clientes no se pudieron procesar` : ''}.`;
+        document.getElementById('resumen-claves-masivas').textContent = `${credencialesMasivasEnMemoria.length} accesos actualizados${fallidas.length ? ` · ${fallidas.length} clientes no se pudieron procesar` : ''}.`;
         const tabla = document.createElement('table');
         tabla.className = 'w-full text-left text-sm';
         const thead = document.createElement('thead');
         thead.className = 'sticky top-0 bg-slate-100 text-xs uppercase text-slate-600';
         const headRow = document.createElement('tr');
-        ['Cédula', 'Cliente', 'Contraseña temporal'].forEach(texto => { const th=document.createElement('th'); th.className='p-3'; th.textContent=texto; headRow.appendChild(th); });
+        ['Cédula', 'Cliente', 'Acceso inicial'].forEach(texto => { const th=document.createElement('th'); th.className='p-3'; th.textContent=texto; headRow.appendChild(th); });
         thead.appendChild(headRow); tabla.appendChild(thead);
         const tbody = document.createElement('tbody');
         credencialesMasivasEnMemoria.forEach(item => {
             const tr=document.createElement('tr'); tr.className='border-t border-slate-100';
-            [item.cedula, `${item.nombre || ''} ${item.apellido || ''}`.trim(), item.temporaryPassword].forEach(valor => { const td=document.createElement('td'); td.className='p-3 font-mono'; td.textContent=String(valor || ''); tr.appendChild(td); });
+            [item.cedula, `${item.nombre || ''} ${item.apellido || ''}`.trim(), 'Cédula como clave temporal'].forEach(valor => { const td=document.createElement('td'); td.className='p-3 font-mono'; td.textContent=String(valor || ''); tr.appendChild(td); });
             tbody.appendChild(tr);
         });
         tabla.appendChild(tbody); contenedor.appendChild(tabla);
@@ -2933,15 +2933,14 @@ history.replaceState(null, '', window.location.pathname + window.location.search
     }
 
     async function copiarClavesMasivas() {
-        const filas = [['Cedula', 'Cliente', 'Clave temporal'], ...credencialesMasivasEnMemoria.map(x => [x.cedula, `${x.nombre || ''} ${x.apellido || ''}`.trim(), x.temporaryPassword])];
-        const texto = filas.map(fila => fila.join('\t')).join('\n');
+        const texto = 'Hola. Ya puedes ingresar a tu perfil de Conectado2 en https://janiermazo.github.io/conectado2/ . Pulsa “Ingreso Clientes” y escribe tu cédula tanto como usuario como contraseña temporal. Al entrar, el sistema te pedirá crear una contraseña personal nueva de mínimo 10 caracteres. Guarda esa nueva contraseña para tus próximos ingresos. Saludos, Janier - Conectado2.';
         try {
             await navigator.clipboard.writeText(texto);
-            alert('Lista copiada. Envíale a cada persona únicamente su propia clave y elimina la copia cuando termines.');
+            alert('Instrucciones copiadas. Puedes enviarlas por difusión; cada persona usará su propia cédula.');
         } catch {
             const campo=document.createElement('textarea'); campo.value=texto; campo.style.position='fixed'; campo.style.opacity='0'; document.body.appendChild(campo); campo.select();
             const copiado=document.execCommand('copy'); campo.remove();
-            alert(copiado ? 'Lista copiada. Envíale a cada persona únicamente su propia clave y elimina la copia cuando termines.' : 'No se pudo copiar automáticamente; selecciona las filas y cópialas manualmente.');
+            alert(copiado ? 'Instrucciones copiadas. Puedes enviarlas por difusión; cada persona usará su propia cédula.' : 'No se pudo copiar automáticamente; selecciona el mensaje y cópialo manualmente.');
         }
     }
 
@@ -3512,8 +3511,8 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         const boton = document.getElementById('btn-guardar-nuevo-cliente');
         const cedula = document.getElementById('nuevo-cliente-cedula').value.trim();
         const valor = Number(document.getElementById('nuevo-cliente-valor').value);
-        if (!cedula || !Number.isFinite(valor) || valor < 0) {
-            alert('Revisa la cédula y el valor mensual.');
+        if (!/^\d{7,10}$/.test(cedula) || !Number.isFinite(valor) || valor < 0) {
+            alert('La cédula debe tener entre 7 y 10 números y el valor mensual debe ser válido.');
             return;
         }
         const nuevoCliente = {
@@ -3549,7 +3548,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         }
         document.querySelector('#modal-nuevo-cliente form').reset();
         cerrarModalNuevoCliente();
-        alert('Cliente creado. Ya puede ingresar al portal con su cédula.');
+        alert('Cliente creado. Para activar su acceso, usa “Claves iniciales = cédula” en Herramientas o restablece su acceso desde el menú del cliente.');
         await cargarDatosAdmin();
     }
 
