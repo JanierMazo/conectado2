@@ -762,7 +762,10 @@ input,select,textarea{max-width:100%}
             <label class="block text-sm font-semibold">Confirmar contraseña
                 <input id="cliente-clave-confirmar" type="password" minlength="10" maxlength="64" autocomplete="new-password" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Escríbela nuevamente">
             </label>
-            <button id="btn-cambiar-clave-cliente" type="submit" class="w-full rounded-lg bg-emerald-700 py-2.5 text-sm font-bold text-white">Guardar contraseña y entrar</button>
+            <div class="flex flex-col-reverse gap-2 sm:flex-row">
+                <button type="button" onclick="cancelarCambioClaveCliente()" class="flex-1 rounded-lg bg-slate-100 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-200">Cancelar por ahora</button>
+                <button id="btn-cambiar-clave-cliente" type="submit" class="flex-1 rounded-lg bg-emerald-700 py-2.5 text-sm font-bold text-white">Guardar contraseña y entrar</button>
+            </div>
         </form>
     </div>
 </div>
@@ -2118,6 +2121,19 @@ input,select,textarea{max-width:100%}
         }
     }
 
+    async function cancelarCambioClaveCliente() {
+        const cedulaIngresada = document.getElementById('user-cedula').value.replace(/\D/g, '');
+        const {error} = await supabaseClient.auth.signOut();
+        if (error) console.warn('No se pudo cerrar la sesión temporal:', error);
+        const modal=document.getElementById('modal-cambio-clave-cliente');
+        modal.classList.add('hidden');modal.classList.remove('flex');
+        document.getElementById('form-cambio-clave-cliente').reset();
+        document.getElementById('user-password').value='';
+        if(cedulaIngresada)document.getElementById('user-cedula').value=cedulaIngresada;
+        abrirModalAuthExclusivo('user');
+        alert('Sesión cerrada. Puedes volver cuando quieras; para entrar al perfil tendrás que crear tu contraseña personal.');
+    }
+
     async function cambiarClaveInicialCliente(e) {
         e.preventDefault();
         const nueva = document.getElementById('cliente-clave-nueva').value;
@@ -3141,34 +3157,48 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         if (metodo === 'Transferencia' && periodo >= periodoInicioEmisionControlada && !archivo) { alert('Para registrar una transferencia de este ciclo, adjunta la imagen del comprobante.'); return; }
         if (archivo && (!['image/jpeg','image/png','image/webp'].includes(archivo.type) || archivo.size > 5 * 1024 * 1024)) { alert('Usa una imagen JPG, PNG o WebP de máximo 5 MB.'); return; }
         const btn = document.getElementById('btn-guardar-pago'); btn.disabled = true; btn.textContent = 'Guardando…';
-        let ruta = null; let registroCreado = false;
+        let ruta = null; let registroGuardado = false; let registroPrevio = null;
         try {
+            const {data:previo,error:errorPrevio}=await supabaseClient.from('comprobantes_pagos').select('*').eq('cedula',String(user.cedula)).eq('periodo',periodo).maybeSingle();
+            if(errorPrevio)throw new Error(`No se pudo revisar el pago anterior: ${errorPrevio.message}`);
+            registroPrevio=previo;
+            const historial = construirHistorialFactura(user);
+            let factura = historial.find(f => f.periodo === periodo);
+            if (historico && periodo >= periodoInicioEmisionControlada) throw new Error('El registro histórico solo permite periodos anteriores a diciembre de 2026.');
+            if (!factura && !historico) throw new Error('No hay una factura emitida para ese mes. Genérala primero desde el panel.');
+            if (factura?.estado === 'Pagado') throw new Error('Ese periodo ya aparece pagado.');
             if (archivo) {
                 const extension = archivo.type === 'image/jpeg' ? 'jpg' : archivo.type.split('/')[1];
                 ruta = `${String(user.cedula).replace(/[^0-9]/g,'')}/${periodo}/${Date.now()}.${extension}`;
                 const {error: uploadError} = await supabaseClient.storage.from('comprobantes-pagos').upload(ruta, archivo, {contentType:archivo.type, upsert:false});
                 if (uploadError) throw new Error(`No se pudo subir la imagen: ${uploadError.message}`);
             }
-            const historial = construirHistorialFactura(user);
-            let factura = historial.find(f => f.periodo === periodo);
-            if (historico && periodo >= periodoInicioEmisionControlada) throw new Error('El registro histórico solo permite periodos anteriores a diciembre de 2026.');
-            if (!factura && !historico) throw new Error('No hay una factura emitida para ese mes. Genérala primero desde el panel.');
-            if (factura?.estado === 'Pagado') throw new Error('Ese periodo ya aparece pagado.');
             const valor = Number(factura?.valor ?? user.valor_servicio ?? 50000);
-            const {error: registroError} = await supabaseClient.from('comprobantes_pagos').insert({cedula:String(user.cedula),periodo,valor,metodo_pago:metodo,comprobante_path:ruta,nota:document.getElementById('pago-nota').value.trim() || null,pagado_en:new Date().toISOString()});
-            if (registroError) throw new Error(`No se guardó el registro privado: ${registroError.message}`);
-            registroCreado = true;
+            const notaNueva=[registroPrevio?.nota,document.getElementById('pago-nota').value.trim()||null,registroPrevio?'Pago actualizado desde administración':'Registro creado desde administración'].filter(Boolean).join(' · ');
+            const {error:registroError}=await supabaseClient.from('comprobantes_pagos').upsert({cedula:String(user.cedula),periodo,valor,metodo_pago:metodo,comprobante_path:ruta,nota:notaNueva,estado_pago:'Pagado',pagado_en:new Date().toISOString()},{onConflict:'cedula,periodo'});
+            if(registroError)throw new Error(`No se guardó el registro privado: ${registroError.message}`);
+            registroGuardado=true;
             if (!factura) { factura = {periodo, valor, estado:'Pendiente', emitida_por_admin:false}; historial.push(factura); }
             factura.estado = 'Pagado'; factura.pagado_en = new Date().toISOString(); factura.metodo_pago = metodo;
             historial.sort((a,b) => a.periodo.localeCompare(b.periodo));
-            if (!await guardarHistorialFactura(user, historial)) throw new Error('No se pudo actualizar la factura. Se revirtió el registro para evitar que el pago quede a medias; vuelve a intentarlo.');
+            if (!await guardarHistorialFactura(user, historial)) {
+                if(registroPrevio)await supabaseClient.from('comprobantes_pagos').update({valor:registroPrevio.valor,metodo_pago:registroPrevio.metodo_pago,comprobante_path:registroPrevio.comprobante_path,nota:registroPrevio.nota,estado_pago:registroPrevio.estado_pago,pagado_en:registroPrevio.pagado_en}).eq('cedula',String(user.cedula)).eq('periodo',periodo);
+                else await supabaseClient.from('comprobantes_pagos').delete().eq('cedula',String(user.cedula)).eq('periodo',periodo);
+                registroGuardado=false;
+                throw new Error('No se pudo actualizar la factura. Se restauró el registro anterior; vuelve a intentarlo.');
+            }
+            registroGuardado=false;
+            if(registroPrevio?.comprobante_path&&registroPrevio.comprobante_path!==ruta){const {error:limpiezaError}=await supabaseClient.storage.from('comprobantes-pagos').remove([registroPrevio.comprobante_path]);if(limpiezaError)console.warn('No se pudo borrar el comprobante reemplazado:',limpiezaError);}
             cerrarModalRegistrarPago();
             if (usuarioActual && String(usuarioActual.cedula) === String(user.cedula)) { const resumen=resumenHistorialFactura(usuarioActual); document.getElementById('bill-pago-estado').innerText=resumen.actual?.estado || 'Sin factura generada'; document.getElementById('bill-valor').innerText=`$ ${resumen.totalPendiente.toLocaleString('es-CO')} COP`; pintarHistorialFactura(usuarioActual); }
             actualizarContadoresFiltros(); renderTablaAdmin();
             alert(`Pago de ${etiquetaPeriodoFactura(periodo)} registrado como ${metodo === 'Histórico' ? 'pago anterior' : metodo.toLowerCase()}.`);
         } catch (error) {
             console.error(error);
-            if (registroCreado) await supabaseClient.from('comprobantes_pagos').delete().eq('cedula',String(user.cedula)).eq('periodo',periodo);
+            if (registroGuardado) {
+                if(registroPrevio)await supabaseClient.from('comprobantes_pagos').update({valor:registroPrevio.valor,metodo_pago:registroPrevio.metodo_pago,comprobante_path:registroPrevio.comprobante_path,nota:registroPrevio.nota,estado_pago:registroPrevio.estado_pago,pagado_en:registroPrevio.pagado_en}).eq('cedula',String(user.cedula)).eq('periodo',periodo);
+                else await supabaseClient.from('comprobantes_pagos').delete().eq('cedula',String(user.cedula)).eq('periodo',periodo);
+            }
             if (ruta) await supabaseClient.storage.from('comprobantes-pagos').remove([ruta]);
             alert(error.message || 'No se pudo registrar el pago.');
         } finally { btn.disabled=false; btn.textContent='Guardar pago'; }
