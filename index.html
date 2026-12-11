@@ -327,6 +327,25 @@ input,select,textarea{max-width:100%}
     </style>
 <style>
 /* Mantiene a Fabiola sobre los botones flotantes, sin tapar el encabezado en ventanas bajas. */
+#admin-sticky-area {
+  position: sticky;
+  top: var(--site-header-height, 96px);
+  z-index: 35;
+  padding-top: 8px;
+  background: rgba(240, 253, 248, .97);
+  backdrop-filter: blur(10px);
+}
+#admin-sticky-area > #admin-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  background: rgba(255,255,255,.98);
+}
+#admin-tabs > button { flex: 0 0 auto; white-space: nowrap; }
+#admin-title-card { margin-bottom: 8px; }
 #fabiola-widget { bottom: 11rem !important; }
 @media (max-height: 480px) {
   #fabiola-widget { right: 1rem !important; bottom: 10rem !important; }
@@ -385,13 +404,14 @@ input,select,textarea{max-width:100%}
         <div id="user-session-info" class="hidden flex items-center space-x-4 bg-white/80 px-4 py-2 rounded-xl border border-emerald-200">
             <span id="welcome-msg" class="text-sm font-semibold text-emerald-950"></span>
             <div id="admin-actions-menu" class="hidden" style="position:relative">
-                <button type="button" onclick="document.getElementById('admin-actions-list').classList.toggle('hidden')" class="bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-semibold">⚙️ Herramientas ▾</button>
+                <button type="button" id="admin-actions-trigger" aria-haspopup="true" aria-expanded="false" onclick="document.getElementById('admin-actions-list').classList.toggle('hidden'); this.setAttribute('aria-expanded', !document.getElementById('admin-actions-list').classList.contains('hidden'))" class="bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-semibold">⚙️ Herramientas ▾</button>
                 <div id="admin-actions-list" class="hidden" style="position:absolute;right:0;top:calc(100% + 8px);z-index:100;min-width:290px;max-width:90vw;max-height:75vh;overflow-y:auto;background:white;border:1px solid #d1fae5;border-radius:14px;box-shadow:0 16px 36px #0002;padding:12px">
                     <div style="display:flex;flex-direction:column;gap:8px">
             <div class="flex flex-wrap items-center gap-2">
                 <button onclick="abrirModalNuevoCliente()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition shadow-sm flex items-center gap-1">
                     ➕ Crear cliente
                 </button>
+                <button id="btn-reset-claves-masivas" onclick="restablecerClavesMasivas()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-medium px-4 py-2.5 rounded-xl text-sm transition border border-amber-300">🔐 Restablecer claves de todos</button>
                 <button onclick="reiniciarMesCobros()" class="bg-amber-600 hover:bg-amber-700 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition shadow-sm flex items-center gap-1" title="Marca a todos los activos en Pendiente de Pago el día 24">
                     🔄 Reiniciar Mes (Marcar Pendientes)
                 </button>
@@ -406,7 +426,6 @@ input,select,textarea{max-width:100%}
                 <button onclick="vaciarBaseDatosAdmin()" class="bg-red-600 hover:bg-red-700 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition shadow-sm">
                     🗑️ Vaciar BD
                 </button>
-                <button onclick="abrirModalPermisos()" id="btn-permisos-config" class="bg-purple-100 hover:bg-purple-200 text-purple-800 font-medium px-4 py-2.5 rounded-xl text-sm transition">⚙️ Permisos</button>
                 <button onclick="cargarDatosAdmin(); cargarSolicitudesNuevasAdmin(); cargarSolicitudesCamaras(); cargarProductosTienda();" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-medium px-4 py-2.5 rounded-xl text-sm transition border border-emerald-200">🔄 Actualizar</button>
             </div>
                     </div>
@@ -486,7 +505,8 @@ input,select,textarea{max-width:100%}
 
     <!-- PANEL DE ADMINISTRADOR -->
     <section id="admin-dashboard" class="hidden space-y-6">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+      <div id="admin-sticky-area">
+        <div id="admin-title-card" class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
             <div>
                 <h2 class="text-2xl font-bold text-slate-900" id="admin-title-panel">Panel de Administración</h2>
                 <p class="text-sm text-slate-500">Gestión de clientes activos, control de cobros mensuales y catálogo de tienda.</p>
@@ -495,13 +515,14 @@ input,select,textarea{max-width:100%}
         </div>
 
         <!-- Pestañas Principales Admin -->
-        <div class="flex flex-wrap border-b border-slate-200">
+        <div id="admin-tabs" class="border-b border-slate-200">
             <button onclick="cambiarTabAdmin('activos')" id="tab-admin-activos" class="px-6 py-3 font-bold text-sm border-b-2 border-emerald-600 text-emerald-700">👥 Clientes</button>
             <button onclick="cambiarTabAdmin('solicitudes')" id="tab-admin-solicitudes" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700">📋 Solicitudes Nuevas</button>
             <button onclick="cambiarTabAdmin('tienda')" id="tab-admin-tienda" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700">🛒 Tienda</button>
             <button onclick="cambiarTabAdmin('camaras')" id="tab-admin-camaras" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700">📹 Solicitudes Cámaras <span id="contador-solicitudes-camaras"></span></button>
             <button onclick="cambiarTabAdmin('ips')" id="tab-admin-ips" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700">📡 IPs Sectoriales y Servidor</button>
         </div>
+      </div>
 
         <!-- TABLA DE CLIENTES -->
         <div id="seccion-admin-activos" class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden space-y-4">
@@ -687,6 +708,11 @@ input,select,textarea{max-width:100%}
                 <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Número de Cédula (Cliente)</label>
                 <input type="text" id="user-cedula" required class="w-full px-4 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="Ingrese su cédula">
             </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Contraseña</label>
+                <input type="password" id="user-password" required autocomplete="current-password" class="w-full px-4 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="Ingrese su contraseña">
+                <p class="mt-1 text-xs text-slate-500">Si aún no tienes una clave o la olvidaste, comunícate con Conectado2 para solicitar una temporal.</p>
+            </div>
             <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg transition shadow-md text-sm">Ingresar a mi Perfil</button>
             <div class="text-center pt-2">
                 <button type="button" onclick="abrirModalAuthExclusivo('seguimiento')" class="text-xs text-slate-500 hover:text-slate-800 underline">¿Consultar estado de solicitud?</button>
@@ -720,6 +746,49 @@ input,select,textarea{max-width:100%}
         </form>
     </div> <!-- Cierra el cuadro blanco del login -->
 </div> <!-- Cierra modal-auth-container -->
+
+<div id="modal-cambio-clave-cliente" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+        <div>
+            <h2 class="text-xl font-bold text-slate-900">🔐 Crea tu contraseña personal</h2>
+            <p class="mt-2 text-sm text-slate-600">Esta es una clave temporal. Para continuar, crea una contraseña nueva de al menos 10 caracteres y confírmala.</p>
+        </div>
+        <form id="form-cambio-clave-cliente" onsubmit="cambiarClaveInicialCliente(event)" class="space-y-3">
+            <label class="block text-sm font-semibold">Nueva contraseña
+                <input id="cliente-clave-nueva" type="password" minlength="10" maxlength="64" autocomplete="new-password" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Mínimo 10 caracteres">
+            </label>
+            <label class="block text-sm font-semibold">Confirmar contraseña
+                <input id="cliente-clave-confirmar" type="password" minlength="10" maxlength="64" autocomplete="new-password" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Escríbela nuevamente">
+            </label>
+            <button id="btn-cambiar-clave-cliente" type="submit" class="w-full rounded-lg bg-emerald-700 py-2.5 text-sm font-bold text-white">Guardar contraseña y entrar</button>
+        </form>
+    </div>
+</div>
+
+<div id="modal-clave-temporal-admin" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+        <h2 id="titulo-clave-temporal-admin" class="text-xl font-bold text-slate-900">Clave temporal del cliente</h2>
+        <p class="text-sm text-slate-600">El botón abrirá el WhatsApp del cliente con su clave temporal y las instrucciones. Revisa el mensaje y pulsa Enviar. La clave dejará de mostrarse al cerrar esta ventana.</p>
+        <input id="valor-clave-temporal-admin" type="text" readonly class="w-full rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-3 font-mono text-center text-lg font-bold tracking-wider text-emerald-950">
+        <div class="flex justify-end gap-2">
+            <button type="button" onclick="enviarClaveTemporalWhatsApp()" class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">📲 Enviar por WhatsApp</button>
+            <button type="button" onclick="cerrarModalClaveTemporalAdmin()" class="rounded-lg bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700">Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal-claves-masivas-admin" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-6 space-y-4 max-h-[90vh] flex flex-col">
+        <h2 class="text-xl font-bold text-slate-900">Claves temporales generadas</h2>
+        <p class="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">Cada cliente tiene una clave distinta y deberá cambiarla al ingresar. Esta lista es privada: cópiala, envía cada clave a su dueño y luego ciérrala.</p>
+        <p id="resumen-claves-masivas" class="text-sm text-slate-600"></p>
+        <div id="lista-claves-masivas" class="overflow-auto border border-slate-200 rounded-xl flex-1"></div>
+        <div class="flex flex-wrap justify-end gap-2">
+            <button type="button" onclick="copiarClavesMasivas()" class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">Copiar lista</button>
+            <button type="button" onclick="cerrarModalClavesMasivas()" class="rounded-lg bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700">Cerrar y borrar de pantalla</button>
+        </div>
+    </div>
+</div>
 
 
 <div id="modal-solicitud-camaras" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
@@ -1066,23 +1135,6 @@ input,select,textarea{max-width:100%}
         </div>
         <div class="flex justify-end pt-3 border-t">
             <button onclick="document.getElementById('modal-cedula-admin').classList.add('hidden')" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg text-xs">Cerrar</button>
-        </div>
-    </div>
-</div>
-
-<!-- MODAL CONFIGURACIÓN PERMISOS ESTEBAN -->
-<div id="modal-permisos" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100 space-y-4">
-        <h3 class="text-xl font-bold text-slate-900">Permisos de Administrador - Esteban Isaza</h3>
-        <p class="text-xs text-slate-500">Selecciona qué acciones puede realizar Esteban en su panel secundario:</p>
-        <div class="space-y-3 py-2">
-            <label class="flex items-center gap-3"><input type="checkbox" id="perm-ver-facturas" class="w-4 h-4 text-emerald-600 rounded"> <span class="text-sm">Ver documentos y facturas de clientes</span></label>
-            <label class="flex items-center gap-3"><input type="checkbox" id="perm-editar-usuarios" class="w-4 h-4 text-emerald-600 rounded"> <span class="text-sm">Editar datos de usuarios y promociones</span></label>
-            <label class="flex items-center gap-3"><input type="checkbox" id="perm-aprobar-solicitudes" class="w-4 h-4 text-emerald-600 rounded"> <span class="text-sm">Aprobar solicitudes y nuevos servicios</span></label>
-        </div>
-        <div class="flex justify-end space-x-3 pt-3 border-t">
-            <button type="button" onclick="cerrarModalPermisos()" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg text-sm">Cerrar</button>
-            <button onclick="guardarPermisosEsteban()" class="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-semibold">Guardar Permisos</button>
         </div>
     </div>
 </div>
@@ -1501,7 +1553,7 @@ input,select,textarea{max-width:100%}
         cargarSolicitudesCamaras();
     }
     async function archivarSolicitudCamara(id, restaurar=false) {
-        if (!adminActual || !verificarPermisoEsteban('aprobar')) return;
+        if (!adminActual || !verificarAdminUnico('aprobar')) return;
         const accion = restaurar ? 'restaurar' : 'archivar';
         if (!confirm(`¿Deseas ${accion} esta solicitud de cámaras? ${restaurar ? '' : 'Se conservará en el historial.'}`)) return;
         const {error} = await supabaseClient.from('solicitudes_camaras').update({estado:restaurar?'Pendiente':'Archivada'}).eq('id',id);
@@ -1527,13 +1579,13 @@ input,select,textarea{max-width:100%}
         </div>`).join('');
     }
     function abrirAgendarCamaras(id) {
-        if (!verificarPermisoEsteban('aprobar')) return;
+        if (!verificarAdminUnico('aprobar')) return;
         document.getElementById('cam-admin-id').value=id;
         document.getElementById('cam-admin-fecha').value='';
         const m=document.getElementById('modal-agendar-camaras');m.classList.remove('hidden');m.classList.add('flex');
     }
     async function guardarVisitaCamaras() {
-        if (!verificarPermisoEsteban('aprobar')) return;
+        if (!verificarAdminUnico('aprobar')) return;
         const id=Number(document.getElementById('cam-admin-id').value);
         const fecha=document.getElementById('cam-admin-fecha').value;
         const estado=document.getElementById('cam-admin-estado').value;
@@ -1636,23 +1688,8 @@ input,select,textarea{max-width:100%}
         cargarProductosTienda();
     }
 
-    function verificarPermisoEsteban(accion) {
-        if(adminActual === 'janier') return true;
-        const permisos = JSON.parse(localStorage.getItem('permisos_esteban') || '{"verFacturas":true,"editarUsuarios":false,"aprobarSolicitudes":true}');
-        
-        if(accion === 'editar' && !permisos.editarUsuarios) {
-            alert('⚠️ No tienes permiso para esta acción (Editar usuarios/productos). Contacta al administrador principal (Janier Mazo).');
-            return false;
-        }
-        if(accion === 'aprobar' && !permisos.aprobarSolicitudes) {
-            alert('⚠️ No tienes permiso para esta acción. Contacta al administrador principal (Janier Mazo).');
-            return false;
-        }
-        if(accion === 'factura' && !permisos.verFacturas) {
-            alert('⚠️ No tienes permiso para esta acción (Ver facturas y documentos). Contacta al administrador principal (Janier Mazo).');
-            return false;
-        }
-        return true;
+    function verificarAdminUnico() {
+        return adminActual === 'janier';
     }
 
     function obtenerPeriodoFacturacion() {
@@ -1778,9 +1815,6 @@ input,select,textarea{max-width:100%}
         const correo = (email || '').trim().toLowerCase();
         if (correo === 'jeliasmazo@gmail.com') {
             return { id: 'janier', titulo: 'Admin Principal: Janier Mazo' };
-        }
-        if (correo === 'esteban.isaza@conectado2.com') {
-            return { id: 'esteban', titulo: 'Admin Secundario: Esteban Isaza Ramirez' };
         }
         return null;
     }
@@ -1955,16 +1989,9 @@ input,select,textarea{max-width:100%}
         document.getElementById('nav-publica').classList.add('hidden');
         document.getElementById('admin-dashboard').classList.remove('hidden');
         document.getElementById('user-session-info').classList.remove('hidden');
-        document.getElementById('welcome-msg').innerText = 'Bienvenido, ' + (adminActual === 'esteban' ? 'Esteban' : 'Janier');
+        document.getElementById('welcome-msg').innerText = 'Bienvenido, Janier';
         document.getElementById('admin-actions-menu').classList.remove('hidden');
-        
-        if(adminActual === 'esteban') {
-            document.getElementById('btn-permisos-config').classList.add('hidden');
-            document.getElementById('admin-title-panel').innerText = 'Panel de Administración (Esteban Isaza)';
-        } else {
-            document.getElementById('btn-permisos-config').classList.remove('hidden');
-            document.getElementById('admin-title-panel').innerText = 'Panel de Administración (Janier Mazo)';
-        }
+        document.getElementById('admin-title-panel').innerText = 'Panel de Administración (Janier Mazo)';
 
         cargarDatosAdmin();
         cargarSolicitudesNuevasAdmin();
@@ -1973,51 +2000,125 @@ input,select,textarea{max-width:100%}
         cargarEquiposRed();
     }
 
+    function correoAuthCliente(cedula) {
+        return `cliente-${String(cedula).replace(/\D/g, '')}@clientes.conectado2.invalid`;
+    }
+
     async function loginUser(e) {
         e.preventDefault();
-        const cedula = document.getElementById('user-cedula').value.trim();
-
-        let { data, error } = await supabaseClient
-         .rpc('buscar_cliente_por_cedula', { p_cedula: cedula })
-         .maybeSingle();;
-
-        if (error || !data) {
-            let { data: solData } = await supabaseClient
-             .rpc('consultar_solicitud_por_cedula', { p_cedula: cedula })
-             .maybeSingle();
-
-            if (solData) {
-                alert('Tu solicitud ya se encuentra registrada y está pendiente de revisión o visita técnica.');
-                return;
-            }
-
-            alert('Su cédula no se encuentra registrada. Por favor complete su solicitud de nuevo servicio adjuntando su documento de identidad.');
-            document.getElementById('sol-cedula').value = cedula;
-            cerrarModalAuth();
-            abrirModalSolicitud();
+        const cedula = document.getElementById('user-cedula').value.replace(/\D/g, '').trim();
+        const password = document.getElementById('user-password').value;
+        const boton = e.target.querySelector('button[type="submit"]');
+        if (!/^\d{10,}$/.test(cedula)) {
+            alert('Escribe tu cédula usando solo números y mínimo 10 dígitos.');
             return;
         }
+        boton.disabled = true;
+        boton.textContent = 'Validando acceso…';
+        try {
+            const { data: authData, error: authError } = await supabaseClient.auth.signInWithPassword({
+                email: correoAuthCliente(cedula),
+                password
+            });
+            if (authError || !authData.user) {
+                alert('La cédula o la contraseña no coinciden. Si todavía no tienes clave o la olvidaste, solicita una temporal a Conectado2.');
+                return;
+            }
+            const { data: acceso, error: accesoError } = await supabaseClient
+                .from('cliente_auth_map')
+                .select('cedula, requiere_cambio_clave')
+                .eq('auth_user_id', authData.user.id)
+                .maybeSingle();
+        if (accesoError || !acceso || String(acceso.cedula).replace(/\D/g, '') !== cedula) {
+                await supabaseClient.auth.signOut();
+                alert('No se pudo validar el acceso de esta cuenta. Comunícate con Conectado2.');
+                return;
+            }
+            if (acceso.requiere_cambio_clave) {
+                cerrarModalAuth();
+                document.getElementById('form-cambio-clave-cliente').reset();
+                document.getElementById('modal-cambio-clave-cliente').classList.remove('hidden');
+                document.getElementById('modal-cambio-clave-cliente').classList.add('flex');
+                return;
+            }
+            await cargarDashboardCliente(acceso.cedula);
+        } catch (error) {
+            console.error('Error al iniciar sesión del cliente:', error);
+            alert('No se pudo completar el ingreso. Intenta de nuevo en un momento.');
+        } finally {
+            boton.disabled = false;
+            boton.textContent = 'Ingresar a mi Perfil';
+        }
+    }
 
-        if (data.estado_servicio && data.estado_servicio.toLowerCase() === 'cancelado') {
-            let quiereReabrir = confirm('Su servicio anterior se encuentra cancelado. ¿Desea solicitar el servicio nuevamente?');
+    async function cambiarClaveInicialCliente(e) {
+        e.preventDefault();
+        const nueva = document.getElementById('cliente-clave-nueva').value;
+        const confirmar = document.getElementById('cliente-clave-confirmar').value;
+        const boton = document.getElementById('btn-cambiar-clave-cliente');
+        if (nueva.length < 10 || nueva.length > 64) {
+            alert('La contraseña debe tener entre 10 y 64 caracteres.');
+            return;
+        }
+        if (nueva !== confirmar) {
+            alert('Las contraseñas no coinciden. Revísalas e intenta de nuevo.');
+            return;
+        }
+        boton.disabled = true;
+        boton.textContent = 'Guardando…';
+        try {
+            const { data, error } = await supabaseClient.functions.invoke('gestionar-claves-clientes', {
+                body: { action: 'cambiar_clave', nueva_clave: nueva }
+            });
+            if (error || !data?.ok) throw new Error(data?.error || error?.message || 'No se pudo guardar la contraseña.');
+            const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+            if (userError || !user) throw new Error('La contraseña se guardó, pero debes iniciar sesión nuevamente.');
+            const { data: acceso, error: accesoError } = await supabaseClient
+                .from('cliente_auth_map').select('cedula').eq('auth_user_id', user.id).maybeSingle();
+            if (accesoError || !acceso) throw new Error('La contraseña se guardó, pero no se pudo abrir el perfil. Cierra sesión e ingresa de nuevo.');
+            document.getElementById('modal-cambio-clave-cliente').classList.add('hidden');
+            document.getElementById('modal-cambio-clave-cliente').classList.remove('flex');
+            await cargarDashboardCliente(acceso.cedula);
+        } catch (error) {
+            console.error('Error al cambiar clave inicial:', error);
+            alert(error.message || 'No se pudo cambiar la contraseña.');
+        } finally {
+            boton.disabled = false;
+            boton.textContent = 'Guardar contraseña y entrar';
+        }
+    }
+
+    async function cargarDashboardCliente(cedula) {
+        const { data, error } = await supabaseClient
+            .from('usuarios_conectado2').select('*').eq('cedula', String(cedula)).maybeSingle();
+        if (error || !data) {
+            await supabaseClient.auth.signOut();
+            alert('No se pudieron cargar tus datos. Si tu clave es nueva, verifica que ya la cambiaste; si persiste, comunícate con Conectado2.');
+            return;
+        }
+        if (data.estado_servicio && String(data.estado_servicio).toLowerCase() === 'cancelado') {
+            const quiereReabrir = confirm('Tu servicio anterior está cancelado. ¿Deseas enviar una nueva solicitud?');
             if (quiereReabrir) {
-                document.getElementById('sol-cedula').value = cedula;
+                document.getElementById('sol-cedula').value = String(data.cedula);
                 document.getElementById('sol-nombre').value = data.nombre || '';
                 document.getElementById('sol-apellido').value = data.apellido || '';
                 document.getElementById('sol-celular').value = data.celular || '';
                 document.getElementById('sol-correo').value = data.correo || '';
+                await supabaseClient.auth.signOut();
                 cerrarModalAuth();
-                abrirModalSolicitud();
+                await abrirModalSolicitud();
+            } else {
+                await supabaseClient.auth.signOut();
             }
             return;
         }
-
         usuarioActual = data;
-        await prepararHistorialFactura(usuarioActual, true);
+        await prepararHistorialFactura(usuarioActual, false);
         cerrarModalAuth();
         document.getElementById('vista-home-publica').classList.add('hidden');
         document.getElementById('vista-tienda-publica').classList.add('hidden');
         document.getElementById('nav-publica').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.add('hidden');
         document.getElementById('user-dashboard').classList.remove('hidden');
         document.getElementById('user-session-info').classList.remove('hidden');
         document.getElementById('welcome-msg').innerText = `Bienvenido, ${data.nombre} ${data.apellido}`;
@@ -2028,17 +2129,14 @@ input,select,textarea{max-width:100%}
         document.getElementById('client-name-title').innerText = `Hola, ${data.nombre} ${data.apellido}`;
         document.getElementById('bill-cedula').innerText = data.cedula;
         document.getElementById('bill-estado').innerText = data.estado_servicio || 'Activo';
-        
         const resumenFactura = resumenHistorialFactura(data);
         const estadoPago = resumenFactura.actual?.estado || data.estado_pago || 'Pendiente';
         document.getElementById('bill-pago-estado').innerText = estadoPago;
         document.getElementById('bill-pago-estado').className = estadoPago === 'Pagado' ? 'inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800' : 'inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
-
         document.getElementById('bill-megas').innerText = data.cantidad_megas || '20 Mbps';
-        document.getElementById('bill-promo').innerText = (data.promocion === 'Sí') ? '✨ SÍ (Tarifa Preferencial)' : 'No';
+        document.getElementById('bill-promo').innerText = data.promocion === 'Sí' ? '✨ SÍ (Tarifa Preferencial)' : 'No';
         document.getElementById('bill-valor').innerText = `$ ${resumenFactura.totalPendiente.toLocaleString('es-CO')} COP`;
         pintarHistorialFactura(data);
-
         cargarProductosTienda();
     }
 
@@ -2076,6 +2174,10 @@ ultimaConsultaSolicitudes++;
 document.getElementById('contador-solicitantes').textContent = '—';
 document.getElementById('admin-solicitudes-body').innerHTML = '';
 filasSolicitudesRenderizadas = undefined;
+document.getElementById('user-password').value = '';
+document.getElementById('form-cambio-clave-cliente').reset();
+document.getElementById('modal-cambio-clave-cliente').classList.add('hidden');
+document.getElementById('modal-cambio-clave-cliente').classList.remove('flex');
 await liberarDispositivoAdmin();
 await supabaseClient.auth.signOut();
 usuarioActual = null;
@@ -2595,6 +2697,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         agregarOpcion(user.promocion === 'Sí' ? '⭐ Volver a tarifa normal' : '⭐ Aplicar tarifa especial', () => cambiarTarifaEspecial(cedula, user.promocion !== 'Sí'));
         agregarOpcion(user.estado_servicio === 'Suspendido' ? '✅ Reactivar servicio' : '🚫 Suspender servicio', () => cambiarEstadoServicio(cedula, user.estado_servicio === 'Suspendido' ? 'Activo' : 'Suspendido'));
         agregarOpcion('🪪 Ver cédula', () => abrirModalCedulaAdmin(user));
+        agregarOpcion('🔐 Crear / restablecer contraseña', () => gestionarClaveClienteAdmin(user));
         separador();
         agregarOpcion('🗑 Eliminar cliente', () => eliminarUsuario(cedula), true);
 
@@ -2611,8 +2714,161 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         boton.setAttribute('aria-expanded', 'true');
     }
 
+    async function mensajeDetalleEdgeFunction(error) {
+        try {
+            const respuesta = error?.context;
+            if (respuesta && typeof respuesta.clone === 'function') {
+                const texto = await respuesta.clone().text();
+                if (texto.trim()) {
+                    try {
+                        const cuerpo = JSON.parse(texto);
+                        if (cuerpo?.error) return String(cuerpo.error);
+                        if (cuerpo?.message) return String(cuerpo.message);
+                    } catch (_) {
+                        return texto.slice(0, 500);
+                    }
+                }
+            }
+        } catch (_) {}
+        const estado = Number(error?.context?.status || 0);
+        return `${error?.message || 'La Edge Function respondió con un error sin detalle.'}${estado ? ` (HTTP ${estado})` : ''}`;
+    }
+
+    let credencialTemporalActual = null;
+
+    async function gestionarClaveClienteAdmin(user) {
+        if (!verificarAdminUnico()) return;
+        const cedula = String(user?.cedula || '').trim();
+        if (!/^\d{10,}$/.test(cedula.replace(/\D/g, ''))) {
+            alert('La cédula del cliente no tiene el formato esperado.');
+            return;
+        }
+        const nombre = `${user.nombre || ''} ${user.apellido || ''}`.trim() || cedula;
+        if (!confirm(`Se generará una contraseña temporal para ${nombre}. Si ya tenía acceso, la clave anterior dejará de funcionar. ¿Continuar?`)) return;
+        try {
+            const { data, error } = await supabaseClient.functions.invoke('gestionar-claves-clientes', {
+                body: { action: 'restablecer', cedula }
+            });
+            if (error || !data?.ok || !data.temporaryPassword) {
+                throw new Error(error ? await mensajeDetalleEdgeFunction(error) : (data?.error || 'La función no devolvió una clave temporal.'));
+            }
+            document.getElementById('titulo-clave-temporal-admin').textContent = data.created
+                ? `Acceso creado para ${nombre}`
+                : `Clave restablecida para ${nombre}`;
+            document.getElementById('valor-clave-temporal-admin').value = data.temporaryPassword;
+            credencialTemporalActual = {
+                nombre,
+                cedula,
+                celular: String(user.celular || ''),
+                clave: String(data.temporaryPassword)
+            };
+            document.getElementById('modal-clave-temporal-admin').classList.remove('hidden');
+            document.getElementById('modal-clave-temporal-admin').classList.add('flex');
+        } catch (error) {
+            console.error('Error al crear/restablecer clave de cliente:', error);
+            alert(`No se pudo generar la clave temporal. ${error.message || ''}`);
+        }
+    }
+
+    function enviarClaveTemporalWhatsApp() {
+        if (!credencialTemporalActual?.clave) {
+            alert('No hay una clave temporal disponible. Genérala nuevamente desde el cliente.');
+            return;
+        }
+        let telefono = String(credencialTemporalActual.celular || '').replace(/\D/g, '');
+        if (telefono.startsWith('00')) telefono = telefono.slice(2);
+        if (telefono.length === 10 && telefono.startsWith('3')) telefono = `57${telefono}`;
+        if (!/^57\d{10}$/.test(telefono)) {
+            alert('El cliente no tiene un celular colombiano válido registrado. Actualiza su celular en Editar / Gestionar e inténtalo de nuevo.');
+            return;
+        }
+        const mensaje = `Hola ${credencialTemporalActual.nombre} 👋 Te comparto tu acceso a Conectado2.\n\n1. Entra a https://janiermazo.github.io/conectado2/\n2. Pulsa “Ingreso Clientes”.\n3. Ingresa tu cédula y esta clave temporal: ${credencialTemporalActual.clave}\n4. Al entrar, crea una contraseña personal nueva de mínimo 10 caracteres y confírmala. Desde entonces ingresarás con tu cédula y esa nueva contraseña.\n\nGuárdala en un lugar seguro y no la compartas. Si tienes alguna dificultad, escríbeme.\n\nSaludos, Janier - Conectado2`;
+        const url = `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function cerrarModalClaveTemporalAdmin() {
+        const modal = document.getElementById('modal-clave-temporal-admin');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.getElementById('valor-clave-temporal-admin').value = '';
+        credencialTemporalActual = null;
+    }
+
+    let credencialesMasivasEnMemoria = [];
+    async function restablecerClavesMasivas() {
+        if (!verificarAdminUnico()) return;
+        const confirmado = confirm('Se crearán o restablecerán las claves de TODOS los clientes. Las claves actuales dejarán de funcionar y cada cliente tendrá que cambiar la temporal al ingresar. Se generará una clave distinta para cada persona. ¿Continuar?');
+        if (!confirmado) return;
+        const boton = document.getElementById('btn-reset-claves-masivas');
+        boton.disabled = true;
+        boton.textContent = 'Generando claves…';
+        try {
+            const { data, error } = await supabaseClient.functions.invoke('gestionar-claves-clientes', {
+                body: { action: 'restablecer_todos' }
+            });
+            if (error || !data?.ok) throw new Error(error ? await mensajeDetalleEdgeFunction(error) : (data?.error || 'No se pudieron generar las claves.'));
+            credencialesMasivasEnMemoria = Array.isArray(data.credentials) ? data.credentials : [];
+            const fallidas = Array.isArray(data.failures) ? data.failures : [];
+            pintarCredencialesMasivas(fallidas);
+            document.getElementById('modal-claves-masivas-admin').classList.remove('hidden');
+            document.getElementById('modal-claves-masivas-admin').classList.add('flex');
+        } catch (error) {
+            console.error('Error al restablecer claves masivamente:', error);
+            alert(`No se pudieron generar las claves. ${error.message || ''}`);
+        } finally {
+            boton.disabled = false;
+            boton.textContent = '🔐 Restablecer claves de todos';
+        }
+    }
+
+    function pintarCredencialesMasivas(fallidas = []) {
+        const contenedor = document.getElementById('lista-claves-masivas');
+        contenedor.replaceChildren();
+        document.getElementById('resumen-claves-masivas').textContent = `${credencialesMasivasEnMemoria.length} claves listas${fallidas.length ? ` · ${fallidas.length} clientes no se pudieron procesar` : ''}.`;
+        const tabla = document.createElement('table');
+        tabla.className = 'w-full text-left text-sm';
+        const thead = document.createElement('thead');
+        thead.className = 'sticky top-0 bg-slate-100 text-xs uppercase text-slate-600';
+        const headRow = document.createElement('tr');
+        ['Cédula', 'Cliente', 'Contraseña temporal'].forEach(texto => { const th=document.createElement('th'); th.className='p-3'; th.textContent=texto; headRow.appendChild(th); });
+        thead.appendChild(headRow); tabla.appendChild(thead);
+        const tbody = document.createElement('tbody');
+        credencialesMasivasEnMemoria.forEach(item => {
+            const tr=document.createElement('tr'); tr.className='border-t border-slate-100';
+            [item.cedula, `${item.nombre || ''} ${item.apellido || ''}`.trim(), item.temporaryPassword].forEach(valor => { const td=document.createElement('td'); td.className='p-3 font-mono'; td.textContent=String(valor || ''); tr.appendChild(td); });
+            tbody.appendChild(tr);
+        });
+        tabla.appendChild(tbody); contenedor.appendChild(tabla);
+        if (fallidas.length) {
+            const lista=document.createElement('ul'); lista.className='border-t border-red-200 bg-red-50 p-3 text-sm text-red-800';
+            fallidas.forEach(item => { const li=document.createElement('li'); li.textContent=`${item.cedula} (${item.nombre || 'sin nombre'}): ${item.error}`; lista.appendChild(li); });
+            contenedor.appendChild(lista);
+        }
+    }
+
+    async function copiarClavesMasivas() {
+        const filas = [['Cedula', 'Cliente', 'Clave temporal'], ...credencialesMasivasEnMemoria.map(x => [x.cedula, `${x.nombre || ''} ${x.apellido || ''}`.trim(), x.temporaryPassword])];
+        const texto = filas.map(fila => fila.join('\t')).join('\n');
+        try {
+            await navigator.clipboard.writeText(texto);
+            alert('Lista copiada. Envíale a cada persona únicamente su propia clave y elimina la copia cuando termines.');
+        } catch {
+            const campo=document.createElement('textarea'); campo.value=texto; campo.style.position='fixed'; campo.style.opacity='0'; document.body.appendChild(campo); campo.select();
+            const copiado=document.execCommand('copy'); campo.remove();
+            alert(copiado ? 'Lista copiada. Envíale a cada persona únicamente su propia clave y elimina la copia cuando termines.' : 'No se pudo copiar automáticamente; selecciona las filas y cópialas manualmente.');
+        }
+    }
+
+    function cerrarModalClavesMasivas() {
+        const modal=document.getElementById('modal-claves-masivas-admin'); modal.classList.add('hidden'); modal.classList.remove('flex');
+        document.getElementById('lista-claves-masivas').replaceChildren();
+        document.getElementById('resumen-claves-masivas').textContent='';
+        credencialesMasivasEnMemoria=[];
+    }
+
     async function cambiarEstadoPago(cedula, nuevoEstado) {
-        if(!verificarPermisoEsteban('editar')) return false;
+        if(!verificarAdminUnico('editar')) return false;
         const user = listaUsuariosGlobal.find(u => String(u.cedula) === String(cedula)) || (usuarioActual && String(usuarioActual.cedula) === String(cedula) ? usuarioActual : null);
         if (!user) { alert('No se encontró el cliente para actualizar su estado de pago.'); return false; }
         const historial = construirHistorialFactura(user);
@@ -2658,7 +2914,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
     }
 
     async function cambiarEstadoServicio(cedula, nuevoEstado) {
-        if(!verificarPermisoEsteban('editar')) return;
+        if(!verificarAdminUnico('editar')) return;
         if(confirm(`¿Deseas cambiar el estado del servicio a "${nuevoEstado}"?`)) {
             const { error } = await supabaseClient.from('usuarios_conectado2').update({ estado_servicio: nuevoEstado }).eq('cedula', cedula);
             if(error) { alert('⚠️ Error al actualizar estado: ' + error.message); return; }
@@ -2670,7 +2926,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
     }
 
     async function reiniciarMesCobros() {
-        if(!verificarPermisoEsteban('editar')) return;
+        if(!verificarAdminUnico('editar')) return;
         if(confirm('📅 ¿Deseas crear la factura del mes para todos los clientes activos? Los meses anteriores pendientes se conservarán.')) {
             const periodoActual = clavePeriodoFactura(new Date());
             for (const user of listaUsuariosGlobal.filter(u => (u.estado_servicio || 'Activo') === 'Activo')) {
@@ -2692,7 +2948,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
     }
 
     async function vaciarBaseDatosAdmin() {
-        if(!verificarPermisoEsteban('editar')) return;
+        if(!verificarAdminUnico('editar')) return;
         if(confirm('⚠️ ATENCIÓN: ¿Deseas eliminar TODOS los clientes?')) {
             const dobleConfirm = prompt('Escribe "BORRAR" para confirmar:');
             if(dobleConfirm && dobleConfirm.trim() === 'BORRAR') {
@@ -2704,7 +2960,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
     }
 
     function importarExcel(event) {
-        if(!verificarPermisoEsteban('editar')) return;
+        if(!verificarAdminUnico('editar')) return;
         const file = event.target.files[0];
         if(!file) return;
 
@@ -2856,14 +3112,14 @@ history.replaceState(null, '', window.location.pathname + window.location.search
     }
 
     function abrirModalAgendarVisita(cedula) {
-        if(!verificarPermisoEsteban('aprobar')) return;
+        if(!verificarAdminUnico('aprobar')) return;
         document.getElementById('agendar-cedula-target').value = cedula;
         document.getElementById('modal-agendar-visita').classList.remove('hidden');
         document.getElementById('modal-agendar-visita').classList.add('flex');
     }
 
     async function guardarFechaVisitaAdmin() {
-        if(!verificarPermisoEsteban('aprobar')) return;
+        if(!verificarAdminUnico('aprobar')) return;
         const cedula = document.getElementById('agendar-cedula-target').value;
         const fecha = document.getElementById('input-fecha-visita').value;
         if(!fecha) { alert('Selecciona una fecha.'); return; }
@@ -2874,7 +3130,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
     }
 
     async function aprobarYSonarClienteActivo(solicitud) {
-        if(!verificarPermisoEsteban('aprobar')) return;
+        if(!verificarAdminUnico('aprobar')) return;
         if(confirm(`¿Aprobar a ${solicitud.nombre} ${solicitud.apellido}?`)) {
             const nuevoCliente = {
                 cedula: solicitud.cedula,
@@ -2906,7 +3162,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
     }
 
     async function eliminarSolicitudNueva(cedula) {
-        if(!verificarPermisoEsteban('aprobar')) return;
+        if(!verificarAdminUnico('aprobar')) return;
         if(confirm('¿Eliminar solicitud?')) {
             await supabaseClient.from('solicitudes_nuevas').delete().eq('cedula', cedula);
             cargarSolicitudesNuevasAdmin();
@@ -2914,12 +3170,12 @@ history.replaceState(null, '', window.location.pathname + window.location.search
     }
 
     function validarYGenerarPDF(clienteObj) {
-        if(!verificarPermisoEsteban('factura')) return;
+        if(!verificarAdminUnico('factura')) return;
         generarPDFFactura(clienteObj);
     }
 
     function abrirModalNuevoCliente() {
-        if (!verificarPermisoEsteban('aprobar')) return;
+        if (!verificarAdminUnico('aprobar')) return;
         const hoy = new Date();
         document.getElementById('nuevo-cliente-inicio').value = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
         document.getElementById('modal-nuevo-cliente').classList.remove('hidden');
@@ -2933,7 +3189,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
 
     async function guardarNuevoClienteAdmin(e) {
         e.preventDefault();
-        if (!verificarPermisoEsteban('aprobar')) return;
+        if (!verificarAdminUnico('aprobar')) return;
         const boton = document.getElementById('btn-guardar-nuevo-cliente');
         const cedula = document.getElementById('nuevo-cliente-cedula').value.trim();
         const valor = Number(document.getElementById('nuevo-cliente-valor').value);
@@ -2979,7 +3235,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
     }
 
     function abrirModalEditar(user) {
-        if(!verificarPermisoEsteban('editar')) return;
+        if(!verificarAdminUnico('editar')) return;
         document.getElementById('edit-cedula-original').value = user.cedula;
         document.getElementById('edit-cedula').value = user.cedula;
         document.getElementById('edit-nombre').value = user.nombre;
@@ -3009,7 +3265,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
     }
 
     async function cambiarTarifaEspecial(cedula, activar) {
-        if (!verificarPermisoEsteban('editar')) return;
+        if (!verificarAdminUnico('editar')) return;
 
         let datosActualizar = {};
         if (activar) {
@@ -3104,7 +3360,7 @@ Por favor envíanos el comprobante por este medio una vez realices el pago. ¡Gr
 
     async function guardarEdicionAdmin(e) {
         e.preventDefault();
-        if(!verificarPermisoEsteban('editar')) return;
+        if(!verificarAdminUnico('editar')) return;
         const cedulaOrig = document.getElementById('edit-cedula-original').value;
         const datos = {
             nombre: document.getElementById('edit-nombre').value,
@@ -3127,25 +3383,11 @@ cargarDatosAdmin();
     }
 
     async function eliminarUsuario(cedula) {
-        if(!verificarPermisoEsteban('editar')) return;
+        if(!verificarAdminUnico('editar')) return;
         if(confirm('¿Eliminar usuario?')) {
             await supabaseClient.from('usuarios_conectado2').delete().eq('cedula', cedula);
             cargarDatosAdmin();
         }
-    }
-
-    function abrirModalPermisos() { document.getElementById('modal-permisos').classList.add('flex'); document.getElementById('modal-permisos').classList.remove('hidden'); }
-    function cerrarModalPermisos() { document.getElementById('modal-permisos').classList.add('hidden'); }
-    
-    function guardarPermisosEsteban() {
-        const permisos = {
-            verFacturas: document.getElementById('perm-ver-facturas').checked,
-            editarUsuarios: document.getElementById('perm-editar-usuarios').checked,
-            aprobarSolicitudes: document.getElementById('perm-aprobar-solicitudes').checked
-        };
-        localStorage.setItem('permisos_esteban', JSON.stringify(permisos));
-        alert('Permisos actualizados para Esteban Isaza.');
-        cerrarModalPermisos();
     }
 
     function exportarExcelAdmin() {
@@ -3329,7 +3571,7 @@ cargarDatosAdmin();
     }
 
     function abrirModalNuevoProducto() {
-        if(!verificarPermisoEsteban('editar')) return;
+        if(!verificarAdminUnico('editar')) return;
         document.getElementById('titulo-modal-producto').innerText = "Agregar Producto a la Tienda";
         document.getElementById('prod-id').value = '';
         document.getElementById('prod-nombre').value = '';
@@ -3344,7 +3586,7 @@ cargarDatosAdmin();
     }
 
     function abrirModalEditarProducto(p) {
-        if(!verificarPermisoEsteban('editar')) return;
+        if(!verificarAdminUnico('editar')) return;
         document.getElementById('titulo-modal-producto').innerText = "Editar Producto / Oferta";
         document.getElementById('prod-id').value = p.id;
         document.getElementById('prod-nombre').value = p.nombre;
@@ -3362,7 +3604,7 @@ cargarDatosAdmin();
 
     async function guardarProductoTienda(e) {
         e.preventDefault();
-        if(!verificarPermisoEsteban('editar')) return;
+        if(!verificarAdminUnico('editar')) return;
 
         const btn = document.getElementById('btn-guardar-prod');
         btn.disabled = true;
@@ -3406,7 +3648,7 @@ cargarDatosAdmin();
     }
 
     async function eliminarProductoTienda(id) {
-        if(!verificarPermisoEsteban('editar')) return;
+        if(!verificarAdminUnico('editar')) return;
         if(confirm('¿Eliminar producto?')) {
             await supabaseClient.from('productos_tienda').delete().eq('id', id);
             cargarProductosTienda();
@@ -4055,7 +4297,7 @@ Conectamos el campo con nuevas oportunidades.
     }
 
     function abrirModalEquipoRed() {
-        if (!verificarPermisoEsteban('editar')) return;
+        if (!verificarAdminUnico('editar')) return;
         document.getElementById('titulo-modal-red').innerText = 'Agregar Sectorial o Servidor';
         document.getElementById('red-id').value = '';
         document.getElementById('red-nombre').value = '';
@@ -4068,7 +4310,7 @@ Conectamos el campo con nuevas oportunidades.
     }
 
     function abrirModalEditarEquipoRed(id) {
-        if (!verificarPermisoEsteban('editar')) return;
+        if (!verificarAdminUnico('editar')) return;
         const eq = listaEquiposRed.find(item => item.id === id);
         if (!eq) return;
         document.getElementById('titulo-modal-red').innerText = 'Editar Equipo de Red';
@@ -4090,7 +4332,7 @@ Conectamos el campo con nuevas oportunidades.
 
     async function guardarEquipoRed(e) {
         e.preventDefault();
-        if (!verificarPermisoEsteban('editar')) return;
+        if (!verificarAdminUnico('editar')) return;
         const id = document.getElementById('red-id').value;
         const equipo = {
             nombre: document.getElementById('red-nombre').value.trim(),
@@ -4112,7 +4354,7 @@ Conectamos el campo con nuevas oportunidades.
     }
 
     async function eliminarEquipoRed(id) {
-        if (!verificarPermisoEsteban('editar')) return;
+        if (!verificarAdminUnico('editar')) return;
         if (confirm('¿Eliminar este equipo de la lista?')) {
             const { error } = await supabaseClient.from('equipos_red').delete().eq('id', id);
             if (error) {
@@ -4125,20 +4367,53 @@ Conectamos el campo con nuevas oportunidades.
 window.addEventListener('hashchange', actualizarRutaAdministrativa);
 
 document.addEventListener("DOMContentLoaded", async () => {
+        const headerPrincipal = document.querySelector('body > header');
+        const actualizarAltoHeader = () => {
+            if (headerPrincipal) document.documentElement.style.setProperty('--site-header-height', `${Math.ceil(headerPrincipal.getBoundingClientRect().height)}px`);
+        };
+        actualizarAltoHeader();
+        if (headerPrincipal && 'ResizeObserver' in window) new ResizeObserver(actualizarAltoHeader).observe(headerPrincipal);
+        window.addEventListener('resize', actualizarAltoHeader, { passive: true });
+
+        const menuHerramientas = document.getElementById('admin-actions-list');
+        const botonHerramientas = document.getElementById('admin-actions-trigger');
+        const cerrarHerramientas = () => {
+            if (menuHerramientas && !menuHerramientas.classList.contains('hidden')) menuHerramientas.classList.add('hidden');
+            if (botonHerramientas) botonHerramientas.setAttribute('aria-expanded', 'false');
+        };
+        document.addEventListener('click', event => {
+            if (!menuHerramientas || menuHerramientas.classList.contains('hidden')) return;
+            if (!menuHerramientas.contains(event.target) && !botonHerramientas?.contains(event.target)) cerrarHerramientas();
+            else if (menuHerramientas.contains(event.target) && event.target.closest('button, label')) cerrarHerramientas();
+        });
+        document.addEventListener('keydown', event => { if (event.key === 'Escape') cerrarHerramientas(); });
+
         actualizarRutaAdministrativa();
         cargarProductosTienda();
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (session && session.user) {
             const rol = obtenerRolAdmin(session.user.email);
-            if (!rol) {
-                await supabaseClient.auth.signOut();
-            } else if (!session.user.user_metadata?.clave_cambiada) {
+            if (rol && !session.user.user_metadata?.clave_cambiada) {
                 abrirModalCambioClave();
-            } else {
+            } else if (rol) {
                 try {
                     if(await reservarDispositivoAdmin()) activarSesionAdminUI(rol);
                     else {alert('Límite de dos dispositivos alcanzado.');await supabaseClient.auth.signOut();}
                 }catch(e){console.error(e);alert('No se pudo validar el límite de dispositivos: '+e.message);await supabaseClient.auth.signOut();}
+            } else {
+                const { data: acceso, error: accesoError } = await supabaseClient
+                    .from('cliente_auth_map')
+                    .select('cedula, requiere_cambio_clave')
+                    .eq('auth_user_id', session.user.id)
+                    .maybeSingle();
+                if (accesoError || !acceso) {
+                    await supabaseClient.auth.signOut();
+                } else if (acceso.requiere_cambio_clave) {
+                    document.getElementById('modal-cambio-clave-cliente').classList.remove('hidden');
+                    document.getElementById('modal-cambio-clave-cliente').classList.add('flex');
+                } else {
+                    await cargarDashboardCliente(acceso.cedula);
+                }
             }
         }
     });
