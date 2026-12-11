@@ -753,7 +753,7 @@ input,select,textarea{max-width:100%}
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
         <div>
             <h2 class="text-xl font-bold text-slate-900">🔐 Crea tu contraseña personal</h2>
-            <p class="mt-2 text-sm text-slate-600">Esta es una clave temporal. Para continuar, crea una contraseña nueva de al menos 10 caracteres y confírmala.</p>
+            <p class="mt-2 text-sm text-slate-600">Esta es una clave temporal. Crea una contraseña personal de al menos 10 caracteres, confírmala y no uses tu cédula como contraseña.</p>
         </div>
         <form id="form-cambio-clave-cliente" onsubmit="cambiarClaveInicialCliente(event)" class="space-y-3">
             <label class="block text-sm font-semibold">Nueva contraseña
@@ -2139,8 +2139,13 @@ input,select,textarea{max-width:100%}
         const nueva = document.getElementById('cliente-clave-nueva').value;
         const confirmar = document.getElementById('cliente-clave-confirmar').value;
         const boton = document.getElementById('btn-cambiar-clave-cliente');
+        const cedula = document.getElementById('user-cedula').value.replace(/\D/g, '');
         if (nueva.length < 10 || nueva.length > 64) {
             alert('La contraseña debe tener entre 10 y 64 caracteres.');
+            return;
+        }
+        if (nueva.trim() === cedula) {
+            alert('La contraseña personal no puede ser igual a tu cédula. Elige otra clave.');
             return;
         }
         if (nueva !== confirmar) {
