@@ -26,7 +26,7 @@
 .bg-emerald-950{background-color:#022c22}
 .bg-gradient-to-r{background-image:linear-gradient(to right,#059669,#16a34a,#047857)}
 .bg-green-700{background-color:#15803d}
-.bg-indigo-600{background-color:#4f46e5}
+.bg-indigo-600{background-color:#047857}
 .bg-purple-100{background-color:#f3e8ff}
 .bg-purple-600{background-color:#9333ea}
 .bg-red-500{background-color:#ef4444}
@@ -109,7 +109,7 @@
 .hover\:bg-emerald-700:hover{background-color:#047857}
 .hover\:bg-emerald-800:hover{background-color:#065f46}
 .hover\:bg-green-800:hover{background-color:#166534}
-.hover\:bg-indigo-700:hover{background-color:#4338ca}
+.hover\:bg-indigo-700:hover{background-color:#065f46}
 .hover\:bg-purple-200:hover{background-color:#e9d5ff}
 .hover\:bg-red-600:hover{background-color:#dc2626}
 .hover\:bg-red-700:hover{background-color:#b91c1c}
@@ -362,6 +362,153 @@ input,select,textarea{max-width:100%}
   #fabiola-mensajes { max-height: 35vh !important; }
 }
 </style>
+
+<style id="admin-layout-connected2">
+.c2-wordmark{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;text-align:center;padding:3px 10px;min-width:205px}
+.c2-wordmark-name{font-size:27px;letter-spacing:-.06em;font-weight:900;color:#047857}
+.c2-wordmark-name span{color:#10b981}
+.c2-wordmark-tagline{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#52665d;font-weight:700;margin-top:5px}
+body.admin-mode{overflow:hidden;background:#eef2f6}
+body.admin-mode>header{display:none!important}
+body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;min-height:100vh!important}
+#admin-dashboard:not(.hidden){position:fixed;inset:0;z-index:45;display:grid!important;grid-template-columns:220px minmax(0,1fr);gap:0!important;margin:0!important;padding:0!important;overflow:hidden;background:#eef2f6;color:#233044}
+#admin-sidebar{grid-column:1;grid-row:1;height:100vh;min-width:0;overflow-y:auto;display:flex;flex-direction:column;background:#fff;border-right:1px solid #dce4eb;padding:16px 12px 14px;box-shadow:2px 0 12px rgba(20,45,70,.05)}
+.admin-brand{padding:6px 2px 18px;text-align:center;border-bottom:1px solid #edf1f5}
+.admin-wordmark{padding:10px 4px 2px}
+.admin-wordmark-name{font-size:23px;line-height:1.05;letter-spacing:-.055em;font-weight:900;color:#047857}
+.admin-wordmark-name span{color:#10b981}
+.admin-brand-caption{font-size:10px;color:#047857;letter-spacing:.04em;font-weight:700;margin-top:5px}
+.admin-side-label{padding:18px 11px 8px;color:#8a96a5;text-transform:uppercase;letter-spacing:.09em;font-size:10px;font-weight:800}
+#admin-tabs{display:flex;flex-direction:column;gap:3px;border:0!important;overflow:visible!important;background:transparent!important;padding:0 0 12px}
+#admin-tabs>button{display:flex!important;align-items:center;gap:10px;width:100%;white-space:normal!important;text-align:left!important;flex:0 0 auto!important;padding:12px 10px!important;color:#4d5b6a!important;font-size:13px!important;font-weight:500!important;border:0!important;border-left:3px solid transparent!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;line-height:1.3}
+#admin-tabs>button:hover{background:#ecfdf5!important;color:#047857!important}
+#admin-tabs>button.font-bold.text-emerald-700{background:#ecfdf5!important;color:#047857!important;font-weight:700!important;border-left-color:#047857!important}
+#admin-sidebar .admin-sidebar-spacer{flex:1;min-height:14px}
+#admin-tools-slot{position:relative;padding:10px 0 8px;border-top:1px solid #edf1f5}
+#admin-tools-slot #admin-actions-menu{display:block!important;width:100%;position:relative!important}
+#admin-tools-slot #admin-actions-trigger{width:100%;padding:11px 10px!important;text-align:left;background:#047857!important;color:#fff!important;border-radius:9px!important}
+#admin-tools-slot #admin-actions-list{position:static!important;right:auto!important;top:auto!important;min-width:0!important;width:100%!important;max-width:none!important;max-height:42vh!important;overflow:auto!important;margin-top:6px;box-shadow:none!important;border-color:#dce7ee!important;padding:6px!important}
+#admin-tools-slot #admin-actions-list .flex.flex-wrap{flex-direction:column;align-items:stretch;gap:2px}
+#admin-tools-slot #admin-actions-list button,#admin-tools-slot #admin-actions-list label{display:block!important;width:100%;background:transparent!important;color:#334155!important;border:0!important;box-shadow:none!important;border-radius:6px!important;padding:8px 9px!important;text-align:left!important;font-size:12px!important}
+#admin-tools-slot #admin-actions-list button:hover,#admin-tools-slot #admin-actions-list label:hover{background:#ecfdf5!important}
+.admin-logout{width:100%;margin-top:4px;padding:11px 10px;border:0;border-radius:9px;background:#fff;color:#b33d48;text-align:left;font-size:13px;font-weight:700}
+.admin-logout:hover{background:#fff1f1}
+#admin-main{grid-column:2;grid-row:1;min-width:0;height:100vh;overflow-y:auto;overscroll-behavior:contain;background:#eef2f6}
+#admin-sticky-area{position:sticky;top:0;z-index:30;padding:0!important;background:transparent!important;backdrop-filter:none!important}
+#admin-title-card{min-height:148px;margin:0!important;padding:26px clamp(22px,4vw,64px)!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(112deg,#059669 0%,#047857 55%,#064e3b 100%)!important;color:white!important}
+#admin-title-card h2{color:#fff!important;font-size:25px!important;letter-spacing:-.02em}
+#admin-title-card p{color:rgba(255,255,255,.82)!important;margin-top:4px}
+.admin-header-user{display:flex;align-items:center;gap:9px;color:#d1fae5;font-size:12px;white-space:nowrap}
+.admin-header-user strong{margin-left:5px;color:#fff;font-size:13px}
+.admin-header-dot{width:9px;height:9px;border-radius:50%;background:#64e3b2;box-shadow:0 0 0 4px rgba(255,255,255,.13)}
+#admin-content{max-width:1680px;margin:0 auto;padding:24px clamp(14px,2.4vw,34px) 40px}
+#admin-content>#seccion-admin-activos,#admin-content>#seccion-admin-solicitudes,#admin-content>#seccion-admin-tienda,#admin-content>#seccion-admin-camaras,#admin-content>#seccion-admin-ips{border-radius:14px;box-shadow:0 4px 18px rgba(30,50,75,.05)}
+#fabiola-widget{z-index:38}
+@media(max-width:760px){
+ body.admin-mode>main{min-height:100dvh!important}
+ #admin-dashboard:not(.hidden){grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100dvh}
+ #admin-sidebar{grid-column:1;grid-row:1;height:auto;max-height:190px;overflow:visible;padding:8px 10px 6px;border-right:0;border-bottom:1px solid #dce4eb;display:grid;grid-template-columns:110px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;gap:0 8px}
+ .admin-brand{grid-column:1;grid-row:1 / span 2;padding:2px 4px;border:0}
+ .admin-sidebar-spacer{display:none}
+ .admin-wordmark{padding:4px 0}
+ .admin-wordmark-name{font-size:17px}
+ .admin-brand-caption{font-size:8px;margin-top:3px}
+ .admin-side-label{display:none}
+ #admin-tabs{grid-column:2;grid-row:1 / span 2;flex-direction:row;overflow-x:auto!important;white-space:nowrap;gap:4px;padding:0;scrollbar-width:thin}
+ #admin-tabs>button{width:auto;min-width:max-content;padding:9px 10px!important;font-size:11px!important}
+ #admin-tools-slot{grid-column:1;grid-row:3;padding:4px 0 0;border-top:0}
+ #admin-tools-slot #admin-actions-trigger{padding:7px 9px!important;font-size:11px}
+ #admin-tools-slot #admin-actions-list{position:fixed!important;left:10px!important;right:10px!important;bottom:65px!important;top:auto!important;width:auto!important;max-height:48vh!important;z-index:80!important;box-shadow:0 12px 34px rgba(0,0,0,.2)!important}
+ .admin-logout{grid-column:2;grid-row:3;width:auto;justify-self:end;padding:7px 9px;font-size:11px}
+ #admin-main{grid-column:1;grid-row:2;height:auto;min-height:0}
+ #admin-title-card{min-height:105px;padding:16px!important;gap:8px!important}
+ #admin-title-card h2{font-size:20px!important}
+ .admin-header-user{font-size:10px}
+ .admin-header-user strong{font-size:11px}
+ #admin-content{padding:14px 10px 28px}
+}
+@media(max-width:430px){
+ #admin-sidebar{grid-template-columns:82px minmax(0,1fr);padding-left:6px;padding-right:6px}
+ .admin-wordmark-name{font-size:15px}
+ #admin-tabs>button{padding:8px 8px!important;font-size:10px!important}
+ .admin-header-user{display:none}
+}
+</style>
+
+
+<style id="invitacion-inicial-verde">
+#invitacion-inicial{position:fixed;inset:0;z-index:100;display:none;background:rgba(16,35,25,.58);backdrop-filter:blur(5px)}
+#invitacion-inicial.flex{display:flex!important}
+.invite-card{position:relative;width:min(100%,440px);overflow:hidden;border:1px solid #d1fae5;border-radius:20px;background:#fff;box-shadow:0 24px 70px rgba(5,46,22,.28);animation:invite-appear .2s ease-out}
+@keyframes invite-appear{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.invite-head{min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px 22px;background:linear-gradient(135deg,#d1fae5 0%,#6ee7b7 48%,#047857 100%);text-align:center}
+.invite-mark{color:#064e3b;font-size:34px;font-weight:900;letter-spacing:-.06em;line-height:1}
+.invite-mark span{color:#fff}
+.invite-tagline{margin-top:8px;color:#064e3b;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.invite-close{position:absolute;top:10px;right:12px;z-index:2;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.72);color:#064e3b;font-size:25px;line-height:1}
+.invite-close:hover{background:#fff}
+.invite-body{padding:25px 28px 22px;text-align:center}
+.invite-kicker{color:#047857;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.invite-body h2{margin:8px 0;color:#14251d;font-size:24px;line-height:1.2;font-weight:800}
+.invite-body p{margin:0 auto 20px;max-width:340px;color:#64736b;font-size:14px;line-height:1.55}
+.invite-primary{width:100%;padding:12px 16px;border:0;border-radius:999px;background:#047857;color:#fff;font-size:15px;font-weight:800;box-shadow:0 5px 14px rgba(4,120,87,.2)}
+.invite-primary:hover{background:#065f46}
+.invite-skip{display:block;margin:8px auto 0;padding:8px 12px;border:0;background:transparent;color:#047857;font-size:13px;font-weight:700}
+.invite-skip:hover{text-decoration:underline}
+@media(max-width:480px){.invite-head{min-height:118px}.invite-body{padding:22px 18px 18px}.invite-body h2{font-size:21px}}
+</style>
+
+
+<style id="home-community-cards">
+#vista-home-publica{max-width:68rem}
+.home-hero-video video{display:block;min-height:180px}
+.home-intro-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:16px}
+.home-plan-card,.home-community-card{min-width:0;border-radius:22px;padding:clamp(22px,3vw,34px)}
+.home-plan-card{background:#ecfdf5;border:1px solid #a7f3d0;color:#12392a;box-shadow:0 10px 30px rgba(6,78,59,.07)}
+.home-eyebrow{display:block;color:#047857;font-size:10px;font-weight:850;letter-spacing:.12em}
+.home-plan-card h1{margin:9px 0 10px;max-width:540px;color:#12392a;font-size:clamp(24px,3vw,35px);font-weight:850;line-height:1.08;letter-spacing:-.04em}
+.home-plan-card>p,.home-community-card>p{font-size:13px;line-height:1.65}
+.home-plan-card>p{color:#4c6358}
+.home-price-box{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 8px;padding:13px 16px;border:1px solid #bbf7d0;border-radius:15px;background:rgba(255,255,255,.8)}
+.home-price-box>span{color:#52665d;font-size:12px;font-weight:700}
+.home-price-box strong{color:#047857;font-size:25px;font-weight:900;letter-spacing:-.04em;white-space:nowrap}
+.home-price-box small{font-size:11px;font-weight:700;letter-spacing:0}
+.home-plan-card .home-price-note{font-size:11px;color:#65766d;margin:0 0 15px}
+.home-primary-button,.home-equipment-card button{display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;border-radius:12px;background:#047857;color:#fff;font-size:13px;font-weight:800;transition:background .18s,transform .18s}
+.home-primary-button{width:100%;padding:13px 16px}
+.home-primary-button:hover,.home-equipment-card button:hover{background:#065f46;transform:translateY(-1px)}
+.home-community-card{background:#064e3b;color:#fff;box-shadow:0 10px 30px rgba(6,78,59,.16)}
+.home-community-card .home-eyebrow{color:#6ee7b7}
+.home-community-icon{display:grid;place-items:center;width:42px;height:42px;margin-bottom:14px;border:1px solid rgba(167,243,208,.34);border-radius:14px;background:rgba(255,255,255,.09);color:#a7f3d0;font-size:27px;font-weight:800}
+.home-community-card h2{margin:8px 0;color:#fff;font-size:21px;font-weight:800;line-height:1.2}
+.home-community-card>p{color:#d1fae5}
+.home-community-card ul{display:grid;gap:10px;margin:16px 0 0;padding:0;list-style:none}
+.home-community-card li{display:flex;gap:9px;color:#ecfdf5;font-size:12px;line-height:1.45}
+.home-community-card li span{flex:none;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#a7f3d0;color:#064e3b;font-size:11px;font-weight:900}
+.home-equipment-section{padding:4px 2px 0}
+.home-section-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:13px}
+.home-section-heading h2{margin:5px 0 3px;color:#153b2d;font-size:21px;font-weight:850;letter-spacing:-.03em}
+.home-section-heading p{margin:0;color:#617168;font-size:12px;line-height:1.5}
+.home-equipment-badge{flex:none;padding:7px 11px;border:1px solid #bbf7d0;border-radius:999px;background:#f0fdf4;color:#047857;font-size:10px;font-weight:800}
+.home-equipment-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.home-equipment-card{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:12px;padding:16px;border:1px solid #dbe8df;border-radius:17px;background:#fff;box-shadow:0 5px 18px rgba(6,78,59,.05)}
+.home-equipment-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#ecfdf5;font-size:21px}
+.home-equipment-card h3{margin:0 0 4px;color:#18392b;font-size:14px;font-weight:800}
+.home-equipment-card p{margin:0;color:#68766e;font-size:11px;line-height:1.5}
+.home-equipment-card button{grid-column:1 / -1;width:100%;padding:10px 13px;font-size:12px}
+.home-equipment-note{margin:10px 0 0;color:#718078;font-size:10px;line-height:1.5}
+@media(max-width:740px){.home-intro-grid{grid-template-columns:1fr}.home-equipment-grid{grid-template-columns:1fr}.home-section-heading{align-items:start;flex-direction:column;gap:8px}.home-equipment-badge{align-self:start}}
+@media(max-width:480px){#vista-home-publica{gap:18px}.home-plan-card,.home-community-card{padding:20px;border-radius:18px}.home-price-box strong{font-size:22px}.home-equipment-card{padding:13px}}
+</style>
+
+
+<style id="c2-footer-wordmark-style">
+.c2-footer-wordmark{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1;padding:5px 0 8px}
+.c2-footer-wordmark-name{font-size:22px;font-weight:900;letter-spacing:-.06em;color:#6ee7b7}
+.c2-footer-wordmark-name span{color:#a7f3d0}
+.c2-footer-wordmark-tagline{margin-top:5px;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#a7f3d0}
+</style>
+
 </head>
 <body class="bg-transparent text-slate-800 min-h-screen flex flex-col justify-between">
 
@@ -380,11 +527,10 @@ input,select,textarea{max-width:100%}
 <header class="bg-emerald-50/80 backdrop-blur-md border-b border-emerald-100 shadow-sm sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center gap-4">
         
-        <!-- Logo Banner Adaptado -->
-        <div class="flex items-center justify-center cursor-pointer" onclick="irInicio()">
-            <img src="https://vebsnjvihcxigmkvcsem.supabase.co/storage/v1/object/public/branding/LOGO.jpeg" 
-                 alt="Conectado2 Internet Rural Logo" 
-                 class="h-14 md:h-16 w-auto object-contain drop-shadow-sm rounded-lg">
+        <!-- Marca sencilla de Conectado2 -->
+        <div class="c2-wordmark cursor-pointer" onclick="irInicio()" aria-label="Conectado2 Internet comunitario">
+            <span class="c2-wordmark-name">Conectado<span>2</span></span>
+            <span class="c2-wordmark-tagline">Internet comunitario</span>
         </div>
 
         <!-- Botones de Navegación Minimalistas al lado del Logo -->
@@ -415,11 +561,11 @@ input,select,textarea{max-width:100%}
                 <button onclick="reiniciarMesCobros()" class="bg-amber-600 hover:bg-amber-700 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition shadow-sm flex items-center gap-1" title="Desde el día 20, crea las facturas del mes que todavía no existan; no altera pagos registrados">
                     🧾 Generar facturas del mes
                 </button>
-                <button onclick="abrirBovedaComprobantes()" class="bg-sky-700 hover:bg-sky-800 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition shadow-sm">🗂️ Bóveda de comprobantes</button>
+                <button onclick="abrirBovedaComprobantes()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition shadow-sm">🗂️ Bóveda de comprobantes</button>
                 <button onclick="abrirModalNuevoProducto()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition shadow-sm flex items-center gap-1">
                     ➕ Agregar Producto
                 </button>
-                <button onclick="exportarExcelAdmin()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition shadow-sm">📤 Exportar Excel</button>
+                <button onclick="exportarExcelAdmin()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition shadow-sm">📤 Exportar Excel</button>
                 <label class="cursor-pointer bg-slate-700 hover:bg-slate-800 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition shadow-sm flex items-center gap-2">
                     📂 Cargar Excel
                     <input type="file" id="excel-file" accept=".xlsx, .xls" class="hidden" onchange="importarExcel(event)">
@@ -437,29 +583,91 @@ input,select,textarea{max-width:100%}
     </div>
 </header>
 
+
+<!-- INVITACIÓN INICIAL A SOLICITAR SERVICIO -->
+<div id="invitacion-inicial" class="hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="titulo-invitacion-inicial" aria-describedby="texto-invitacion-inicial" tabindex="-1" onclick="if(event.target===this) cerrarInvitacionInicial()">
+  <div class="invite-card">
+    <button type="button" class="invite-close" aria-label="Cerrar invitación" onclick="cerrarInvitacionInicial()">×</button>
+    <div class="invite-head">
+      <div class="invite-mark">Conectado<span>2</span></div>
+      <div class="invite-tagline">Internet comunitario</div>
+    </div>
+    <div class="invite-body">
+      <span class="invite-kicker">Internet para tu hogar y tu comunidad</span>
+      <h2 id="titulo-invitacion-inicial">¿Quieres contratar Conectado2?</h2>
+      <p id="texto-invitacion-inicial">Plan mensual de $50.000. Elige tu antena y router; sus precios e instalación se muestran aparte.</p>
+      <button type="button" class="invite-primary" onclick="cerrarInvitacionInicial(); iniciarSolicitudDesdeTienda()">Ver el plan y elegir equipos</button>
+      <button type="button" class="invite-skip" onclick="cerrarInvitacionInicial()">Ya tengo servicio · Saltar</button>
+    </div>
+  </div>
+</div>
+
 <!-- CONTENIDO PRINCIPAL -->
 <main class="w-full flex-1 px-4 py-8 md:py-12">
 
     <!-- VISTA DE INICIO PÚBLICA -->
-    <section id="vista-home-publica" class="max-w-4xl mx-auto space-y-8">
-        
-        <div class="w-full rounded-2xl overflow-hidden shadow-lg border border-slate-200 bg-white">
-    <video autoplay muted loop playsinline class="w-full h-56 md:h-80 object-cover">
-        <source src="https://vebsnjvihcxigmkvcsem.supabase.co/storage/v1/object/public/branding/banner_principal_4.mp4" type="video/mp4">
-        Tu navegador no soporta la reproducción de videos.
-    </video>
-</div>
-
-        <!-- Tarjeta Principal: ¿Quieres Contratar? (AHORA EN VERDE DEGRADADO CAMPESTRE) -->
-        <div class="bg-gradient-to-r from-emerald-600 via-green-600 to-emerald-700 rounded-3xl p-8 text-white text-center shadow-xl space-y-4 border border-emerald-500/30">
-            <h2>¿Quieres contratar el servicio de Conectado2?</h2>
-<p>Conéctate a internet rural con infraestructura compartida y tecnología Ubiquiti en Toledo, Antioquia.</p>
-            <div class="pt-2">
-                <button onclick="abrirModalSolicitud()" class="bg-white text-emerald-800 hover:bg-emerald-50 font-bold px-8 py-3.5 rounded-2xl text-base shadow-lg transition transform hover:-translate-y-0.5">
-                    📝 Solicitar Servicio Nuevo
-                </button>
-            </div>
+    <section id="vista-home-publica" class="max-w-5xl mx-auto space-y-7">
+        <div class="home-hero-video w-full rounded-2xl overflow-hidden shadow-sm border border-emerald-100 bg-white">
+            <video autoplay muted loop playsinline class="w-full h-44 md:h-64 object-cover">
+                <source src="https://vebsnjvihcxigmkvcsem.supabase.co/storage/v1/object/public/branding/banner_principal_4.mp4" type="video/mp4">
+                Tu navegador no soporta la reproducción de videos.
+            </video>
         </div>
+
+        <section class="home-intro-grid" aria-label="Plan de internet comunitario">
+            <article class="home-plan-card">
+                <span class="home-eyebrow">INTERNET COMUNITARIO PARA FINCAS</span>
+                <h1>Conectividad rural, hecha en comunidad.</h1>
+                <p>Conectado2 comparte una conexión local entre hogares mediante antenas de alta ganancia. La red se administra para cuidar su estabilidad y el uso responsable.</p>
+                <div class="home-price-box">
+                    <span>Plan mensual</span>
+                    <strong>$50.000 <small>COP / mes</small></strong>
+                </div>
+                <p class="home-price-note">La antena y el router se eligen y se pagan aparte. Instalación: $50.000 por vivienda.</p>
+                <button type="button" onclick="iniciarSolicitudDesdeTienda()" class="home-primary-button">Solicitar y elegir mis equipos <span aria-hidden="true">→</span></button>
+            </article>
+            <article class="home-community-card">
+                <div class="home-community-icon" aria-hidden="true">⌁</div>
+                <span class="home-eyebrow">¿CÓMO FUNCIONA?</span>
+                <h2>Una red compartida, cerca de ti.</h2>
+                <p>Antenas exteriores de alta ganancia reciben el enlace y ayudan a conectar las viviendas de la comunidad.</p>
+                <ul>
+                    <li><span>✓</span> Servicio comunitario administrado por Conectado2.</li>
+                    <li><span>✓</span> Tú eliges la antena y el router para tu hogar.</li>
+                    <li><span>✓</span> Verás las opciones, sus características y su precio antes de enviar la solicitud.</li>
+                </ul>
+            </article>
+        </section>
+
+        <section class="home-equipment-section" aria-labelledby="home-equipment-title">
+            <div class="home-section-heading">
+                <div>
+                    <span class="home-eyebrow">TUS EQUIPOS</span>
+                    <h2 id="home-equipment-title">Elige lo que funciona para tu finca</h2>
+                    <p>Revisa los modelos publicados y sus especificaciones antes de enviar tu solicitud.</p>
+                </div>
+                <span class="home-equipment-badge">Antena + router</span>
+            </div>
+            <div class="home-equipment-grid">
+                <article class="home-equipment-card">
+                    <div class="home-equipment-icon" aria-hidden="true">📡</div>
+                    <div>
+                        <h3>Antenas de alta ganancia</h3>
+                        <p>Para recibir el enlace desde el punto de distribución comunitario.</p>
+                    </div>
+                    <button type="button" onclick="iniciarSolicitudDesdeTienda('Antenas Ubiquiti')">Ver antenas disponibles <span aria-hidden="true">→</span></button>
+                </article>
+                <article class="home-equipment-card">
+                    <div class="home-equipment-icon" aria-hidden="true">📶</div>
+                    <div>
+                        <h3>Routers Wi-Fi</h3>
+                        <p>Escoge el router que prefieras para distribuir la conexión dentro de tu casa.</p>
+                    </div>
+                    <button type="button" onclick="iniciarSolicitudDesdeTienda('Routers')">Ver routers disponibles <span aria-hidden="true">→</span></button>
+                </article>
+            </div>
+            <p class="home-equipment-note">La solicitud te mostrará las opciones disponibles, descripción y precio. El costo de los equipos no está incluido en el plan mensual.</p>
+        </section>
     </section>
 
     <!-- TIENDA PÚBLICA -->
@@ -489,11 +697,11 @@ input,select,textarea{max-width:100%}
             <div>
                 <span class="text-xs font-bold uppercase tracking-wide text-emerald-700">Solicitud de internet · paso 1 de 2</span>
                 <h3 class="text-lg font-bold text-emerald-950 mt-1">Elige tus equipos en la tienda</h3>
-                <p id="solicitud-tienda-ayuda" class="text-sm text-emerald-900">Primero elige una antena. El router es opcional. Luego te pediremos solo tus datos de contacto.</p>
+                <p id="solicitud-tienda-ayuda" class="text-sm text-emerald-900">Elige una antena y un router. Podrás revisar sus precios y el valor de instalación antes de continuar.</p>
             </div>
             <div class="flex flex-wrap gap-2">
                 <button type="button" id="solicitud-tab-antena" onclick="cambiarCategoriaSolicitud('Antenas Ubiquiti')" class="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">📡 Elegir antena</button>
-                <button type="button" id="solicitud-tab-router" onclick="cambiarCategoriaSolicitud('Routers')" class="rounded-xl border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-900">📶 Elegir router (opcional)</button>
+                <button type="button" id="solicitud-tab-router" onclick="cambiarCategoriaSolicitud('Routers')" class="rounded-xl border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-900">📶 Elegir router</button>
             </div>
             <div class="rounded-xl border border-emerald-200 bg-white p-3 text-sm" id="solicitud-resumen-tienda" aria-live="polite"></div>
             <div class="flex flex-wrap items-center justify-between gap-2 border-t border-emerald-200 pt-3">
@@ -505,26 +713,37 @@ input,select,textarea{max-width:100%}
     </section>
 
     <!-- PANEL DE ADMINISTRADOR -->
-    <section id="admin-dashboard" class="hidden space-y-6">
-      <div id="admin-sticky-area">
-        <div id="admin-title-card" class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-            <div>
-                <h2 class="text-2xl font-bold text-slate-900" id="admin-title-panel">Panel de Administración</h2>
-                <p class="text-sm text-slate-500">Gestión de clientes activos, control de cobros mensuales y catálogo de tienda.</p>
-            </div>
-
+    <section id="admin-dashboard" class="hidden">
+      <aside id="admin-sidebar" aria-label="Navegación administrativa">
+        <div class="admin-brand">
+          <div class="admin-wordmark" aria-label="Conectado2 Internet comunitario">
+            <div class="admin-wordmark-name">Conectado<span>2</span></div>
+            <div class="admin-brand-caption">Internet comunitario</div>
+          </div>
         </div>
-
-        <!-- Pestañas Principales Admin -->
-        <div id="admin-tabs" class="border-b border-slate-200">
+        <div class="admin-side-label">Administración</div>
+                <div id="admin-tabs" class="border-b border-slate-200" aria-label="Secciones de administración">
             <button onclick="cambiarTabAdmin('activos')" id="tab-admin-activos" class="px-6 py-3 font-bold text-sm border-b-2 border-emerald-600 text-emerald-700">👥 Clientes</button>
             <button onclick="cambiarTabAdmin('solicitudes')" id="tab-admin-solicitudes" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700">📋 Solicitudes Nuevas</button>
             <button onclick="cambiarTabAdmin('tienda')" id="tab-admin-tienda" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700">🛒 Tienda</button>
             <button onclick="cambiarTabAdmin('camaras')" id="tab-admin-camaras" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700">📹 Solicitudes Cámaras <span id="contador-solicitudes-camaras"></span></button>
             <button onclick="cambiarTabAdmin('ips')" id="tab-admin-ips" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700">📡 IPs Sectoriales y Servidor</button>
         </div>
-      </div>
-
+        <div class="admin-sidebar-spacer"></div>
+        <div id="admin-tools-slot"></div>
+        <button type="button" onclick="cerrarSesion()" class="admin-logout">↪ Cerrar sesión</button>
+      </aside>
+      <div id="admin-main">
+        <div id="admin-sticky-area">
+          <div id="admin-title-card" class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+            <div>
+              <h2 class="text-2xl font-bold text-slate-900" id="admin-title-panel">Panel de Administración</h2>
+              <p class="text-sm text-slate-500">Gestión de clientes, solicitudes y servicios de Conectado2.</p>
+            </div>
+            <div class="admin-header-user"><span class="admin-header-dot"></span><span>Administrador</span><strong>Janier Mazo</strong></div>
+          </div>
+        </div>
+        <div id="admin-content">
         <!-- TABLA DE CLIENTES -->
         <div id="seccion-admin-activos" class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden space-y-4">
             <div class="p-4 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-50">
@@ -618,6 +837,8 @@ input,select,textarea{max-width:100%}
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="admin-ips-grid"></div>
         </div>
+        </div>
+      </div>
     </section>
 
     <!-- PANEL DE USUARIO / CLIENTE LOGUEADO -->
@@ -1166,8 +1387,9 @@ input,select,textarea{max-width:100%}
             
             <!-- Columna 1: Logo e Info Empresa -->
             <div class="space-y-3">
-                <div class="bg-white p-2 rounded-xl inline-block">
-                    <img src="https://vebsnjvihcxigmkvcsem.supabase.co/storage/v1/object/public/branding/LOGO.jpeg" alt="Conectado2 Logo" class="h-8 w-auto object-contain">
+                <div class="c2-footer-wordmark" aria-label="Conectado2 Internet comunitario">
+                    <span class="c2-footer-wordmark-name">Conectado<span>2</span></span>
+                    <span class="c2-footer-wordmark-tagline">Internet comunitario</span>
                 </div>
                 <p class="text-emerald-300/80 leading-relaxed">
                     Conectado2 Red inalámbrica y radioenlace para zonas rurales de Toledo.
@@ -1639,6 +1861,23 @@ input,select,textarea{max-width:100%}
         alert('Visita de cámaras actualizada correctamente.');cargarSolicitudesCamaras();
     }
 
+
+    function cerrarInvitacionInicial() {
+        const ventana = document.getElementById('invitacion-inicial');
+        if (!ventana) return;
+        ventana.classList.add('hidden');
+        ventana.classList.remove('flex');
+    }
+
+    function mostrarInvitacionInicial() {
+        if (adminActual || usuarioActual || esRutaAdministrativa()) return;
+        const ventana = document.getElementById('invitacion-inicial');
+        if (!ventana) return;
+        ventana.classList.remove('hidden');
+        ventana.classList.add('flex');
+        ventana.focus({ preventScroll: true });
+    }
+
     function irInicio() {
         limpiarModoSolicitudTienda();
         document.getElementById('vista-home-publica').classList.remove('hidden');
@@ -1718,7 +1957,7 @@ input,select,textarea{max-width:100%}
         document.getElementById('filtro-cat-publica').classList.toggle('hidden', modoSolicitud);
         document.getElementById('titulo-tienda-publica').textContent = modoSolicitud ? '📡 Elige tus equipos' : '🛒 Tienda Multicategoría';
         document.getElementById('subtitulo-tienda-publica').textContent = modoSolicitud
-            ? 'Selecciona una antena y, si quieres, agrega un router. Después completa tus datos.'
+            ? 'Elige una antena y un router. Después completa tus datos.'
             : 'Encuentra tecnología, electrodomésticos y equipos de red para tu finca.';
         document.getElementById('catalogo-productos-publico').className = modoSolicitud
             ? 'grid grid-cols-1 gap-3 max-w-3xl mx-auto'
@@ -2061,6 +2300,8 @@ input,select,textarea{max-width:100%}
         document.getElementById('user-session-info').classList.remove('hidden');
         document.getElementById('welcome-msg').innerText = 'Bienvenido, Janier';
         document.getElementById('admin-actions-menu').classList.remove('hidden');
+        document.getElementById('admin-tools-slot').appendChild(document.getElementById('admin-actions-menu'));
+        document.body.classList.add('admin-mode');
         document.getElementById('admin-title-panel').innerText = 'Panel de Administración (Janier Mazo)';
 
         cargarDatosAdmin();
@@ -2281,6 +2522,8 @@ await liberarDispositivoAdmin();
 await supabaseClient.auth.signOut();
 usuarioActual = null;
 adminActual = null;
+document.body.classList.remove('admin-mode');
+document.getElementById('user-session-info').appendChild(document.getElementById('admin-actions-menu'));
 document.getElementById('admin-dashboard').classList.add('hidden');
 document.getElementById('user-dashboard').classList.add('hidden');
 document.getElementById('user-session-info').classList.add('hidden');
@@ -2363,12 +2606,18 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         document.getElementById('solicitud-campos').classList.remove('hidden');
     }
 
-    function iniciarSolicitudDesdeTienda() {
+    function iniciarSolicitudDesdeTienda(categoriaInicial = 'Antenas Ubiquiti') {
         modoSolicitudEquipos = true;
-        categoriaSolicitudEquipos = 'Antenas Ubiquiti';
+        categoriaSolicitudEquipos = categoriaInicial === 'Routers' ? 'Routers' : 'Antenas Ubiquiti';
         antenaSolicitudElegida = null;
         routerSolicitudElegido = null;
         abrirTiendaPublica(true);
+        const filtro = document.getElementById('filtro-cat-publica');
+        categoriaActualTienda = categoriaSolicitudEquipos;
+        if (filtro) filtro.value = categoriaActualTienda;
+        actualizarPestanasSolicitudTienda();
+        renderTiendaGeneral('catalogo-productos-publico');
+        pintarResumenSolicitudTienda();
     }
 
     function limpiarModoSolicitudTienda() {
@@ -2429,8 +2678,8 @@ history.replaceState(null, '', window.location.pathname + window.location.search
             ? 'rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white'
             : 'rounded-xl border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-900';
         document.getElementById('solicitud-tienda-ayuda').textContent = esAntena
-            ? (antenaSolicitudElegida ? `Antena seleccionada: ${antenaSolicitudElegida.nombre}. Si quieres, ahora elige un router.` : 'Elige una antena para continuar. Luego puedes elegir un router si lo necesitas.')
-            : 'Elige un router opcional o continúa sin agregar uno.';
+            ? (antenaSolicitudElegida ? `Antena seleccionada: ${antenaSolicitudElegida.nombre}. Ahora elige un router.` : 'Elige una antena y luego un router para continuar.')
+            : 'Elige el router que usarás en tu vivienda.';
     }
 
     function pintarResumenSolicitudTienda() {
@@ -2442,9 +2691,9 @@ history.replaceState(null, '', window.location.pathname + window.location.search
             : '<span class="text-amber-700">Falta elegir una antena</span>';
         const routerTexto = routerSolicitudElegido
             ? `<span class="font-semibold">${escaparHtmlSolicitud(routerSolicitudElegido.nombre)}</span> · ${moneda(routerSolicitudElegido.precio)} <button type="button" onclick="quitarRouterSolicitud()" class="ml-1 text-xs font-semibold text-red-700 underline">Quitar</button>`
-            : '<span class="text-slate-500">Sin router</span>';
+            : '<span class="text-amber-700">Falta elegir un router</span>';
         document.getElementById('solicitud-resumen-tienda').innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div>Antena: ${antenaTexto}</div><div>Router: ${routerTexto}</div></div><div class="mt-2 border-t border-emerald-100 pt-2 flex flex-wrap justify-between gap-2"><span>Instalación por vivienda: <strong>${moneda(50000)}</strong></span><span class="font-bold">Estimado: ${moneda(totalEquipos + 50000)}</span></div>`;
-        document.getElementById('btn-continuar-solicitud').disabled = !antenaSolicitudElegida;
+        document.getElementById('btn-continuar-solicitud').disabled = !antenaSolicitudElegida || !routerSolicitudElegido;
         actualizarPestanasSolicitudTienda();
     }
 
@@ -2469,8 +2718,13 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         renderTiendaGeneral('catalogo-productos-publico');
     }
 
-    function abrirFormularioSolicitudSeleccion() {
-        abrirModalSolicitud();
+    async function abrirFormularioSolicitudSeleccion() {
+        await abrirModalSolicitud();
+        const selectAntena = document.getElementById('sol-antena-select');
+        const selectRouter = document.getElementById('sol-router-select');
+        if (selectAntena && antenaSolicitudElegida) selectAntena.value = String(antenaSolicitudElegida.id);
+        if (selectRouter && routerSolicitudElegido) selectRouter.value = String(routerSolicitudElegido.id);
+        actualizarResumenSolicitudFormulario();
     }
 
     function normalizarCategoriaEquipo(categoria) {
@@ -2693,7 +2947,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
                 ? `<button onclick='cambiarEstadoServicio("${user.cedula}", "Suspendido")' class="bg-red-100 hover:bg-red-200 text-red-800 px-2 py-1 rounded text-xs">🚫 Suspender</button>`
                 : `<button onclick='cambiarEstadoServicio("${user.cedula}", "Activo")' class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-2 py-1 rounded text-xs font-semibold">✅ Reactivar</button>`;
             const linkAntena = user.ip_antena
-           ? `<a href="${formatearUrlIP(user.ip_antena)}" target="_blank" rel="noopener noreferrer" class="inline-block bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-2 py-0.5 rounded font-mono text-[11px]">📡 ${user.ip_antena} ↗</a>`
+           ? `<a href="${formatearUrlIP(user.ip_antena)}" target="_blank" rel="noopener noreferrer" class="inline-block bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded font-mono text-[11px]">📡 ${user.ip_antena} ↗</a>`
            : `<span class="text-slate-400 text-[11px]">📡 Sin IP antena</span>`;
 
        const linkRouter = user.ip_router
@@ -3225,7 +3479,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         if(!filas.length){box.textContent=registrosBoveda.length?'No hay resultados con esa búsqueda.':'Todavía no hay pagos guardados.';return;}
         const table=document.createElement('table');table.className='w-full text-left text-sm';table.innerHTML='<thead class="sticky top-0 bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="p-3">Cliente</th><th class="p-3">Periodo</th><th class="p-3">Valor</th><th class="p-3">Forma</th><th class="p-3">Estado</th><th class="p-3">Fecha</th><th class="p-3">Comprobante</th></tr></thead>';
         const tbody=document.createElement('tbody');
-        filas.forEach(r=>{const u=listaUsuariosGlobal.find(x=>String(x.cedula)===String(r.cedula));const tr=document.createElement('tr');tr.className='border-t';const estado=r.estado_pago==='Anulado'?'Anulado · quedó pendiente':'Pagado';const vals=[`${[u?.nombre,u?.apellido].filter(Boolean).join(' ')||'Cliente'} · CC ${r.cedula}`,etiquetaPeriodoFactura(r.periodo),`$ ${Number(r.valor).toLocaleString('es-CO')} COP`,r.metodo_pago,estado,new Date(r.pagado_en).toLocaleDateString('es-CO')];vals.forEach(v=>{const td=document.createElement('td');td.className='p-3';td.textContent=v;tr.appendChild(td);});const td=document.createElement('td');td.className='p-3';if(r.comprobante_path){const a=document.createElement('button');a.type='button';a.className='rounded-lg bg-sky-50 px-3 py-1.5 font-semibold text-sky-800';a.textContent='Ver imagen';a.onclick=async()=>{const {data,error}=await supabaseClient.storage.from('comprobantes-pagos').createSignedUrl(r.comprobante_path,300);if(error){alert('No se pudo abrir el archivo privado: '+error.message);return;}window.open(data.signedUrl,'_blank','noopener');};td.appendChild(a);}else td.textContent='Sin imagen';tr.appendChild(td);tbody.appendChild(tr);});table.appendChild(tbody);box.appendChild(table);
+        filas.forEach(r=>{const u=listaUsuariosGlobal.find(x=>String(x.cedula)===String(r.cedula));const tr=document.createElement('tr');tr.className='border-t';const estado=r.estado_pago==='Anulado'?'Anulado · quedó pendiente':'Pagado';const vals=[`${[u?.nombre,u?.apellido].filter(Boolean).join(' ')||'Cliente'} · CC ${r.cedula}`,etiquetaPeriodoFactura(r.periodo),`$ ${Number(r.valor).toLocaleString('es-CO')} COP`,r.metodo_pago,estado,new Date(r.pagado_en).toLocaleDateString('es-CO')];vals.forEach(v=>{const td=document.createElement('td');td.className='p-3';td.textContent=v;tr.appendChild(td);});const td=document.createElement('td');td.className='p-3';if(r.comprobante_path){const a=document.createElement('button');a.type='button';a.className='rounded-lg bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-800';a.textContent='Ver imagen';a.onclick=async()=>{const {data,error}=await supabaseClient.storage.from('comprobantes-pagos').createSignedUrl(r.comprobante_path,300);if(error){alert('No se pudo abrir el archivo privado: '+error.message);return;}window.open(data.signedUrl,'_blank','noopener');};td.appendChild(a);}else td.textContent='Sin imagen';tr.appendChild(td);tbody.appendChild(tr);});table.appendChild(tbody);box.appendChild(table);
     }
 
     async function cambiarEstadoServicio(cedula, nuevoEstado) {
@@ -4625,7 +4879,7 @@ Conectamos el campo con nuevas oportunidades.
         lista.forEach(eq => {
             const urlAcceso = formatearUrlIP(eq.ip);
             const esServidor = (eq.tipo || '').toLowerCase().includes('servidor');
-            const colorBadge = esServidor ? 'bg-indigo-100 text-indigo-800' : 'bg-emerald-100 text-emerald-800';
+            const colorBadge = esServidor ? 'bg-emerald-100 text-emerald-800' : 'bg-emerald-100 text-emerald-800';
 
             grid.innerHTML += `
                 <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50 flex flex-col justify-between space-y-3 hover:shadow-md transition">
@@ -4751,7 +5005,12 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (!menuHerramientas.contains(event.target) && !botonHerramientas?.contains(event.target)) cerrarHerramientas();
             else if (menuHerramientas.contains(event.target) && event.target.closest('button, label')) cerrarHerramientas();
         });
-        document.addEventListener('keydown', event => { if (event.key === 'Escape') cerrarHerramientas(); });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                cerrarHerramientas();
+                cerrarInvitacionInicial();
+            }
+        });
 
         actualizarRutaAdministrativa();
         cargarProductosTienda();
@@ -4781,6 +5040,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 }
             }
         }
+        if (!adminActual && !usuarioActual && !esRutaAdministrativa()) mostrarInvitacionInicial();
     });
 </script>
 <dialog id="vista-contrato-cliente" onclose="limpiarVistaContrato()" aria-labelledby="titulo-vista-contrato" class="m-auto w-[min(94vw,900px)] max-w-none overflow-hidden rounded-2xl bg-white p-0 shadow-xl backdrop:bg-slate-900/60">
