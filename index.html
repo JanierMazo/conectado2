@@ -695,18 +695,18 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
         </div>
         <div id="solicitud-tienda-panel" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50 p-4 md:p-5 space-y-4">
             <div>
-                <span class="text-xs font-bold uppercase tracking-wide text-emerald-700">Solicitud de internet · paso 1 de 2</span>
-                <h3 class="text-lg font-bold text-emerald-950 mt-1">Elige tus equipos en la tienda</h3>
-                <p id="solicitud-tienda-ayuda" class="text-sm text-emerald-900">Elige una antena y un router. Podrás revisar sus precios y el valor de instalación antes de continuar.</p>
+                <span class="text-xs font-bold uppercase tracking-wide text-emerald-700">Solicitud de internet</span>
+                <h3 id="solicitud-tienda-titulo" class="text-lg font-bold text-emerald-950 mt-1">Elige tu antena</h3>
+                <p id="solicitud-tienda-ayuda" class="text-sm text-emerald-900">Selecciona una antena; después verás los routers disponibles.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-                <button type="button" id="solicitud-tab-antena" onclick="cambiarCategoriaSolicitud('Antenas Ubiquiti')" class="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">📡 Elegir antena</button>
-                <button type="button" id="solicitud-tab-router" onclick="cambiarCategoriaSolicitud('Routers')" class="rounded-xl border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-900">📶 Elegir router</button>
+                <button type="button" id="solicitud-tab-antena" onclick="cambiarCategoriaSolicitud('Antenas Ubiquiti')" class="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">📡 Antenas</button>
+                <button type="button" id="solicitud-tab-router" onclick="cambiarCategoriaSolicitud('Routers')" class="rounded-xl border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-900">📶 Routers</button>
             </div>
             <div class="rounded-xl border border-emerald-200 bg-white p-3 text-sm" id="solicitud-resumen-tienda" aria-live="polite"></div>
             <div class="flex flex-wrap items-center justify-between gap-2 border-t border-emerald-200 pt-3">
                 <button type="button" onclick="cancelarSolicitudDesdeTienda()" class="rounded-xl px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-white">Cancelar solicitud</button>
-                <button type="button" id="btn-continuar-solicitud" onclick="abrirFormularioSolicitudSeleccion()" disabled class="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">Continuar con mis datos →</button>
+                <span class="text-xs text-emerald-800">Al elegir ambos equipos, pasarás directamente a tus datos.</span>
             </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="catalogo-productos-publico"></div>
@@ -1158,7 +1158,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
         <div>
             <span class="text-xs font-bold uppercase tracking-wide text-emerald-700">Solicitud de internet</span>
             <h3 class="text-xl font-bold text-slate-900 mt-1">Datos y equipos</h3>
-            <p class="text-sm text-slate-500">Completa tus datos y elige una antena y un router. Verás el resumen antes de enviar.</p>
+            <p class="text-sm text-slate-500">Completa tus datos. Puedes cambiar los equipos aquí antes de enviar.</p>
         </div>
         <form id="form-solicitud-servicio" onsubmit="enviarNuevaSolicitudLibre(event)" class="space-y-3">
           <div id="solicitud-campos" class="space-y-3">
@@ -1169,7 +1169,14 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
                 <div><label for="sol-apellido" class="block text-xs font-semibold text-slate-600 mb-1">Apellidos</label><input type="text" id="sol-apellido" required class="w-full px-3 py-2.5 border rounded-lg text-sm"></div>
             </div>
             <div><label for="sol-correo" class="block text-xs font-semibold text-slate-600 mb-1">Correo <span class="font-normal">(opcional)</span></label><input type="email" id="sol-correo" class="w-full px-3 py-2.5 border rounded-lg text-sm"></div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div id="solicitud-equipos-resumen" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+                <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-emerald-800">Tus equipos elegidos</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                    <div class="rounded-lg bg-white p-2"><div class="font-semibold">Antena</div><div id="sol-form-antena-nombre" class="text-slate-600">—</div><button type="button" onclick="volverASeleccionEquipo('Antenas Ubiquiti')" class="mt-1 text-xs font-bold text-emerald-800 underline">Cambiar antena</button></div>
+                    <div class="rounded-lg bg-white p-2"><div class="font-semibold">Router</div><div id="sol-form-router-nombre" class="text-slate-600">—</div><button type="button" onclick="volverASeleccionEquipo('Routers')" class="mt-1 text-xs font-bold text-emerald-800 underline">Cambiar router</button></div>
+                </div>
+            </div>
+            <div id="solicitud-equipos-manual" class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
                 <div>
                     <label for="sol-antena-select" class="block text-xs font-semibold text-slate-700 mb-1">Antena <span class="text-red-600">(obligatoria)</span></label>
                     <select id="sol-antena-select" required onchange="actualizarResumenSolicitudFormulario()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"><option value="">Selecciona una antena</option></select>
@@ -1772,6 +1779,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
     let categoriaSolicitudEquipos = 'Antenas Ubiquiti';
     let antenaSolicitudElegida = null;
     let routerSolicitudElegido = null;
+    let datosFormularioSolicitudGuardados = null;
     let solicitudEnConfirmacion = false;
     let solicitudExistenteEnEdicion = false;
     let listaEquiposRed = [];
@@ -2541,10 +2549,10 @@ history.replaceState(null, '', window.location.pathname + window.location.search
 }
 }
 
-    async function abrirModalSolicitud() {
+    async function abrirModalSolicitud(preservarDatos = false, flujoGuiado = false) {
         const modal = document.getElementById('modal-solicitud');
         const formulario = document.getElementById('form-solicitud-servicio');
-        formulario.reset();
+        if (!preservarDatos) formulario.reset();
         solicitudEnConfirmacion = false;
         solicitudExistenteEnEdicion = false;
         document.getElementById('solicitud-campos').classList.remove('hidden');
@@ -2552,7 +2560,23 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         if (!catalogoTiendaCargado) await cargarProductosTienda();
         llenarSelectEquiposSolicitud('sol-antena-select', 'antena', 'Selecciona una antena');
         llenarSelectEquiposSolicitud('sol-router-select', 'router', 'Selecciona un router');
+        const guiada = flujoGuiado && modoSolicitudEquipos && antenaSolicitudElegida && routerSolicitudElegido;
+        document.getElementById('solicitud-equipos-manual').classList.toggle('hidden', Boolean(guiada));
+        document.getElementById('solicitud-equipos-resumen').classList.toggle('hidden', !guiada);
+        if (guiada) {
+            document.getElementById('sol-antena-select').value = String(antenaSolicitudElegida.id);
+            document.getElementById('sol-router-select').value = String(routerSolicitudElegido.id);
+        }
         actualizarResumenSolicitudFormulario();
+        if (preservarDatos && datosFormularioSolicitudGuardados) {
+            const guardados = datosFormularioSolicitudGuardados;
+            ['cedula', 'celular', 'nombre', 'apellido', 'correo'].forEach(campo => {
+                const elemento = document.getElementById(`sol-${campo}`);
+                if (elemento) elemento.value = guardados[campo] || '';
+            });
+            document.getElementById('sol-acepto').checked = Boolean(guardados.acepto);
+            datosFormularioSolicitudGuardados = null;
+        }
         modal.classList.remove('hidden');
         modal.classList.add('flex');
     }
@@ -2597,6 +2621,10 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         document.getElementById('sol-router-detalle').textContent = router
             ? `${breve(router.descripcion || router.categoria || 'Router Wi-Fi.')} · $${Number(precioActualProducto(router)).toLocaleString('es-CO')} COP`
             : 'Elige el router que deseas.';
+        const nombreAntena = document.getElementById('sol-form-antena-nombre');
+        const nombreRouter = document.getElementById('sol-form-router-nombre');
+        if (nombreAntena) nombreAntena.textContent = antena ? `${antena.nombre} · $${Number(precioActualProducto(antena)).toLocaleString('es-CO')} COP` : 'Sin seleccionar';
+        if (nombreRouter) nombreRouter.textContent = router ? `${router.nombre} · $${Number(precioActualProducto(router)).toLocaleString('es-CO')} COP` : 'Sin seleccionar';
     }
 
     function editarSolicitudAntesDeEnviar() {
@@ -2677,9 +2705,11 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         btnRouter.className = !esAntena
             ? 'rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white'
             : 'rounded-xl border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-900';
+        const titulo = document.getElementById('solicitud-tienda-titulo');
+        if (titulo) titulo.textContent = esAntena ? 'Elige tu antena' : 'Elige tu router';
         document.getElementById('solicitud-tienda-ayuda').textContent = esAntena
-            ? (antenaSolicitudElegida ? `Antena seleccionada: ${antenaSolicitudElegida.nombre}. Ahora elige un router.` : 'Elige una antena y luego un router para continuar.')
-            : 'Elige el router que usarás en tu vivienda.';
+            ? (routerSolicitudElegido ? `Router seleccionado: ${routerSolicitudElegido.nombre}. Ahora elige una antena.` : 'Selecciona una antena; después verás los routers disponibles.')
+            : (antenaSolicitudElegida ? `Antena seleccionada: ${antenaSolicitudElegida.nombre}. Al elegir un router pasarás a tus datos.` : 'Selecciona un router; después elegirás una antena.');
     }
 
     function pintarResumenSolicitudTienda() {
@@ -2690,10 +2720,9 @@ history.replaceState(null, '', window.location.pathname + window.location.search
             ? `<span class="font-semibold">${escaparHtmlSolicitud(antenaSolicitudElegida.nombre)}</span> · ${moneda(antenaSolicitudElegida.precio)}`
             : '<span class="text-amber-700">Falta elegir una antena</span>';
         const routerTexto = routerSolicitudElegido
-            ? `<span class="font-semibold">${escaparHtmlSolicitud(routerSolicitudElegido.nombre)}</span> · ${moneda(routerSolicitudElegido.precio)} <button type="button" onclick="quitarRouterSolicitud()" class="ml-1 text-xs font-semibold text-red-700 underline">Quitar</button>`
+            ? `<span class="font-semibold">${escaparHtmlSolicitud(routerSolicitudElegido.nombre)}</span> · ${moneda(routerSolicitudElegido.precio)}`
             : '<span class="text-amber-700">Falta elegir un router</span>';
         document.getElementById('solicitud-resumen-tienda').innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div>Antena: ${antenaTexto}</div><div>Router: ${routerTexto}</div></div><div class="mt-2 border-t border-emerald-100 pt-2 flex flex-wrap justify-between gap-2"><span>Instalación por vivienda: <strong>${moneda(50000)}</strong></span><span class="font-bold">Estimado: ${moneda(totalEquipos + 50000)}</span></div>`;
-        document.getElementById('btn-continuar-solicitud').disabled = !antenaSolicitudElegida || !routerSolicitudElegido;
         actualizarPestanasSolicitudTienda();
     }
 
@@ -2712,19 +2741,43 @@ history.replaceState(null, '', window.location.pathname + window.location.search
             categoria: String(producto.categoria || ''),
             precio: precioActualProducto(producto)
         };
-        if (normalizarCategoriaEquipo(producto.categoria).includes('antena')) antenaSolicitudElegida = equipo;
+        if (normalizarCategoriaEquipo(`${producto.categoria || ''} ${producto.nombre || ''}`).includes('antena')) antenaSolicitudElegida = equipo;
         else routerSolicitudElegido = equipo;
+        if (antenaSolicitudElegida && routerSolicitudElegido) {
+            abrirFormularioSolicitudSeleccion();
+            return;
+        }
+        categoriaSolicitudEquipos = antenaSolicitudElegida ? 'Routers' : 'Antenas Ubiquiti';
+        categoriaActualTienda = categoriaSolicitudEquipos;
+        const filtro = document.getElementById('filtro-cat-publica');
+        if (filtro) filtro.value = categoriaActualTienda;
         pintarResumenSolicitudTienda();
         renderTiendaGeneral('catalogo-productos-publico');
     }
 
     async function abrirFormularioSolicitudSeleccion() {
-        await abrirModalSolicitud();
-        const selectAntena = document.getElementById('sol-antena-select');
-        const selectRouter = document.getElementById('sol-router-select');
-        if (selectAntena && antenaSolicitudElegida) selectAntena.value = String(antenaSolicitudElegida.id);
-        if (selectRouter && routerSolicitudElegido) selectRouter.value = String(routerSolicitudElegido.id);
-        actualizarResumenSolicitudFormulario();
+        if (!antenaSolicitudElegida || !routerSolicitudElegido) return;
+        await abrirModalSolicitud(Boolean(datosFormularioSolicitudGuardados), true);
+    }
+
+    function volverASeleccionEquipo(categoria) {
+        const obtener = id => document.getElementById(id)?.value || '';
+        datosFormularioSolicitudGuardados = {
+            cedula: obtener('sol-cedula'), celular: obtener('sol-celular'), nombre: obtener('sol-nombre'),
+            apellido: obtener('sol-apellido'), correo: obtener('sol-correo'), acepto: Boolean(document.getElementById('sol-acepto')?.checked)
+        };
+        const modal = document.getElementById('modal-solicitud');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        modoSolicitudEquipos = true;
+        categoriaSolicitudEquipos = categoria === 'Routers' ? 'Routers' : 'Antenas Ubiquiti';
+        categoriaActualTienda = categoriaSolicitudEquipos;
+        abrirTiendaPublica(true);
+        const filtro = document.getElementById('filtro-cat-publica');
+        if (filtro) filtro.value = categoriaActualTienda;
+        actualizarPestanasSolicitudTienda();
+        renderTiendaGeneral('catalogo-productos-publico');
+        pintarResumenSolicitudTienda();
     }
 
     function normalizarCategoriaEquipo(categoria) {
