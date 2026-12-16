@@ -363,6 +363,8 @@ input,select,textarea{max-width:100%}
 }
 </style>
 
+
+
 <style id="admin-layout-connected2">
 .c2-wordmark{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;text-align:center;padding:3px 10px;min-width:205px}
 .c2-wordmark-name{font-size:27px;letter-spacing:-.06em;font-weight:900;color:#047857}
@@ -391,6 +393,9 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
 #admin-tools-slot #admin-actions-list .flex.flex-wrap{flex-direction:column;align-items:stretch;gap:2px}
 #admin-tools-slot #admin-actions-list button,#admin-tools-slot #admin-actions-list label{display:block!important;width:100%;background:transparent!important;color:#334155!important;border:0!important;box-shadow:none!important;border-radius:6px!important;padding:8px 9px!important;text-align:left!important;font-size:12px!important}
 #admin-tools-slot #admin-actions-list button:hover,#admin-tools-slot #admin-actions-list label:hover{background:#ecfdf5!important}
+#admin-sticky-area #admin-tools-slot{display:flex;justify-content:flex-end;padding:9px clamp(22px,4vw,64px);background:#fff;border-top:0;border-bottom:1px solid #dce7e3;position:relative}
+#admin-sticky-area #admin-actions-menu{width:205px}
+#admin-sticky-area #admin-actions-list{position:absolute!important;top:calc(100% + 6px)!important;right:0!important;left:auto!important;width:290px!important;min-width:0!important;max-width:calc(100vw - 32px)!important;max-height:60vh!important;overflow:auto!important;margin:0!important;z-index:100!important}
 .admin-logout{width:100%;margin-top:4px;padding:11px 10px;border:0;border-radius:9px;background:#fff;color:#b33d48;text-align:left;font-size:13px;font-weight:700}
 .admin-logout:hover{background:#fff1f1}
 #admin-main{grid-column:2;grid-row:1;min-width:0;height:100vh;overflow-y:auto;overscroll-behavior:contain;background:#eef2f6}
@@ -419,6 +424,8 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
  #admin-tools-slot{grid-column:1;grid-row:3;padding:4px 0 0;border-top:0}
  #admin-tools-slot #admin-actions-trigger{padding:7px 9px!important;font-size:11px}
  #admin-tools-slot #admin-actions-list{position:fixed!important;left:10px!important;right:10px!important;bottom:65px!important;top:auto!important;width:auto!important;max-height:48vh!important;z-index:80!important;box-shadow:0 12px 34px rgba(0,0,0,.2)!important}
+ #admin-sticky-area #admin-tools-slot{padding:8px 12px}
+ #admin-sticky-area #admin-actions-list{position:absolute!important;left:auto!important;right:0!important;top:calc(100% + 6px)!important;bottom:auto!important;width:min(290px,calc(100vw - 32px))!important;max-height:45vh!important}
  .admin-logout{grid-column:2;grid-row:3;width:auto;justify-self:end;padding:7px 9px;font-size:11px}
  #admin-main{grid-column:1;grid-row:2;height:auto;min-height:0}
  #admin-title-card{min-height:105px;padding:16px!important;gap:8px!important}
@@ -431,7 +438,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
  #admin-sidebar{grid-template-columns:82px minmax(0,1fr);padding-left:6px;padding-right:6px}
  .admin-wordmark-name{font-size:15px}
  #admin-tabs>button{padding:8px 8px!important;font-size:10px!important}
- .admin-header-user{display:none}
+ .admin-header-user{display:flex;white-space:normal}
 }
 </style>
 
@@ -509,6 +516,47 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
 .c2-footer-wordmark-tagline{margin-top:5px;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#a7f3d0}
 </style>
 
+<style id="barra-admin-compacta">
+#admin-dashboard:not(.hidden){grid-template-columns:56px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;height:100dvh}
+#admin-sidebar{position:relative;z-index:40;width:56px;height:100dvh;max-height:none;display:flex;flex-direction:column;gap:0;padding:10px 6px;overflow-x:hidden;overflow-y:auto;border-right:1px solid #dce4eb;border-bottom:0;transition:width .18s ease;box-shadow:none}
+#admin-sidebar-toggle{display:flex;align-items:center;justify-content:center;flex:none;width:42px;height:40px;border:0;border-radius:9px;background:#ecfdf5;color:#047857;font-size:20px;cursor:pointer}
+#admin-sidebar .admin-brand{display:none;padding:10px 2px;border-bottom:1px solid #edf1f5}
+#admin-sidebar .admin-side-label{display:none}
+#admin-sidebar #admin-tabs{display:flex;flex-direction:column;gap:4px;padding:12px 0;overflow:visible!important;white-space:nowrap}
+#admin-sidebar #admin-tabs>button{width:42px;min-width:42px;min-height:42px;padding:0!important;justify-content:center;gap:0;white-space:nowrap!important;border-left:0!important}
+#admin-sidebar .admin-nav-icon{display:inline-flex;align-items:center;justify-content:center;width:24px;flex:none;font-size:19px;line-height:1}
+#admin-sidebar .admin-nav-label{display:none}
+#admin-sidebar .admin-sidebar-spacer{display:block;flex:1;min-height:12px}
+#admin-sidebar .admin-logout{display:flex;align-items:center;justify-content:center;width:42px;min-height:42px;padding:0}
+#admin-main{grid-column:2;grid-row:1;height:100dvh;min-height:0}
+#admin-sidebar.admin-barra-abierta{width:224px;padding:10px 12px;box-shadow:5px 0 18px #1232}
+#admin-sidebar.admin-barra-abierta .admin-brand,#admin-sidebar.admin-barra-abierta .admin-side-label{display:block}
+#admin-sidebar.admin-barra-abierta #admin-tabs>button,#admin-sidebar.admin-barra-abierta .admin-logout{width:100%;justify-content:flex-start;gap:10px;padding:10px!important}
+#admin-sidebar.admin-barra-abierta .admin-nav-label{display:inline}
+@media(prefers-reduced-motion:reduce){#admin-sidebar{transition:none}}
+</style>
+<style id="fabiola-responsive-movil">
+@media (max-width: 640px) {
+  #fabiola-widget { right: 14px !important; bottom: calc(6.25rem + env(safe-area-inset-bottom)) !important; z-index: 70 !important; }
+  #fabiola-widget > button { width: 52px !important; height: 52px !important; }
+  #fabiola-widget.fabiola-abierto > button { display: none !important; }
+  #fabiola-widget #fabiola-panel:not(.hidden) {
+    position: fixed !important; left: 10px !important; right: 10px !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important; width: auto !important;
+    max-width: 440px !important; max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+    height: min(500px, calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom))) !important;
+    margin: 0 auto !important; display: flex !important; flex-direction: column !important;
+  }
+  #fabiola-panel > div:first-child { flex: none; }
+  #fabiola-mensajes { flex: 1 1 auto; min-height: 0; max-height: none !important; overflow-y: auto; overscroll-behavior: contain; }
+  #fabiola-mensajes > div { overflow-wrap: anywhere; }
+  #fabiola-mensajes button { min-height: 36px; }
+  #fabiola-panel form { flex: none; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  #fabiola-input { min-height: 42px; font-size: 16px; }
+  #fabiola-panel form button { min-height: 42px; }
+  #fabiola-bienvenida { right: 0 !important; bottom: calc(100% + 8px) !important; width: min(88vw, 320px) !important; }
+}
+</style>
 </head>
 <body class="bg-transparent text-slate-800 min-h-screen flex flex-col justify-between">
 
@@ -715,6 +763,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
     <!-- PANEL DE ADMINISTRADOR -->
     <section id="admin-dashboard" class="hidden">
       <aside id="admin-sidebar" aria-label="Navegación administrativa">
+        <button type="button" id="admin-sidebar-toggle" aria-label="Expandir o contraer menú" aria-expanded="false" onclick="alternarBarraAdmin()"><span aria-hidden="true">☰</span></button>
         <div class="admin-brand">
           <div class="admin-wordmark" aria-label="Conectado2 Internet comunitario">
             <div class="admin-wordmark-name">Conectado<span>2</span></div>
@@ -723,15 +772,14 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
         </div>
         <div class="admin-side-label">Administración</div>
                 <div id="admin-tabs" class="border-b border-slate-200" aria-label="Secciones de administración">
-            <button onclick="cambiarTabAdmin('activos')" id="tab-admin-activos" class="px-6 py-3 font-bold text-sm border-b-2 border-emerald-600 text-emerald-700">👥 Clientes</button>
-            <button onclick="cambiarTabAdmin('solicitudes')" id="tab-admin-solicitudes" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700">📋 Solicitudes Nuevas</button>
-            <button onclick="cambiarTabAdmin('tienda')" id="tab-admin-tienda" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700">🛒 Tienda</button>
-            <button onclick="cambiarTabAdmin('camaras')" id="tab-admin-camaras" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700">📹 Solicitudes Cámaras <span id="contador-solicitudes-camaras"></span></button>
-            <button onclick="cambiarTabAdmin('ips')" id="tab-admin-ips" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700">📡 IPs Sectoriales y Servidor</button>
+            <button onclick="cambiarTabAdmin('activos')" id="tab-admin-activos" aria-label="Clientes" class="px-6 py-3 font-bold text-sm border-b-2 border-emerald-600 text-emerald-700"><span class="admin-nav-icon" aria-hidden="true">👥</span><span class="admin-nav-label">Clientes</span></button>
+            <button onclick="cambiarTabAdmin('solicitudes')" id="tab-admin-solicitudes" aria-label="Solicitudes nuevas" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700"><span class="admin-nav-icon" aria-hidden="true">📋</span><span class="admin-nav-label">Solicitudes nuevas</span></button>
+            <button onclick="cambiarTabAdmin('tienda')" id="tab-admin-tienda" aria-label="Tienda" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700"><span class="admin-nav-icon" aria-hidden="true">🛒</span><span class="admin-nav-label">Tienda</span></button>
+            <button onclick="cambiarTabAdmin('camaras')" id="tab-admin-camaras" aria-label="Solicitudes cámaras" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700"><span class="admin-nav-icon" aria-hidden="true">📹</span><span class="admin-nav-label">Solicitudes cámaras <span id="contador-solicitudes-camaras"></span></span></button>
+            <button onclick="cambiarTabAdmin('ips')" id="tab-admin-ips" aria-label="IPs sectoriales y servidor" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700"><span class="admin-nav-icon" aria-hidden="true">📡</span><span class="admin-nav-label">IPs sectoriales y servidor</span></button>
         </div>
         <div class="admin-sidebar-spacer"></div>
-        <div id="admin-tools-slot"></div>
-        <button type="button" onclick="cerrarSesion()" class="admin-logout">↪ Cerrar sesión</button>
+        <button type="button" onclick="cerrarSesion()" class="admin-logout" aria-label="Cerrar sesión"><span class="admin-nav-icon" aria-hidden="true">↪</span><span class="admin-nav-label">Cerrar sesión</span></button>
       </aside>
       <div id="admin-main">
         <div id="admin-sticky-area">
@@ -742,6 +790,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
             </div>
             <div class="admin-header-user"><span class="admin-header-dot"></span><span>Administrador</span><strong>Janier Mazo</strong></div>
           </div>
+          <div id="admin-tools-slot"></div>
         </div>
         <div id="admin-content">
         <!-- TABLA DE CLIENTES -->
@@ -1594,8 +1643,10 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
     function fabiolaAlternar() {
         const panel = document.getElementById('fabiola-panel');
         const boton = document.querySelector('#fabiola-widget > button');
+        const widget = document.getElementById('fabiola-widget');
         const abrir = panel.classList.contains('hidden');
         panel.classList.toggle('hidden', !abrir);
+        widget.classList.toggle('fabiola-abierto', abrir);
         boton.setAttribute('aria-expanded', String(abrir));
         if (abrir) {
             document.getElementById('fabiola-bienvenida').classList.add('hidden');
@@ -1657,12 +1708,37 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
 
     function fabiolaCategoriasDePregunta(texto) {
         const q = texto.toLowerCase();
-        if (/router/.test(q)) return ['Routers'];
+        if (/router|wifi|wi fi/.test(q)) return ['Routers'];
         if (/celular|telefono|movil/.test(q)) return ['Celulares'];
-        if (/tv\s*box|tvbox/.test(q)) return ['TV Box'];
+        if (/tv\s*box|tvbox|caja android/.test(q)) return ['TV Box'];
         if (/televisor|television|\btv\b/.test(q)) return ['Televisores', 'TV Box'];
-        if (/antena|sectorial/.test(q)) return ['Antenas Ubiquiti'];
+        if (/antena|sectorial|litebeam|ubiquiti/.test(q)) return ['Antenas Ubiquiti'];
         return null;
+    }
+
+    function fabiolaDetectarIntencion(texto) {
+        const q = texto.toLowerCase();
+        if (/hola|buenas|buenos dias|buenas tardes|buenas noches|mor|quien eres|quien es fabiola/.test(q)) return 'saludo';
+        if (/olvide|olvido|olvid[eé]|recuper|restable|perdi mi clave|no recuerdo.*clave|contrase|clave.*cedula|cedula.*clave|no puedo entrar|me rechaza|error al ingresar/.test(q)) return 'acceso';
+        if (/cuando.*pagar|fecha.*pago|vence|vencimiento|dia 24|dia 30|plazo de pago|factura.*cuando|cuando.*factura/.test(q)) return 'fechas_pago';
+        if (/factur|cuanto debo|debo pagar|deuda|saldo pendiente|pague.*factura|pago.*registrado|comprobante/.test(q)) return 'factura';
+        if (/lento|lentitud|se cae|se cayo|sin internet|no tengo internet|no navega|no conecta|no funciona|no sirve|falla.*internet|internet.*falla|danado|dañado|averia/.test(q)) return 'soporte';
+        if (/magis|iptv|streaming|televisor|television|tv box|tvbox|aplicacion.*tv/.test(q)) return 'television';
+        if (/compartid|comunitari|ilimitad|uso justo|consumo|datos ilimitados|como funciona la red/.test(q)) return 'red';
+        if (/suspendid|cortaron.*internet|reconexion|me cortaron/.test(q)) return 'suspendido';
+        if (/pagar|pago|consign|transfer|efectivo|comprobante|recibo/.test(q)) return 'pagos';
+        if (/entrar|ingresar|iniciar sesion|portal|perfil|usuario.*clave|cedula.*ingreso/.test(q)) return 'acceso';
+        if (/cancel|retirar|suspender|suspension|desconectar servicio/.test(q)) return 'cancelacion';
+        if (/cuanto|costo|cuesta|vale|valor/.test(q) && /instalacion|instalar/.test(q)) return 'precios';
+        if (/contrat|inscrib|solicitar|instal|cobertura|llega.*internet|hay internet|vereda|finca|donde tienen/.test(q)) return 'servicio';
+        if (/condicion|termino|contrato|permanencia|devolver equipo|propiedad.*equipo/.test(q)) return 'condiciones';
+        if (/whatsapp|asesor|persona|llamar|contacto|hablar con alguien/.test(q)) return 'contacto';
+        const categorias = fabiolaCategoriasDePregunta(q);
+        if (categorias && /precio|cuanto|cuesta|vale|valor|venden|costo|hay|tienen|disponible|recomiend|model|opcion/.test(q)) return 'productos';
+        if (/precio|cuanto|plan|mensual|megas|megabit|velocidad|costo|incluye|internet vale|mes vale/.test(q)) return 'precios';
+        if (/tienda|catalogo|producto|comprar|equipo|antena|router/.test(q)) return 'tienda';
+        if (/factur|debo|deuda|saldo|pagada|pagado|descarg/.test(q)) return 'factura';
+        return 'general';
     }
 
     async function fabiolaPreciosProductos(categorias) {
@@ -1691,6 +1767,8 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
         let mostrarTienda = false;
         let mostrarPortal = false;
         let descargarFactura = false;
+        let mostrarWhatsApp = false;
+        let mostrarCondiciones = false;
         let mensajesAdicionales = [];
 
         if (tipo === 'factura' && usuarioActual) {
@@ -1720,9 +1798,42 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
             if (precios.length) mensajesAdicionales = precios;
             mostrarTienda = true;
         } else if (tipo === 'servicio') {
-            respuesta = '¡Con mucho gusto, mor! La instalación depende de que haya cobertura en tu vereda o finca. Mandá la solicitud desde aquí y el equipo de Conectado2 revisa la disponibilidad contigo.';
+            respuesta = 'Conectado2 atiende zonas rurales de Toledo, Antioquia. La cobertura se confirma para cada finca según su ubicación y las condiciones del enlace. Para solicitar una revisión, elige tus equipos y deja tus datos. Un agente se comunicará contigo.';
+            mostrarWhatsApp = true;
+        } else if (tipo === 'acceso') {
+            respuesta = usuarioActual
+                ? 'Ya estás en tu perfil, mor. Desde allí puedes revisar tus facturas y el estado de tus pagos.'
+                : 'Para entrar, pulsa “Ingreso Clientes” y escribe tu cédula como usuario. Si es tu primer ingreso o el administrador restableció la clave, usa también tu cédula como clave temporal. Luego crea una contraseña personal de mínimo 10 caracteres, distinta de tu cédula. Si la olvidaste, el administrador debe restablecerla.';
+            mostrarPortal = !usuarioActual;
+            mostrarWhatsApp = !usuarioActual;
+        } else if (tipo === 'red') {
+            respuesta = 'Conectado2 comparte un enlace inalámbrico comunitario entre hogares. Las antenas exteriores de alta ganancia reciben la señal y el router la distribuye dentro de cada vivienda. El servicio es ilimitado en tiempo y acceso general, con uso responsable. La velocidad puede variar por cobertura, clima, capacidad y congestión.';
+        } else if (tipo === 'fechas_pago') {
+            respuesta = 'Las facturas se generan desde el día 20. La fecha límite de pago es el 24 y hay plazo hasta el día 30. Si al terminar el 30 no aparece registrado el pago, el servicio puede suspenderse. Si ya pagaste y aún sale pendiente, envía el comprobante por WhatsApp para que administración lo revise.';
+            mostrarPortal = !usuarioActual;
+            mostrarWhatsApp = true;
+        } else if (tipo === 'pagos') {
+            respuesta = 'Puedes consultar el valor de tu factura en el Portal de Usuarios. Para confirmar los medios de pago o reportar una transferencia, escríbenos por WhatsApp y envía el comprobante. Administración registra el pago en tu perfil.';
+            mostrarPortal = !usuarioActual;
+            mostrarWhatsApp = true;
+        } else if (tipo === 'soporte') {
+            respuesta = 'Qué mal, mor. Revisa si otros equipos también están sin conexión y verifica que el router y la antena estén encendidos. Si sigue igual, cuéntanos por WhatsApp tu nombre, la vereda y qué luces ves en el router para ayudarte a revisar.';
+            mostrarWhatsApp = true;
+        } else if (tipo === 'television') {
+            respuesta = 'Conectado2 brinda soporte de internet hasta el router principal. No ofrece soporte para configurar televisores, TV Box ni aplicaciones externas de streaming. Si tampoco navegan tus otros equipos, cuéntanos por WhatsApp para revisar la conexión.';
+            mostrarWhatsApp = true;
+        } else if (tipo === 'condiciones') {
+            respuesta = 'La antena y el router los eliges y los pagas aparte. Una vez pagados, quedan a tu nombre. La instalación cuesta $50.000 por vivienda y el servicio no tiene permanencia mínima. Puedes leer todas las condiciones en la página.';
+            mostrarWhatsApp = true;
+            mostrarCondiciones = true;
+        } else if (tipo === 'suspendido') {
+            respuesta = 'Según las condiciones, el plazo de pago termina el día 30. Si el pago ya se hizo, envía el comprobante por WhatsApp para que administración lo registre. Para consultar saldo o coordinar la reconexión, escríbenos y revisamos tu caso.';
+            mostrarWhatsApp = true;
+        } else if (tipo === 'cancelacion') {
+            respuesta = 'El servicio no tiene permanencia mínima. Para solicitar la cancelación o consultar un saldo pendiente, habla con administración por WhatsApp y te indicamos el proceso.';
+            mostrarWhatsApp = true;
         } else if (tipo === 'tienda') {
-            respuesta = '¡Hágale pues! Si me decís qué equipo buscás, te cuento el precio que aparece en el catálogo. También podés abrir la tienda completa aquí abajo.';
+            respuesta = 'Puedes ver las antenas y routers disponibles en la tienda. Si me dices qué equipo te interesa, también puedo buscar el precio publicado.';
             mostrarTienda = true;
         } else if (tipo === 'contacto') {
             respuesta = 'Si preferís hablar con una persona, escribinos por WhatsApp y te ayudamos con mucho gusto.';
@@ -1733,15 +1844,16 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
         fabiolaAgregarMensaje(respuesta);
         mensajesAdicionales.forEach(mensaje => fabiolaAgregarMensaje(mensaje));
         if (mostrarPortal) fabiolaAgregarAccion('', 'Abrir Portal de Usuarios', fabiolaIrPortal);
+        if (mostrarCondiciones) fabiolaAgregarAccion('', 'Leer términos comunitarios', () => document.getElementById('terminos-publicos').showModal());
         if (descargarFactura) fabiolaAgregarAccion('', 'Descargar factura PDF', () => {
             const cliente = usuarioActual;
             fabiolaAlternar();
             generarPDFFactura(cliente);
         });
         if (tipo === 'factura' && usuarioActual) fabiolaAgregarAccion('', 'Hablar por WhatsApp', () => window.open('https://wa.me/573024472764?text=Hola%20Conectado2,%20necesito%20ayuda%20con%20mi%20factura', '_blank', 'noopener'));
-        if (tipo === 'servicio') fabiolaAgregarAccion('', 'Solicitar servicio', () => { fabiolaAlternar(); abrirModalSolicitud(); });
+        if (tipo === 'servicio') fabiolaAgregarAccion('', 'Revisar cobertura y solicitar', () => { fabiolaAlternar(); iniciarSolicitudDesdeTienda(); });
         if (mostrarTienda) fabiolaAgregarAccion('', 'Ver catálogo completo', () => { fabiolaAlternar(); abrirTiendaPublica(); });
-        if (tipo === 'contacto') fabiolaAgregarAccion('', 'Abrir WhatsApp', () => window.open('https://wa.me/573024472764?text=Hola%20Conectado2,%20necesito%20informaci%C3%B3n', '_blank', 'noopener'));
+        if (mostrarWhatsApp || tipo === 'contacto') fabiolaAgregarAccion('', 'Hablar por WhatsApp', () => window.open('https://wa.me/573024472764?text=Hola%20Conectado2,%20necesito%20informaci%C3%B3n', '_blank', 'noopener'));
     }
 
     function fabiolaEnviar(event) {
@@ -1751,16 +1863,10 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
         if (!texto) return;
         entrada.value = '';
         const normalizado = texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-        let tipo = 'general';
-        if (/factur|pague|pago|pagada|pagado|debo|deuda|descarg|comprobante/.test(normalizado)) tipo = 'factura';
-        else if (fabiolaCategoriasDePregunta(normalizado) && /precio|cuanto|cuesta|vale|valor|venden|costo|hay/.test(normalizado)) tipo = 'productos';
-        else if (/precio|cuanto|plan|mensual|megas|costo|instalacion|internet vale|mes vale/.test(normalizado)) tipo = 'precios';
-        else if (/cobertura|vereda|finca|contratar|solicitar|instalar|servicio nuevo/.test(normalizado)) tipo = 'servicio';
-        else if (/tienda|catalogo|producto|comprar|equipo/.test(normalizado)) tipo = 'tienda';
-        else if (/whatsapp|asesor|persona|llamar|contacto/.test(normalizado)) tipo = 'contacto';
-        else if (/hola|buenas|buenos dias|buenas tardes|buenas noches|mor/.test(normalizado)) {
+        const tipo = fabiolaDetectarIntencion(normalizado);
+        if (tipo === 'saludo') {
             fabiolaAgregarMensaje(texto, 'usuario');
-            fabiolaAgregarMensaje('¡Hola, mor! Qué bueno saludarte. ¿Querés consultar tu factura, revisar precios, ver la tienda o pedir el servicio?');
+            fabiolaAgregarMensaje('¡Hola, mor! Soy Fabiola, la asistente de Conectado2. Puedo contarte sobre planes, cobertura, equipos, pagos, acceso al perfil o ayudarte con un problema de conexión. ¿Qué necesitas?');
             return;
         }
         fabiolaAtajo(tipo, texto);
@@ -2297,6 +2403,45 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
             btn.innerText = 'Guardar y Entrar';
         }
     }
+
+    function alternarBarraAdmin() {
+        const barra = document.getElementById('admin-sidebar');
+        const fijada = barra.classList.toggle('admin-barra-fijada');
+        actualizarBarraAdmin(fijada);
+    }
+
+    function actualizarBarraAdmin(abrir) {
+        const barra = document.getElementById('admin-sidebar');
+        barra.classList.toggle('admin-barra-abierta', abrir);
+        document.getElementById('admin-sidebar-toggle').setAttribute('aria-expanded', String(abrir));
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const barra = document.getElementById('admin-sidebar');
+        if (!barra) return;
+        barra.addEventListener('pointerenter', evento => {
+            if (evento.pointerType === 'mouse') actualizarBarraAdmin(true);
+        });
+        barra.addEventListener('pointerleave', evento => {
+            if (evento.pointerType === 'mouse' && !barra.classList.contains('admin-barra-fijada')) actualizarBarraAdmin(false);
+        });
+        barra.addEventListener('focusin', evento => {
+            if (evento.target !== document.getElementById('admin-sidebar-toggle')) actualizarBarraAdmin(true);
+        });
+        barra.addEventListener('focusout', evento => {
+            if (!barra.contains(evento.relatedTarget) && !barra.classList.contains('admin-barra-fijada')) actualizarBarraAdmin(false);
+        });
+        document.addEventListener('pointerdown', evento => {
+            if (!barra.contains(evento.target) && !barra.classList.contains('admin-barra-fijada')) actualizarBarraAdmin(false);
+        });
+        barra.addEventListener('keydown', evento => {
+            if (evento.key === 'Escape') {
+                barra.classList.remove('admin-barra-fijada');
+                actualizarBarraAdmin(false);
+                document.getElementById('admin-sidebar-toggle').focus();
+            }
+        });
+    });
 
     function iniciarPanelAdmin(nombreMsg) {
         document.getElementById('fabiola-widget')?.classList.add('hidden');
