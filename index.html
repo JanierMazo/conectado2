@@ -1249,12 +1249,16 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
           </div>
           <div id="solicitud-confirmacion" class="hidden space-y-3" aria-live="polite">
               <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-                  <h4 class="font-bold text-emerald-950">Confirma antes de enviar</h4>
+                  <h4 class="text-lg font-bold text-emerald-950">¿Estás seguro de contratar Conectado2?</h4>
+                  <p class="mt-2 text-sm text-emerald-900">La antena y el router los paga el cliente y quedan a su nombre. Revisa los valores antes de continuar.</p>
                   <div id="solicitud-resumen-modal" class="mt-2 space-y-1 text-sm text-emerald-950"></div>
               </div>
-              <div class="flex justify-between gap-2 border-t pt-3">
-                  <button type="button" onclick="editarSolicitudAntesDeEnviar()" class="rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-700">← Editar datos</button>
-                  <button id="btn-enviar-sol" type="submit" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white">Confirmar y enviar</button>
+              <p class="text-xs text-slate-600">Al continuar aceptas enviar la solicitud según los términos comunitarios. Un agente coordinará contigo la consignación y el pedido.</p>
+              <button type="button" onclick="document.getElementById('terminos-publicos').showModal()" class="text-sm font-semibold text-emerald-700 underline">Leer términos y condiciones</button>
+              <div class="flex flex-wrap justify-between gap-2 border-t pt-3">
+                  <button type="button" onclick="cerrarModalSolicitud()" class="rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-700">Cancelar</button>
+                  <button type="button" onclick="editarSolicitudAntesDeEnviar()" class="rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-700">Editar datos</button>
+                  <button id="btn-enviar-sol" type="submit" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white">Siguiente y enviar →</button>
               </div>
           </div>
         </form>
@@ -2995,8 +2999,8 @@ history.replaceState(null, '', window.location.pathname + window.location.search
                     <p><strong>Antena:</strong> ${escaparHtmlSolicitud(antena.nombre)} · ${moneda(precioActualProducto(antena))}</p>
                     <p><strong>Router:</strong> ${escaparHtmlSolicitud(router.nombre)} · ${moneda(precioActualProducto(router))}</p>
                     <p><strong>Instalación:</strong> ${moneda(50000)}</p>
-                    <p class="mt-2 border-t border-emerald-200 pt-2 text-base font-extrabold">Total estimado: ${moneda(total)}</p>
-                    <p class="pt-1 text-xs text-emerald-800">El agente coordinará contigo la compra y la instalación. Este resumen no es un cobro.</p>`;
+                    <p class="mt-2 border-t border-emerald-200 pt-2 text-base font-extrabold">Total estimado para consignar: ${moneda(total)}</p>
+                    <p class="pt-1 text-xs text-emerald-800">Incluye antena, router e instalación. Para realizar el pedido a tiempo, coordina la consignación con el agente cuando te contacte. Confirma los datos de pago con él antes de consignar.</p>`;
                 solicitudEnConfirmacion = true;
                 document.getElementById('solicitud-campos').classList.add('hidden');
                 document.getElementById('solicitud-confirmacion').classList.remove('hidden');
