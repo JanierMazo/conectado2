@@ -557,6 +557,32 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
   #fabiola-bienvenida { right: 0 !important; bottom: calc(100% + 8px) !important; width: min(88vw, 320px) !important; }
 }
 </style>
+<style id="fabiola-tamano-robot">
+#fabiola-widget { position:fixed; right:24px; bottom:11rem!important; display:flex; flex-direction:column; align-items:flex-end; }
+#fabiola-widget.hidden { display:none!important; }
+#fabiola-widget > button { display:flex; align-items:center; justify-content:center; width:56px!important; height:56px!important; min-width:56px; min-height:56px; padding:0!important; flex:none; overflow:hidden; }
+#fabiola-widget > button svg { display:block; width:38px!important; height:38px!important; max-width:100%; max-height:100%; flex:none; pointer-events:none; }
+#fabiola-widget #fabiola-panel { width:min(92vw,360px); max-width:calc(100vw - 24px); }
+#fabiola-widget #fabiola-panel.hidden { display:none!important; }
+#fabiola-widget #fabiola-panel:not(.hidden) { display:block; }
+@media(max-width:640px) {
+  #fabiola-widget { right:14px; bottom:calc(6.25rem + env(safe-area-inset-bottom))!important; }
+  #fabiola-widget > button { width:52px!important; height:52px!important; min-width:52px; min-height:52px; }
+  #fabiola-widget.fabiola-abierto > button { display:none!important; }
+  #fabiola-widget #fabiola-panel:not(.hidden) { display:flex; }
+}
+</style>
+<style id="pago-admin-ventana">
+/* El registro de pagos debe quedar por encima del panel fijo de administración. */
+#modal-registrar-pago, #modal-boveda-comprobantes { position:fixed!important; inset:0!important; z-index:10020!important; align-items:center; justify-content:center; padding:16px; background:rgba(15,23,42,.6); }
+#modal-registrar-pago.hidden, #modal-boveda-comprobantes.hidden { display:none!important; }
+#modal-registrar-pago.flex, #modal-boveda-comprobantes.flex { display:flex!important; }
+#modal-registrar-pago { width:100%; height:100%; max-width:none; max-height:none; margin:0; border:0; color:inherit; }
+#modal-registrar-pago:not([open]) { display:none!important; }
+#modal-registrar-pago::backdrop { background:transparent; }
+#modal-registrar-pago > div, #modal-boveda-comprobantes > div { position:relative; max-height:92dvh; overflow-y:auto; }
+#pago-historico-actions.hidden, #pago-mes-wrap.hidden, #pago-metodo-wrap.hidden, #pago-comprobante-wrap.hidden, #btn-guardar-pago.hidden { display:none!important; }
+</style>
 </head>
 <body class="bg-transparent text-slate-800 min-h-screen flex flex-col justify-between">
 
@@ -1562,7 +1588,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
 
 <!-- ASISTENTE BÁSICA FABIOLA (sin IA; respuestas y rutas públicas) -->
 <div id="fabiola-widget" class="fixed right-6 bottom-[11rem] z-50 flex flex-col items-end">
-    <div id="fabiola-bienvenida" class="rounded-2xl border border-emerald-200 bg-white p-3 text-left shadow-xl" style="position:absolute;right:0;bottom:calc(100% + 12px);width:min(84vw,310px)">
+    <div id="fabiola-bienvenida" class="hidden rounded-2xl border border-emerald-200 bg-white p-3 text-left shadow-xl" style="position:absolute;right:0;bottom:calc(100% + 12px);width:min(84vw,310px)">
         <button type="button" onclick="fabiolaAlternar()" class="pr-6 text-left text-sm leading-5 text-slate-700">
             <strong class="block text-emerald-800">¡Hola, mor! Soy Fabiola 👋</strong>
             Te ayudo con lo que necesités sobre la página. Escribime aquí, pues.
@@ -1606,10 +1632,14 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
 </div>
 
 <!-- Registro de pagos y bóveda privada (solo administración) -->
-<div id="modal-registrar-pago" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-[60]">
+<dialog id="modal-registrar-pago" aria-labelledby="pago-titulo" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-[60]">
   <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto">
     <div class="flex justify-between items-start gap-3"><div><h2 id="pago-titulo" class="text-xl font-bold text-slate-900">Registrar pago</h2><p id="pago-subtitulo" class="mt-1 text-sm text-slate-500"></p></div><button type="button" onclick="cerrarModalRegistrarPago()" class="text-slate-400 text-xl">✕</button></div>
     <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950">Fecha habitual de pago: del 24 al 30. El comprobante queda en una bóveda privada visible únicamente para Janier.</div>
+    <div id="pago-sin-facturas" class="hidden rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+      <p>Este cliente aún no tiene facturas emitidas. Genera la factura del mes para registrar su pago.</p>
+      <button type="button" id="pago-generar-factura" class="mt-2 rounded-lg bg-emerald-700 px-3 py-2 font-semibold text-white">Generar factura del mes</button>
+    </div>
     <label id="pago-mes-wrap" class="block text-sm font-semibold text-slate-700">Selecciona un periodo
       <select id="pago-mes-historico" class="mt-1 w-full rounded-lg border border-slate-300 p-2"></select>
     </label>
@@ -1631,7 +1661,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
     </div>
     <div class="flex justify-end gap-2"><button type="button" onclick="cerrarModalRegistrarPago()" class="rounded-lg bg-slate-100 px-4 py-2 text-sm font-semibold">Cancelar</button><button id="btn-guardar-pago" type="button" onclick="guardarPagoAdmin()" class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">Guardar pago</button></div>
   </div>
-</div>
+</dialog>
 
 <div id="modal-boveda-comprobantes" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-[60]">
   <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full p-6 space-y-4 max-h-[92vh] flex flex-col">
@@ -2105,9 +2135,9 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
         const valor = cliente.fecha_inicio_contrato || cliente.fecha_inicio || cliente.created_at;
         if (!valor) return new Date();
         const fechaIso = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(valor));
-        if (fechaIso) return new Date(Number(fechaIso[1]), Number(fechaIso[2]) - 1, Number(fechaIso[3]));
+        if (fechaIso) return new Date(+fechaIso[1], +fechaIso[2] - 1, +fechaIso[3]);
         const fechaLocal = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(String(valor).trim());
-        if (fechaLocal) return new Date(Number(fechaLocal[3]), Number(fechaLocal[2]) - 1, Number(fechaLocal[1]));
+        if (fechaLocal) return new Date(+fechaLocal[3], +fechaLocal[2] - 1, +fechaLocal[1]);
         const fecha = new Date(valor);
         return Number.isNaN(fecha.getTime()) ? new Date() : fecha;
     }
@@ -3199,7 +3229,9 @@ history.replaceState(null, '', window.location.pathname + window.location.search
             });
             document.addEventListener('keydown', event => { if (event.key === 'Escape') cerrarMenuAccionesCliente(); });
             window.addEventListener('resize', cerrarMenuAccionesCliente);
-            window.addEventListener('scroll', cerrarMenuAccionesCliente, true);
+            window.addEventListener('scroll', event => {
+                if (!menu.contains(event.target)) cerrarMenuAccionesCliente();
+            }, true);
             eventosMenuAccionesClienteInstalados = true;
         }
         return menu;
@@ -3227,7 +3259,12 @@ history.replaceState(null, '', window.location.pathname + window.location.search
             opcion.addEventListener('mouseleave', () => opcion.style.background = 'transparent');
             opcion.addEventListener('click', async () => {
                 cerrarMenuAccionesCliente();
-                await accion();
+                try {
+                    await accion();
+                } catch (error) {
+                    console.error(error);
+                    alert('No se pudo abrir esta opción. ' + (error.message || 'Intenta nuevamente.'));
+                }
             });
             menu.appendChild(opcion);
         };
@@ -3253,7 +3290,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         if (!facturaActual) {
             agregarOpcion(`🧾 Generar factura ${etiquetaPeriodoFactura(resumenPago.mesActual)}`, () => generarFacturaMesCliente(cedula));
         }
-        if (facturasPendientes.length) agregarOpcion(`💵 Registrar factura pendiente (${facturasPendientes.length})`, () => abrirSelectorPagosPendientes(cedula));
+        agregarOpcion('💵 Registrar o editar pago', () => abrirGestionPagoCliente(cedula));
         agregarOpcion('🗓️ Gestionar facturas por mes', () => abrirModalPagoHistorico(cedula));
         agregarOpcion('📲 Enviar factura por WhatsApp', () => enviarFacturaWhatsApp(cedula));
         agregarOpcion(user.promocion === 'Sí' ? '⭐ Volver a tarifa normal' : '⭐ Aplicar tarifa especial', () => cambiarTarifaEspecial(cedula, user.promocion !== 'Sí'));
@@ -3429,6 +3466,21 @@ history.replaceState(null, '', window.location.pathname + window.location.search
     }
 
     let pagoAdminContexto = null;
+    function mostrarVentanaPago() {
+        const modal = document.getElementById('modal-registrar-pago');
+        modal.oncancel = evento => {
+            evento.preventDefault();
+            cerrarModalRegistrarPago();
+        };
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (typeof modal.showModal === 'function') {
+            if (!modal.open) modal.showModal();
+        } else {
+            modal.setAttribute('open', '');
+        }
+    }
+
     function abrirModalRegistrarPago(cedula, periodo, historico = false) {
         if (!verificarAdminUnico('editar')) return;
         const user = listaUsuariosGlobal.find(u => String(u.cedula) === String(cedula));
@@ -3458,13 +3510,97 @@ history.replaceState(null, '', window.location.pathname + window.location.search
             document.getElementById('pago-subtitulo').textContent = `${[user.nombre, user.apellido].filter(Boolean).join(' ')} · ${etiquetaPeriodoFactura(pagoAdminContexto.periodo)} · $ ${Number(facturaSeleccionada?.valor ?? user.valor_servicio ?? 50000).toLocaleString('es-CO')} COP`;
         }
         actualizarCampoComprobantePago();
-        const modal = document.getElementById('modal-registrar-pago'); modal.classList.remove('hidden'); modal.classList.add('flex');
+        mostrarVentanaPago();
+    }
+    function abrirGestionPagoCliente(cedula) {
+        if (!verificarAdminUnico()) { alert('Inicia sesión como administrador.'); return; }
+        const user = listaUsuariosGlobal.find(u => String(u.cedula) === String(cedula));
+        if (!user) { alert('No se encontró el cliente.'); return; }
+        const historial = construirHistorialFactura(user).slice().reverse();
+        pagoAdminContexto = { user, periodo: '', gestion: true };
+        const selector = document.getElementById('pago-mes-historico');
+        selector.replaceChildren();
+        historial.forEach(f => {
+            const opcion = document.createElement('option');
+            opcion.value = f.periodo;
+            opcion.textContent = `${etiquetaPeriodoFactura(f.periodo)} · ${f.estado} · $ ${Number(f.valor).toLocaleString('es-CO')} COP`;
+            selector.appendChild(opcion);
+        });
+        document.getElementById('pago-titulo').textContent = 'Registrar o editar pago';
+        document.getElementById('pago-mes-wrap').classList.toggle('hidden', !historial.length);
+        document.getElementById('pago-metodo-wrap').classList.toggle('hidden', !historial.length);
+        document.getElementById('pago-historico-actions').classList.add('hidden');
+        document.getElementById('pago-sin-facturas').classList.toggle('hidden', Boolean(historial.length));
+        document.getElementById('btn-guardar-pago').classList.toggle('hidden', !historial.length);
+        document.getElementById('pago-comprobante').value = '';
+        document.getElementById('pago-nota').value = '';
+        const actualizar = () => {
+            const factura = historial.find(f => f.periodo === selector.value);
+            pagoAdminContexto.periodo = factura?.periodo || '';
+            pagoAdminContexto.editando = factura?.estado === 'Pagado';
+            document.getElementById('pago-subtitulo').textContent = [user.nombre,user.apellido, factura ? etiquetaPeriodoFactura(factura.periodo) : 'Sin factura emitida'].filter(Boolean).join(' · ');
+            const metodo = document.getElementById('pago-metodo');
+            metodo.querySelector('option[value="Histórico"]').hidden = !factura || factura.periodo >= periodoInicioEmisionControlada;
+            metodo.value = ['Transferencia','Efectivo','Histórico'].includes(factura?.metodo_pago) ? factura.metodo_pago : 'Transferencia';
+            document.getElementById('pago-comprobante').value = '';
+            document.getElementById('btn-guardar-pago').textContent = pagoAdminContexto.editando ? 'Guardar cambios' : 'Guardar pago';
+            actualizarCampoComprobantePago();
+        };
+        selector.onchange = actualizar;
+        actualizar();
+        document.getElementById('pago-generar-factura').onclick = async () => {
+            cerrarModalRegistrarPago();
+            await generarFacturaMesCliente(cedula);
+            if (resumenHistorialFactura(user).actual) abrirGestionPagoCliente(cedula);
+        };
+        mostrarVentanaPago();
+    }
+    function abrirSelectorEditarPago(cedula) {
+        if (!verificarAdminUnico()) { alert('Inicia sesión como administrador para editar pagos.'); return; }
+        const user = listaUsuariosGlobal.find(u => String(u.cedula) === String(cedula));
+        const pagados = user ? construirHistorialFactura(user).filter(f => f.estado === 'Pagado').reverse() : [];
+        if (!pagados.length) { alert('No hay pagos registrados para editar.'); return; }
+        pagoAdminContexto = { user, periodo: pagados[0].periodo, editando: true };
+        const selector = document.getElementById('pago-mes-historico');
+        selector.replaceChildren();
+        pagados.forEach(f => {
+            const opcion = document.createElement('option');
+            opcion.value = f.periodo;
+            opcion.textContent = `${etiquetaPeriodoFactura(f.periodo)} · $ ${Number(f.valor).toLocaleString('es-CO')} COP`;
+            selector.appendChild(opcion);
+        });
+        document.getElementById('pago-titulo').textContent = 'Editar pago registrado';
+        document.getElementById('pago-mes-wrap').classList.remove('hidden');
+        document.getElementById('pago-metodo-wrap').classList.remove('hidden');
+        document.getElementById('pago-historico-actions').classList.add('hidden');
+        const guardar = document.getElementById('btn-guardar-pago');
+        guardar.classList.remove('hidden');
+        guardar.textContent = 'Guardar cambios';
+        document.getElementById('pago-comprobante').value = '';
+        document.getElementById('pago-nota').value = '';
+        const actualizar = () => {
+            pagoAdminContexto.periodo = selector.value;
+            const factura = pagados.find(f => f.periodo === selector.value);
+            document.getElementById('pago-subtitulo').textContent = `${[user.nombre,user.apellido].filter(Boolean).join(' ')} · ${etiquetaPeriodoFactura(selector.value)}`;
+            const metodo = document.getElementById('pago-metodo');
+            const historico = metodo.querySelector('option[value="Histórico"]');
+            historico.hidden = false;
+            metodo.value = ['Transferencia','Efectivo','Histórico'].includes(factura?.metodo_pago) ? factura.metodo_pago : 'Transferencia';
+            document.getElementById('pago-comprobante').value = '';
+            actualizarCampoComprobantePago();
+        };
+        selector.onchange = actualizar;
+        actualizar();
+        mostrarVentanaPago();
     }
     function abrirSelectorPagosPendientes(cedula) {
-        if(!verificarAdminUnico('editar'))return;
+        if(!verificarAdminUnico()) { alert('Inicia sesión como administrador para registrar pagos.'); return; }
         const user=listaUsuariosGlobal.find(u=>String(u.cedula)===String(cedula));if(!user){alert('No se encontró el cliente.');return;}
         const pendientes=construirHistorialFactura(user).filter(f=>f.estado==='Pendiente');
-        if(!pendientes.length){alert('Este cliente no tiene facturas pendientes.');return;}
+        if(!pendientes.length){
+            alert('Este cliente no tiene facturas pendientes emitidas. Puedes generar la factura del mes desde el menú cuando esté disponible.');
+            return;
+        }
         pagoAdminContexto={user,periodo:pendientes[0].periodo,historico:false,seleccionarPendiente:true};
         document.getElementById('pago-titulo').textContent='Registrar pago de factura pendiente';
         document.getElementById('pago-mes-wrap').classList.remove('hidden');
@@ -3479,7 +3615,8 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         document.getElementById('pago-subtitulo').textContent=`${[user.nombre,user.apellido].filter(Boolean).join(' ')} · ${etiquetaPeriodoFactura(pendientes[0].periodo)} · $ ${Number(pendientes[0].valor).toLocaleString('es-CO')} COP`;
         document.getElementById('pago-metodo').value='Transferencia';
         actualizarCampoComprobantePago();
-        const modal=document.getElementById('modal-registrar-pago');modal.classList.remove('hidden');modal.classList.add('flex');
+        mostrarVentanaPago();
+        selector.focus();
     }
     function abrirModalPagoHistorico(cedula) {
         const user = listaUsuariosGlobal.find(u => String(u.cedula) === String(cedula));
@@ -3594,28 +3731,33 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         alert(`Se marcaron ${meses.length} meses anteriores como pagados y quedaron anotados en el historial administrativo.`);
     }
     function actualizarCampoComprobantePago() {
-        const periodo=pagoAdminContexto?.seleccionarPendiente?document.getElementById('pago-mes-historico').value:pagoAdminContexto?.periodo;
+        const periodo=pagoAdminContexto?.periodo;
         const opcionHistorico=document.querySelector('#pago-metodo option[value="Histórico"]');
-        opcionHistorico.hidden=periodo>=periodoInicioEmisionControlada;
+        opcionHistorico.hidden=!pagoAdminContexto?.editando && periodo>=periodoInicioEmisionControlada;
+        if (pagoAdminContexto?.editando) opcionHistorico.hidden = periodo >= periodoInicioEmisionControlada;
         if(opcionHistorico.hidden&&document.getElementById('pago-metodo').value==='Histórico')document.getElementById('pago-metodo').value='Transferencia';
-        const transferenciaNueva = document.getElementById('pago-metodo').value === 'Transferencia' && pagoAdminContexto?.periodo >= periodoInicioEmisionControlada;
+        const transferenciaNueva = document.getElementById('pago-metodo').value === 'Transferencia' && periodo >= periodoInicioEmisionControlada;
         const label = document.querySelector('#pago-comprobante-wrap > span');
         label.textContent = transferenciaNueva ? '(obligatoria para transferencias desde diciembre de 2026)' : '(opcional para este registro)';
         document.getElementById('pago-comprobante').required = transferenciaNueva;
         document.getElementById('pago-comprobante-wrap').classList.toggle('hidden', pagoAdminContexto?.historico || document.getElementById('pago-metodo').value === 'Efectivo');
     }
     function cerrarModalRegistrarPago() {
-        document.getElementById('modal-registrar-pago').classList.add('hidden'); document.getElementById('modal-registrar-pago').classList.remove('flex');
+        const modal = document.getElementById('modal-registrar-pago');
+        if (typeof modal.close === 'function' && modal.open) modal.close();
+        else modal.removeAttribute('open');
+        modal.classList.add('hidden'); modal.classList.remove('flex');
+        document.getElementById('pago-sin-facturas').classList.add('hidden');
         pagoAdminContexto = null;
     }
     async function guardarPagoAdmin() {
         if (!verificarAdminUnico('editar') || !pagoAdminContexto) return;
-        const {user, historico} = pagoAdminContexto;
-        const periodo = historico || pagoAdminContexto.seleccionarPendiente ? document.getElementById('pago-mes-historico').value : pagoAdminContexto.periodo;
+        const {user, historico, editando} = pagoAdminContexto;
+        const periodo = historico || pagoAdminContexto.seleccionarPendiente || pagoAdminContexto.gestion || editando ? document.getElementById('pago-mes-historico').value : pagoAdminContexto.periodo;
         if (!periodo) { alert('Selecciona el periodo que vas a registrar.'); return; }
         const metodo = historico ? 'Histórico' : document.getElementById('pago-metodo').value;
         const archivo = document.getElementById('pago-comprobante').files[0] || null;
-        if (metodo === 'Transferencia' && periodo >= periodoInicioEmisionControlada && !archivo) { alert('Para registrar una transferencia de este ciclo, adjunta la imagen del comprobante.'); return; }
+        if (metodo === 'Transferencia' && periodo >= periodoInicioEmisionControlada && !archivo && !editando) { alert('Para registrar una transferencia de este ciclo, adjunta la imagen del comprobante.'); return; }
         if (archivo && (!['image/jpeg','image/png','image/webp'].includes(archivo.type) || archivo.size > 5 * 1024 * 1024)) { alert('Usa una imagen JPG, PNG o WebP de máximo 5 MB.'); return; }
         const btn = document.getElementById('btn-guardar-pago'); btn.disabled = true; btn.textContent = 'Guardando…';
         let ruta = null; let registroGuardado = false; let registroPrevio = null;
@@ -3623,11 +3765,15 @@ history.replaceState(null, '', window.location.pathname + window.location.search
             const {data:previo,error:errorPrevio}=await supabaseClient.from('comprobantes_pagos').select('*').eq('cedula',String(user.cedula)).eq('periodo',periodo).maybeSingle();
             if(errorPrevio)throw new Error(`No se pudo revisar el pago anterior: ${errorPrevio.message}`);
             registroPrevio=previo;
+            if (editando && metodo === 'Transferencia' && periodo >= periodoInicioEmisionControlada && !archivo && !previo?.comprobante_path) {
+                throw new Error('Adjunta el comprobante de la transferencia.');
+            }
             const historial = construirHistorialFactura(user);
             let factura = historial.find(f => f.periodo === periodo);
             if (historico && periodo >= periodoInicioEmisionControlada) throw new Error('El registro histórico solo permite periodos anteriores a diciembre de 2026.');
             if (!factura && !historico) throw new Error('No hay una factura emitida para ese mes. Genérala primero desde el panel.');
-            if (factura?.estado === 'Pagado') throw new Error('Ese periodo ya aparece pagado.');
+            if (factura?.estado === 'Pagado' && !editando) throw new Error('Ese periodo ya aparece pagado.');
+            if (editando && factura?.estado !== 'Pagado') throw new Error('El periodo ya no figura pagado. Actualiza el panel.');
             if (archivo) {
                 const extension = archivo.type === 'image/jpeg' ? 'jpg' : archivo.type.split('/')[1];
                 ruta = `${String(user.cedula).replace(/[^0-9]/g,'')}/${periodo}/${Date.now()}.${extension}`;
@@ -3636,11 +3782,13 @@ history.replaceState(null, '', window.location.pathname + window.location.search
             }
             const valor = Number(factura?.valor ?? user.valor_servicio ?? 50000);
             const notaNueva=[registroPrevio?.nota,document.getElementById('pago-nota').value.trim()||null,registroPrevio?'Pago actualizado desde administración':'Registro creado desde administración'].filter(Boolean).join(' · ');
-            const {error:registroError}=await supabaseClient.from('comprobantes_pagos').upsert({cedula:String(user.cedula),periodo,valor,metodo_pago:metodo,comprobante_path:ruta,nota:notaNueva,estado_pago:'Pagado',pagado_en:new Date().toISOString()},{onConflict:'cedula,periodo'});
+            const comprobanteFinal = ruta || (metodo === 'Efectivo' ? null : registroPrevio?.comprobante_path || null);
+            const fechaPago = editando ? factura.pagado_en : new Date().toISOString();
+            const {error:registroError}=await supabaseClient.from('comprobantes_pagos').upsert({cedula:String(user.cedula),periodo,valor,metodo_pago:metodo,comprobante_path:comprobanteFinal,nota:notaNueva,estado_pago:'Pagado',pagado_en:fechaPago},{onConflict:'cedula,periodo'});
             if(registroError)throw new Error(`No se guardó el registro privado: ${registroError.message}`);
             registroGuardado=true;
             if (!factura) { factura = {periodo, valor, estado:'Pendiente', emitida_por_admin:false}; historial.push(factura); }
-            factura.estado = 'Pagado'; factura.pagado_en = new Date().toISOString(); factura.metodo_pago = metodo;
+            factura.estado = 'Pagado'; factura.pagado_en = fechaPago; factura.metodo_pago = metodo;
             historial.sort((a,b) => a.periodo.localeCompare(b.periodo));
             if (!await guardarHistorialFactura(user, historial)) {
                 if(registroPrevio)await supabaseClient.from('comprobantes_pagos').update({valor:registroPrevio.valor,metodo_pago:registroPrevio.metodo_pago,comprobante_path:registroPrevio.comprobante_path,nota:registroPrevio.nota,estado_pago:registroPrevio.estado_pago,pagado_en:registroPrevio.pagado_en}).eq('cedula',String(user.cedula)).eq('periodo',periodo);
@@ -3649,7 +3797,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
                 throw new Error('No se pudo actualizar la factura. Se restauró el registro anterior; vuelve a intentarlo.');
             }
             registroGuardado=false;
-            if(registroPrevio?.comprobante_path&&registroPrevio.comprobante_path!==ruta){const {error:limpiezaError}=await supabaseClient.storage.from('comprobantes-pagos').remove([registroPrevio.comprobante_path]);if(limpiezaError)console.warn('No se pudo borrar el comprobante reemplazado:',limpiezaError);}
+            if(registroPrevio?.comprobante_path&&registroPrevio.comprobante_path!==comprobanteFinal){const {error:limpiezaError}=await supabaseClient.storage.from('comprobantes-pagos').remove([registroPrevio.comprobante_path]);if(limpiezaError)console.warn('No se pudo borrar el comprobante reemplazado:',limpiezaError);}
             cerrarModalRegistrarPago();
             if (usuarioActual && String(usuarioActual.cedula) === String(user.cedula)) { const resumen=resumenHistorialFactura(usuarioActual); document.getElementById('bill-pago-estado').innerText=resumen.actual?.estado || 'Sin factura generada'; document.getElementById('bill-valor').innerText=`$ ${resumen.totalPendiente.toLocaleString('es-CO')} COP`; pintarHistorialFactura(usuarioActual); }
             actualizarContadoresFiltros(); renderTablaAdmin();
