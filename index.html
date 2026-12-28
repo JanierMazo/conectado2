@@ -3381,7 +3381,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
             alert('El cliente no tiene un celular colombiano válido registrado. Actualiza su celular en Editar / Gestionar e inténtalo de nuevo.');
             return;
         }
-        const mensaje = `Hola ${credencialTemporalActual.nombre} 👋 Te comparto los pasos para ingresar a Conectado2.\n\n1. Entra a https://janiermazo.github.io/conectado2/\n2. Pulsa “Ingreso Clientes”.\n3. Escribe tu cédula tanto en el campo de cédula como en el de contraseña.\n4. Al entrar, crea y confirma una contraseña personal de mínimo 10 caracteres. Desde entonces ingresarás con tu cédula y esa nueva contraseña.\n\nGuárdala en un lugar seguro y no la compartas. Si tienes alguna dificultad, escríbeme.\n\nSaludos, Janier - Conectado2`;
+        const mensaje = `Hola ${credencialTemporalActual.nombre} 👋 Te comparto los pasos para ingresar a Conectado2.\n\n1. Entra a https://conectado2.com/\n2. Pulsa “Ingreso Clientes”.\n3. Escribe tu cédula tanto en el campo de cédula como en el de contraseña.\n4. Al entrar, crea y confirma una contraseña personal de mínimo 10 caracteres. Desde entonces ingresarás con tu cédula y esa nueva contraseña.\n\nGuárdala en un lugar seguro y no la compartas. Si tienes alguna dificultad, escríbeme.\n\nSaludos, Janier - Conectado2`;
         const url = `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
         window.open(url, '_blank', 'noopener,noreferrer');
     }
@@ -3447,7 +3447,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
     }
 
     async function copiarClavesMasivas() {
-        const texto = 'Hola. Ya puedes ingresar a tu perfil de Conectado2 en https://janiermazo.github.io/conectado2/ . Pulsa “Ingreso Clientes” y escribe tu cédula tanto como usuario como contraseña temporal. Al entrar, el sistema te pedirá crear una contraseña personal nueva de mínimo 10 caracteres. Guarda esa nueva contraseña para tus próximos ingresos. Saludos, Janier - Conectado2.';
+        const texto = 'Hola. Ya puedes ingresar a tu perfil de Conectado2 en https://conectado2.com/ . Pulsa “Ingreso Clientes” y escribe tu cédula tanto como usuario como contraseña temporal. Al entrar, el sistema te pedirá crear una contraseña personal nueva de mínimo 10 caracteres. Guarda esa nueva contraseña para tus próximos ingresos. Saludos, Janier - Conectado2.';
         try {
             await navigator.clipboard.writeText(texto);
             alert('Instrucciones copiadas. Puedes enviarlas por difusión; cada persona usará su propia cédula.');
@@ -4022,7 +4022,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
             ? equipos.map(equipo => equipo.nombre).filter(Boolean).join(' y ')
             : 'la antena y el router que elegiste';
         const nombre = String(solicitud.nombre || '').trim().split(/\s+/)[0] || 'vecino';
-        const mensaje = `Hola, ${nombre} 👋 ¡Qué bueno que te interesaste en Conectado2! Vimos tu solicitud del servicio de internet rural.\n\nAntes de continuar, por favor lee nuestros términos y condiciones: https://janiermazo.github.io/conectado2/\n\nCuando los hayas leído, ¿nos confirmas si estás de acuerdo con las condiciones? Si es así, coordinamos contigo la fecha de instalación, el punto de encuentro o transporte y la consignación para comprar ${seleccion}. Los equipos quedarán a tu nombre una vez pagados. La instalación cuesta $50.000 por vivienda.\n\nQuedamos atentos. ¡Saludos!`;
+        const mensaje = `Hola, ${nombre}. ¡Qué bueno que te interesaste en Conectado2! Gracias por enviarnos tu solicitud de internet rural.\n\nAntes de continuar, ¿nos cuentas en qué vereda y municipio está tu finca? Si puedes, compártenos también la ubicación por WhatsApp. Así podemos revisar la cobertura y saber dónde necesitamos ampliarla.\n\nPor favor, lee nuestros términos y condiciones en https://conectado2.com/\n¿Estás de acuerdo con las condiciones? Si es así, confírmanos para coordinar la consignación y poder pedir a tiempo ${seleccion}. Te compartiremos los datos de pago para que puedas realizarla. Los equipos quedarán a tu nombre una vez pagados. La instalación cuesta $50.000 por vivienda.\n\nTambién coordinaremos contigo la visita y el punto de encuentro. Quedo atento a tu respuesta.\nJanier, Conectado2`;
         return `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
     }
 
@@ -4315,7 +4315,7 @@ ${resumen.actual?.estado === 'Pendiente' ? `• Fecha límite: 24 de ${periodo.m
 Bancolombia Ahorros: 91295240372 (Janier Mazo)
 
 📥 Descarga tu factura PDF oficial ingresando con tu cédula en:
-https://janiermazo.github.io/conectado2/
+https://conectado2.com/
 
 Por favor envíanos el comprobante por este medio una vez realices el pago. ¡Gracias por preferirnos!`;
 
