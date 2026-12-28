@@ -443,6 +443,19 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
 </style>
 
 
+<style id="cobertura-conectado2">
+.cobertura-lista{display:grid;gap:8px;margin:12px 0;text-align:left}
+.cobertura-fila{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #d1e8dd;border-radius:12px;background:#f4fbf7;color:#164e3b;font-size:13px}
+.cobertura-fila strong{display:block;font-weight:800}
+.cobertura-fila small{display:block;margin-top:3px;color:#49665a;line-height:1.4}
+.cobertura-estado{flex-shrink:0;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:800;background:#d1fae5;color:#065f46}
+.cobertura-estado.pendiente{background:#fef3c7;color:#854d0e}
+.cobertura-contacto{font-size:13px;line-height:1.5;color:#355b49;text-align:left;margin:10px 0}
+.cobertura-contacto a{color:#047857;text-decoration:underline;font-weight:800}
+#invitacion-inicial .invite-card{max-height:calc(100dvh - 32px);overflow-y:auto}
+#admin-cobertura{background:white;border:1px solid #dce7e3;border-radius:16px;padding:18px;margin-bottom:16px}
+@media(min-width:800px){#admin-cobertura .cobertura-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 <style id="invitacion-inicial-verde">
 #invitacion-inicial{position:fixed;inset:0;z-index:100;display:none;background:rgba(16,35,25,.58);backdrop-filter:blur(5px)}
 #invitacion-inicial.flex{display:flex!important}
@@ -670,6 +683,11 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
       <span class="invite-kicker">Internet para tu hogar y tu comunidad</span>
       <h2 id="titulo-invitacion-inicial">¿Quieres contratar Conectado2?</h2>
       <p id="texto-invitacion-inicial">Plan mensual de $50.000. Elige tu antena y router; sus precios e instalación se muestran aparte.</p>
+      <section aria-label="Cobertura por vereda">
+        <h3 class="text-sm font-extrabold text-emerald-900">Cobertura por vereda</h3>
+        <div id="cobertura-publica" class="cobertura-lista"></div>
+        <p class="cobertura-contacto">¿Tu vereda es diferente? <a href="https://wa.me/573024472764?text=Hola%20Conectado2%2C%20quiero%20consultar%20la%20cobertura%20de%20mi%20vereda." target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a>. Para instalar una antena en una nueva vereda se necesitan al menos 5 personas interesadas. La instalación está sujeta a revisión técnica.</p>
+      </section>
       <button type="button" class="invite-primary" onclick="cerrarInvitacionInicial(); iniciarSolicitudDesdeTienda()">Ver el plan y elegir equipos</button>
       <button type="button" class="invite-skip" onclick="cerrarInvitacionInicial()">Ya tengo servicio · Saltar</button>
     </div>
@@ -713,6 +731,11 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
             </article>
         </section>
 
+        <section class="home-equipment-section" aria-label="Cobertura disponible">
+            <div class="home-section-heading"><div><span class="home-eyebrow">COBERTURA</span><h2>Internet en tu vereda</h2><p>Consulta el estado de cada zona antes de solicitar el servicio.</p></div></div>
+            <div id="cobertura-inicio" class="cobertura-lista"></div>
+            <p class="cobertura-contacto">Si tu vereda es diferente, <a href="https://wa.me/573024472764?text=Hola%20Conectado2%2C%20quiero%20consultar%20la%20cobertura%20de%20mi%20vereda." target="_blank" rel="noopener noreferrer">escríbenos por WhatsApp</a>. Se requieren al menos 5 personas interesadas para instalar una antena en una nueva vereda, previa revisión técnica.</p>
+        </section>
         <section class="home-equipment-section" aria-labelledby="home-equipment-title">
             <div class="home-section-heading">
                 <div>
@@ -819,6 +842,12 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
           <div id="admin-tools-slot"></div>
         </div>
         <div id="admin-content">
+        <section id="admin-cobertura" aria-labelledby="admin-cobertura-titulo">
+          <h3 id="admin-cobertura-titulo" class="text-lg font-bold text-emerald-900">Cobertura y ampliaciones</h3>
+          <p class="text-sm text-slate-600">Estado de las veredas y puntos pendientes de instalación.</p>
+          <div id="cobertura-admin" class="cobertura-lista"></div>
+          <p class="text-xs text-slate-600">Otras veredas requieren mínimo 5 personas interesadas y revisión técnica.</p>
+        </section>
         <!-- TABLA DE CLIENTES -->
         <div id="seccion-admin-activos" class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden space-y-4">
             <div class="p-4 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-50">
@@ -2011,12 +2040,34 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
     }
 
 
+    // Actualizar esta lista cuando cambie la cobertura.
+    const coberturaConectado2 = [
+        { vereda: 'La Margaritas', estado: 'Cobertura total', publico: 'Zona con cobertura.' },
+        { vereda: 'Tauqe', estado: 'Cobertura total', publico: 'Zona con cobertura.' },
+        { vereda: 'El Echales', estado: 'Pendiente', publico: 'Antena prevista. Falta validar la señal en el punto de recepción.', admin: 'Instalar antena donde Walter. Validar si queda al frente y si puede recibir señal.' },
+        { vereda: 'El Cántaro', estado: 'Pendiente', publico: 'Ampliación pendiente de instalación de antenas.', admin: 'Pendiente de antenas en Toledo y en casa de un usuario.' }
+    ];
+
+    function mostrarCoberturaConectado2() {
+        ['cobertura-publica', 'cobertura-inicio', 'cobertura-admin'].forEach(id => {
+            const contenedor = document.getElementById(id);
+            if (!contenedor) return;
+            contenedor.innerHTML = coberturaConectado2.map(zona => {
+                const pendiente = zona.estado === 'Pendiente';
+                const detalle = id === 'cobertura-admin' ? (zona.admin || zona.publico) : zona.publico;
+                return `<div class="cobertura-fila"><div><strong>${escaparHtmlSolicitud(zona.vereda)}</strong><small>${escaparHtmlSolicitud(detalle)}</small></div><span class="cobertura-estado ${pendiente ? 'pendiente' : ''}">${escaparHtmlSolicitud(zona.estado)}</span></div>`;
+            }).join('');
+        });
+    }
+
     function cerrarInvitacionInicial() {
         const ventana = document.getElementById('invitacion-inicial');
         if (!ventana) return;
         ventana.classList.add('hidden');
         ventana.classList.remove('flex');
     }
+
+    document.addEventListener('DOMContentLoaded', mostrarCoberturaConectado2);
 
     function mostrarInvitacionInicial() {
         if (adminActual || usuarioActual || esRutaAdministrativa()) return;
