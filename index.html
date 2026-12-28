@@ -1243,6 +1243,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
                 <div><label for="sol-nombre" class="block text-xs font-semibold text-slate-600 mb-1">Nombres</label><input type="text" id="sol-nombre" required class="w-full px-3 py-2.5 border rounded-lg text-sm"></div>
                 <div><label for="sol-apellido" class="block text-xs font-semibold text-slate-600 mb-1">Apellidos</label><input type="text" id="sol-apellido" required class="w-full px-3 py-2.5 border rounded-lg text-sm"></div>
             </div>
+            <div><label for="sol-vereda" class="block text-xs font-semibold text-slate-600 mb-1">Vereda <span class="text-red-600">(obligatoria)</span></label><input type="text" id="sol-vereda" oninput="this.setCustomValidity('')" required maxlength="120" autocomplete="address-level3" placeholder="Ej. Las Margaritas" class="w-full px-3 py-2.5 border rounded-lg text-sm"></div>
             <div><label for="sol-correo" class="block text-xs font-semibold text-slate-600 mb-1">Correo <span class="font-normal">(opcional)</span></label><input type="email" id="sol-correo" class="w-full px-3 py-2.5 border rounded-lg text-sm"></div>
             <div id="solicitud-equipos-resumen" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-3">
                 <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-emerald-800">Tus equipos elegidos</p>
@@ -2618,14 +2619,15 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
         if (data.estado_servicio && String(data.estado_servicio).toLowerCase() === 'cancelado') {
             const quiereReabrir = confirm('Tu servicio anterior está cancelado. ¿Deseas enviar una nueva solicitud?');
             if (quiereReabrir) {
+                await supabaseClient.auth.signOut();
+                cerrarModalAuth();
+                await abrirModalSolicitud();
                 document.getElementById('sol-cedula').value = String(data.cedula);
                 document.getElementById('sol-nombre').value = data.nombre || '';
                 document.getElementById('sol-apellido').value = data.apellido || '';
                 document.getElementById('sol-celular').value = data.celular || '';
                 document.getElementById('sol-correo').value = data.correo || '';
-                await supabaseClient.auth.signOut();
-                cerrarModalAuth();
-                await abrirModalSolicitud();
+                document.getElementById('sol-vereda').value = data.vereda || '';
             } else {
                 await supabaseClient.auth.signOut();
             }
@@ -2749,7 +2751,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         actualizarResumenSolicitudFormulario();
         if (preservarDatos && datosFormularioSolicitudGuardados) {
             const guardados = datosFormularioSolicitudGuardados;
-            ['cedula', 'celular', 'nombre', 'apellido', 'correo'].forEach(campo => {
+            ['cedula', 'celular', 'nombre', 'apellido', 'correo', 'vereda'].forEach(campo => {
                 const elemento = document.getElementById(`sol-${campo}`);
                 if (elemento) elemento.value = guardados[campo] || '';
             });
@@ -2943,7 +2945,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         const obtener = id => document.getElementById(id)?.value || '';
         datosFormularioSolicitudGuardados = {
             cedula: obtener('sol-cedula'), celular: obtener('sol-celular'), nombre: obtener('sol-nombre'),
-            apellido: obtener('sol-apellido'), correo: obtener('sol-correo'), acepto: Boolean(document.getElementById('sol-acepto')?.checked)
+            apellido: obtener('sol-apellido'), correo: obtener('sol-correo'), vereda: obtener('sol-vereda'), acepto: Boolean(document.getElementById('sol-acepto')?.checked)
         };
         const modal = document.getElementById('modal-solicitud');
         modal.classList.add('hidden');
@@ -2985,6 +2987,12 @@ history.replaceState(null, '', window.location.pathname + window.location.search
     async function enviarNuevaSolicitudLibre(e) {
         e.preventDefault();
         const formulario = e.currentTarget;
+        const campoVereda = document.getElementById('sol-vereda');
+        if (!campoVereda.value.trim()) {
+            campoVereda.setCustomValidity('Escribe el nombre de tu vereda.');
+            campoVereda.reportValidity();
+            return;
+        }
         const antena = obtenerProductoSolicitud('sol-antena-select');
         const router = obtenerProductoSolicitud('sol-router-select');
         if (!antena || !router) {
@@ -3026,6 +3034,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
                 document.getElementById('solicitud-resumen-modal').innerHTML = `${avisoEdicion}
                     <p><strong>Nombre:</strong> ${escaparHtmlSolicitud(document.getElementById('sol-nombre').value)} ${escaparHtmlSolicitud(document.getElementById('sol-apellido').value)}</p>
                     <p><strong>Cédula:</strong> ${escaparHtmlSolicitud(cedula)}</p>
+                    <p><strong>Vereda:</strong> ${escaparHtmlSolicitud(campoVereda.value.trim())}</p>
                     <p><strong>Antena:</strong> ${escaparHtmlSolicitud(antena.nombre)} · ${moneda(precioActualProducto(antena))}</p>
                     <p><strong>Router:</strong> ${escaparHtmlSolicitud(router.nombre)} · ${moneda(precioActualProducto(router))}</p>
                     <p><strong>Instalación:</strong> ${moneda(50000)}</p>
@@ -3054,17 +3063,19 @@ history.replaceState(null, '', window.location.pathname + window.location.search
                 apellido: document.getElementById('sol-apellido').value.trim(),
                 celular: document.getElementById('sol-celular').value.trim(),
                 correo: document.getElementById('sol-correo').value.trim(),
+                vereda: campoVereda.value.trim(),
                 equipos_seleccionados: seleccionados,
                 estado: 'Pendiente'
             };
             if (solicitudExistenteEnEdicion) {
-                const { data: actualizada, error } = await supabaseClient.rpc('actualizar_solicitud_por_cedula', {
+                const { data: actualizada, error } = await supabaseClient.rpc('actualizar_solicitud_con_vereda', {
                     p_cedula: sol.cedula,
                     p_nombre: sol.nombre,
                     p_apellido: sol.apellido,
                     p_celular: sol.celular,
                     p_correo: sol.correo,
-                    p_equipos: sol.equipos_seleccionados
+                    p_equipos: sol.equipos_seleccionados,
+                    p_vereda: sol.vereda
                 });
                 if (error) throw error;
                 if (actualizada !== true) throw new Error('No encontramos la solicitud para actualizarla. Vuelve a revisar la cédula.');
@@ -4022,7 +4033,10 @@ history.replaceState(null, '', window.location.pathname + window.location.search
             ? equipos.map(equipo => equipo.nombre).filter(Boolean).join(' y ')
             : 'la antena y el router que elegiste';
         const nombre = String(solicitud.nombre || '').trim().split(/\s+/)[0] || 'vecino';
-        const mensaje = `Hola, ${nombre}. ¡Qué bueno que te interesaste en Conectado2! Gracias por enviarnos tu solicitud de internet rural.\n\nAntes de continuar, ¿nos cuentas en qué vereda y municipio está tu finca? Si puedes, compártenos también la ubicación por WhatsApp. Así podemos revisar la cobertura y saber dónde necesitamos ampliarla.\n\nPor favor, lee nuestros términos y condiciones en https://conectado2.com/\n¿Estás de acuerdo con las condiciones? Si es así, confírmanos para coordinar la consignación y poder pedir a tiempo ${seleccion}. Te compartiremos los datos de pago para que puedas realizarla. Los equipos quedarán a tu nombre una vez pagados. La instalación cuesta $50.000 por vivienda.\n\nTambién coordinaremos contigo la visita y el punto de encuentro. Quedo atento a tu respuesta.\nJanier, Conectado2`;
+        const ubicacion = solicitud.vereda
+            ? `Tenemos registrada la vereda ${String(solicitud.vereda).trim()}. ¿Nos confirmas el municipio y, si puedes, nos compartes la ubicación por WhatsApp? Así podemos revisar la cobertura.`
+            : 'Antes de continuar, ¿nos cuentas en qué vereda y municipio está tu finca? Si puedes, compártenos también la ubicación por WhatsApp. Así podemos revisar la cobertura y saber dónde necesitamos ampliarla.';
+        const mensaje = `Hola, ${nombre}. ¡Qué bueno que te interesaste en Conectado2! Gracias por enviarnos tu solicitud de internet rural.\n\n${ubicacion}\n\nPor favor, lee nuestros términos y condiciones en https://conectado2.com/\n¿Estás de acuerdo con las condiciones? Si es así, confírmanos para coordinar la consignación y poder pedir a tiempo ${seleccion}. Te compartiremos los datos de pago para que puedas realizarla. Los equipos quedarán a tu nombre una vez pagados. La instalación cuesta $50.000 por vivienda.\n\nTambién coordinaremos contigo la visita y el punto de encuentro. Quedo atento a tu respuesta.\nJanier, Conectado2`;
         return `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
     }
 
@@ -4047,7 +4061,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
                         <a href="${escaparHtmlSolicitud(s.cedula_frontal_url || '#')}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline text-xs">Frontal</a> | 
                         <a href="${escaparHtmlSolicitud(s.cedula_trasera_url || '#')}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline text-xs">Trasera</a>
                     </td>
-                    <td class="p-3 font-medium">${escaparHtmlSolicitud(s.nombre)} ${escaparHtmlSolicitud(s.apellido)} (${escaparHtmlSolicitud(s.cedula)})</td>
+                    <td class="p-3 font-medium">${escaparHtmlSolicitud(s.nombre)} ${escaparHtmlSolicitud(s.apellido)} (${escaparHtmlSolicitud(s.cedula)})<span class="mt-1 block text-xs font-normal text-slate-600">Vereda: ${escaparHtmlSolicitud(s.vereda || 'Sin registrar')}</span></td>
                     <td class="p-3">
                         <span>${escaparHtmlSolicitud(s.celular || 'Sin celular')}</span>
                         ${enlaceWhatsAppSolicitud(s)
@@ -4095,6 +4109,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
                 apellido: solicitud.apellido,
                 celular: solicitud.celular,
                 correo: solicitud.correo || '',
+                vereda: solicitud.vereda || '',
                 cedula_frontal_url: solicitud.cedula_frontal_url,
                 cedula_trasera_url: solicitud.cedula_trasera_url,
                 estado_servicio: 'Activo',
