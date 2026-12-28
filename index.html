@@ -677,7 +677,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
     <p id="cobertura-editar-nombre" class="font-semibold"></p>
     <label class="block text-sm font-semibold">Estado
       <select id="cobertura-editar-estado" class="mt-1 w-full rounded-lg border p-2">
-        <option>Cobertura total</option><option>Pendiente</option>
+        <option>Con cobertura</option><option>Pendiente</option><option>Sin cobertura</option>
       </select>
     </label>
     <label class="block text-sm font-semibold">Información pública
@@ -692,6 +692,25 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
       <button type="submit" id="cobertura-guardar" class="rounded-lg bg-emerald-700 px-3 py-2 font-bold text-white">Guardar cambios</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="dialogo-verificar-cobertura" class="m-auto w-[min(94vw,460px)] rounded-2xl bg-white p-5 shadow-xl backdrop:bg-slate-900/60" aria-labelledby="titulo-verificar-cobertura">
+  <div class="space-y-3">
+    <h2 id="titulo-verificar-cobertura" class="text-xl font-bold text-emerald-900">Verificar cobertura</h2>
+    <p class="text-sm text-slate-600">Selecciona tu municipio y vereda antes de elegir tus equipos.</p>
+    <label class="block text-sm font-semibold">Municipio
+      <select id="verificar-municipio" onchange="cambiarMunicipioVerificacion()" class="mt-1 w-full rounded-lg border p-2"></select>
+    </label>
+    <label class="block text-sm font-semibold">Vereda
+      <select id="verificar-vereda" onchange="mostrarResultadoCobertura()" class="mt-1 w-full rounded-lg border p-2" disabled></select>
+    </label>
+    <p id="resultado-verificar-cobertura" role="status" class="text-sm text-slate-700"></p>
+    <a id="whatsapp-verificar-cobertura" class="hidden rounded-lg bg-emerald-700 px-4 py-2 text-center font-semibold text-white" target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a>
+    <div class="flex justify-end gap-2">
+      <button type="button" onclick="document.getElementById('dialogo-verificar-cobertura').close()" class="rounded-lg border px-3 py-2">Cancelar</button>
+      <button id="continuar-verificar-cobertura" type="button" disabled onclick="continuarTrasVerificarCobertura()" class="rounded-lg bg-emerald-700 px-3 py-2 font-bold text-white disabled:opacity-40">Siguiente</button>
+    </div>
+  </div>
 </dialog>
 
 <!-- INVITACIÓN INICIAL A SOLICITAR SERVICIO -->
@@ -711,7 +730,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
         <div id="cobertura-publica" class="cobertura-lista"></div>
         <p class="cobertura-contacto">¿Tu vereda es diferente? <a href="https://wa.me/573024472764?text=Hola%20Conectado2%2C%20quiero%20consultar%20la%20cobertura%20de%20mi%20vereda." target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a>. Para instalar una antena en una nueva vereda se necesitan al menos 5 personas interesadas. La instalación está sujeta a revisión técnica.</p>
       </section>
-      <button type="button" class="invite-primary" onclick="cerrarInvitacionInicial(); iniciarSolicitudDesdeTienda()">Ver el plan y elegir equipos</button>
+      <button type="button" class="invite-primary" onclick="cerrarInvitacionInicial(); iniciarSolicitudDesdeTienda()">Verificar cobertura y contratar</button>
       <button type="button" class="invite-skip" onclick="cerrarInvitacionInicial()">Ya tengo servicio · Saltar</button>
     </div>
   </div>
@@ -739,7 +758,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
                     <strong>$50.000 <small>COP / mes</small></strong>
                 </div>
                 <p class="home-price-note">La antena y el router se eligen y se pagan aparte. Instalación: $50.000 por vivienda.</p>
-                <button type="button" onclick="iniciarSolicitudDesdeTienda()" class="home-primary-button">Solicitar y elegir mis equipos <span aria-hidden="true">→</span></button>
+                <button type="button" onclick="iniciarSolicitudDesdeTienda()" class="home-primary-button">Verificar cobertura y solicitar <span aria-hidden="true">→</span></button>
             </article>
             <article class="home-community-card">
                 <div class="home-community-icon" aria-hidden="true">⌁</div>
@@ -868,7 +887,15 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
         <section id="admin-cobertura" aria-labelledby="admin-cobertura-titulo">
           <h3 id="admin-cobertura-titulo" class="text-lg font-bold text-emerald-900">Cobertura y ampliaciones</h3>
           <p class="text-sm text-slate-600">Estado de las veredas y puntos pendientes de instalación.</p>
-          <div id="cobertura-admin" class="cobertura-lista"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+            <label class="text-sm font-semibold">Municipio
+              <select id="admin-zona-municipio" onchange="filtrarZonasAdmin()" class="mt-1 w-full rounded-lg border p-2"></select>
+            </label>
+            <label class="text-sm font-semibold">Vereda
+              <select id="admin-zona-vereda" onchange="mostrarZonaAdmin()" class="mt-1 w-full rounded-lg border p-2"></select>
+            </label>
+        </div>
+        <div id="cobertura-admin" class="cobertura-lista"></div>
           <p id="cobertura-aviso-admin" class="text-xs text-slate-600" role="status"></p>
           <p class="text-xs text-slate-600">Otras veredas requieren mínimo 5 personas interesadas y revisión técnica.</p>
         </section>
@@ -1296,7 +1323,11 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
                 <div><label for="sol-nombre" class="block text-xs font-semibold text-slate-600 mb-1">Nombres</label><input type="text" id="sol-nombre" required class="w-full px-3 py-2.5 border rounded-lg text-sm"></div>
                 <div><label for="sol-apellido" class="block text-xs font-semibold text-slate-600 mb-1">Apellidos</label><input type="text" id="sol-apellido" required class="w-full px-3 py-2.5 border rounded-lg text-sm"></div>
             </div>
-            <div><label for="sol-vereda" class="block text-xs font-semibold text-slate-600 mb-1">Vereda <span class="text-red-600">(obligatoria)</span></label><input type="text" id="sol-vereda" oninput="this.setCustomValidity('')" required maxlength="120" autocomplete="address-level3" placeholder="Ej. Las Margaritas" class="w-full px-3 py-2.5 border rounded-lg text-sm"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label for="sol-municipio" class="block text-xs font-semibold text-slate-600 mb-1">Municipio (obligatorio)</label><select id="sol-municipio" required onchange="actualizarVeredasSolicitud()" class="w-full px-3 py-2.5 border rounded-lg text-sm"><option value="">Selecciona un municipio</option></select></div>
+              <div><label for="sol-vereda" class="block text-xs font-semibold text-slate-600 mb-1">Vereda (obligatoria)</label><select id="sol-vereda" required class="w-full px-3 py-2.5 border rounded-lg text-sm"><option value="">Selecciona una vereda</option></select></div>
+            </div>
+            <p class="text-xs text-slate-600">Si tu vereda no aparece, <a class="text-emerald-700 underline" href="https://wa.me/573024472764" target="_blank" rel="noopener noreferrer">escríbenos por WhatsApp</a>. Para ampliar cobertura se requieren al menos 5 personas interesadas y revisión técnica.</p>
             <div><label for="sol-correo" class="block text-xs font-semibold text-slate-600 mb-1">Correo <span class="font-normal">(opcional)</span></label><input type="email" id="sol-correo" class="w-full px-3 py-2.5 border rounded-lg text-sm"></div>
             <div id="solicitud-equipos-resumen" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-3">
                 <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-emerald-800">Tus equipos elegidos</p>
@@ -1541,7 +1572,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
                 <h4 class="font-bold text-white text-sm">Enlaces rápidos</h4>
                 <ul class="space-y-1.5 text-emerald-300/80">
                     <li><a href="#" onclick="irInicio(); return false;" class="hover:text-white transition">Inicio</a></li>
-                    <li><a href="#" onclick="abrirModalSolicitud(); return false;" class="hover:text-white transition">Solicitar Servicio</a></li>
+                    <li><a href="#" onclick="iniciarSolicitudDesdeTienda(); return false;" class="hover:text-white transition">Solicitar Servicio</a></li>
                     <li><a href="#" onclick="abrirTiendaPublica(); return false;" class="hover:text-white transition">Tienda y Equipos</a></li>
                     <li><a href="#" onclick="abrirModalAuthExclusivo('user'); return false;" class="hover:text-white transition">Portal Usuarios</a></li>
                 </ul>
@@ -2064,58 +2095,83 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
     }
 
 
-    // Actualizar esta lista cuando cambie la cobertura.
-    let coberturaConectado2 = [
-        { vereda: 'La Margaritas', estado: 'Cobertura total', publico: 'Zona con cobertura.' },
-        { vereda: 'Taque', estado: 'Cobertura total', publico: 'Zona con cobertura.' },
-        { vereda: 'El Echales', estado: 'Pendiente', publico: 'Antena prevista. Falta validar la señal en el punto de recepción.' },
-        { vereda: 'El Cántaro', estado: 'Pendiente', publico: 'Ampliación pendiente de instalación de antenas.' }
-    ];
+    const municipiosCobertura = ['Toledo', 'San Andrés de Cuerquia'];
+    let coberturaConectado2 = [];
+    let coberturaEnEdicion = null;
+    const claveZona = z => JSON.stringify([z.municipio, z.vereda]);
 
     function mostrarCoberturaConectado2() {
-        ['cobertura-publica', 'cobertura-inicio', 'cobertura-admin'].forEach(id => {
+        const visibles = coberturaConectado2.filter(z => z.estado !== 'Sin cobertura');
+        ['cobertura-publica', 'cobertura-inicio'].forEach(id => {
             const contenedor = document.getElementById(id);
             if (!contenedor) return;
-            contenedor.innerHTML = coberturaConectado2.map(zona => {
-                const pendiente = zona.estado === 'Pendiente';
-                const detalle = id === 'cobertura-admin' ? (zona.admin || zona.publico) : zona.publico;
-                const editar = id === 'cobertura-admin' && verificarAdminUnico()
-                    ? `<button type="button" class="mt-2 rounded-lg border border-emerald-300 px-3 py-1 text-xs font-bold text-emerald-800 hover:bg-emerald-100" data-vereda="${escaparHtmlSolicitud(zona.vereda)}" onclick="abrirEdicionCobertura(this.dataset.vereda)">Editar estado</button>` : '';
-                return `<div class="cobertura-fila"><div><strong>${escaparHtmlSolicitud(zona.vereda)}</strong><small>${escaparHtmlSolicitud(detalle)}</small>${editar}</div><span class="cobertura-estado ${pendiente ? 'pendiente' : ''}">${escaparHtmlSolicitud(zona.estado)}</span></div>`;
-            }).join('');
+            contenedor.innerHTML = visibles.map(z => `<div class="cobertura-fila"><div><strong>${escaparHtmlSolicitud(z.vereda)}</strong><small>${escaparHtmlSolicitud(z.municipio)}${z.publico ? ' · ' + escaparHtmlSolicitud(z.publico) : ''}</small></div><span class="cobertura-estado ${z.estado === 'Pendiente' ? 'pendiente' : ''}">${escaparHtmlSolicitud(z.estado)}</span></div>`).join('') || '<p class="text-sm">Consulta disponibilidad por WhatsApp.</p>';
         });
+        if (verificarAdminUnico()) actualizarSelectorAdminZonas();
+        actualizarMunicipiosSolicitud();
     }
 
-    let coberturaEnEdicion = null;
+    function actualizarSelectorAdminZonas() {
+        const municipio = document.getElementById('admin-zona-municipio');
+        const vereda = document.getElementById('admin-zona-vereda');
+        const previo = municipio.value, previa = vereda.value;
+        municipio.replaceChildren(...municipiosCobertura.map(m => new Option(m, m)));
+        if (municipiosCobertura.includes(previo)) municipio.value = previo;
+        filtrarZonasAdmin(previa);
+    }
+
+    function filtrarZonasAdmin(previa = '') {
+        const municipio = document.getElementById('admin-zona-municipio').value;
+        const select = document.getElementById('admin-zona-vereda');
+        const zonas = coberturaConectado2.filter(z => z.municipio === municipio);
+        select.replaceChildren(...zonas.map(z => new Option(z.vereda, z.vereda)));
+        if (zonas.some(z => z.vereda === previa)) select.value = previa;
+        mostrarZonaAdmin();
+    }
+
+    function mostrarZonaAdmin() {
+        const contenedor = document.getElementById('cobertura-admin');
+        const municipio = document.getElementById('admin-zona-municipio').value;
+        const vereda = document.getElementById('admin-zona-vereda').value;
+        const zona = coberturaConectado2.find(z => z.municipio === municipio && z.vereda === vereda);
+        if (!zona || !verificarAdminUnico()) { contenedor.replaceChildren(); return; }
+        contenedor.innerHTML = `<div class="cobertura-fila"><div><strong>${escaparHtmlSolicitud(zona.vereda)}</strong><small>${escaparHtmlSolicitud(zona.admin || zona.publico || 'Sin notas')}</small><button type="button" id="editar-zona-actual" class="mt-2 rounded-lg border border-emerald-300 px-3 py-1 text-xs font-bold text-emerald-800">Editar estado</button></div><span class="cobertura-estado ${zona.estado !== 'Con cobertura' ? 'pendiente' : ''}">${escaparHtmlSolicitud(zona.estado)}</span></div>`;
+        document.getElementById('editar-zona-actual').onclick = () => abrirEdicionCobertura(municipio, vereda);
+    }
+
     async function cargarCoberturaConectado2() {
-        const { data, error } = await supabaseClient.from('cobertura_veredas').select('vereda,estado,detalle_publico').order('vereda');
+        const { data, error } = await supabaseClient.from('cobertura_zonas').select('municipio,vereda,estado,detalle_publico').order('municipio').order('vereda');
         const aviso = document.getElementById('cobertura-aviso-admin');
         if (error) {
-            if (verificarAdminUnico() && aviso) aviso.textContent = 'No se pudo cargar la cobertura guardada. Verifica que hayas ejecutado el SQL de gestión en Supabase.';
+            if (verificarAdminUnico() && aviso) aviso.textContent = 'Ejecuta el SQL de municipios en Supabase para cargar la cobertura.';
             return false;
         }
-        let notas = [];
         const sesionAdmin = verificarAdminUnico();
+        let notas = [];
         if (sesionAdmin) {
-            const resultado = await supabaseClient.from('cobertura_veredas_notas').select('vereda,nota');
-            if (!resultado.error) notas = resultado.data || [];
-            if (aviso) aviso.textContent = resultado.error ? 'No se pudieron cargar las notas internas.' : 'Los cambios se guardan para todos los visitantes.';
+            const resultado = await supabaseClient.from('cobertura_zonas_notas').select('municipio,vereda,nota');
+            if (resultado.error) {
+                if (aviso) aviso.textContent = 'No se pudieron cargar las notas internas.';
+                return false;
+            }
+            notas = resultado.data || [];
+            if (aviso) aviso.textContent = 'Los cambios se guardan para todos los visitantes.';
         }
         if (sesionAdmin && !verificarAdminUnico()) return false;
         coberturaConectado2 = (data || []).map(z => ({
-            vereda: z.vereda, estado: z.estado, publico: z.detalle_publico,
-            admin: notas.find(n => n.vereda === z.vereda)?.nota || ''
+            municipio: z.municipio, vereda: z.vereda, estado: z.estado, publico: z.detalle_publico,
+            admin: notas.find(n => claveZona(n) === claveZona(z))?.nota || ''
         }));
         mostrarCoberturaConectado2();
         return true;
     }
 
-    function abrirEdicionCobertura(vereda) {
+    function abrirEdicionCobertura(municipio, vereda) {
         if (!verificarAdminUnico()) return;
-        const zona = coberturaConectado2.find(z => z.vereda === vereda);
+        const zona = coberturaConectado2.find(z => z.municipio === municipio && z.vereda === vereda);
         if (!zona) return;
-        coberturaEnEdicion = vereda;
-        document.getElementById('cobertura-editar-nombre').textContent = vereda;
+        coberturaEnEdicion = zona;
+        document.getElementById('cobertura-editar-nombre').textContent = municipio + ' · ' + vereda;
         document.getElementById('cobertura-editar-estado').value = zona.estado;
         document.getElementById('cobertura-editar-publico').value = zona.publico || '';
         document.getElementById('cobertura-editar-nota').value = zona.admin || '';
@@ -2128,24 +2184,42 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
         if (!verificarAdminUnico() || !coberturaEnEdicion) return;
         const boton = document.getElementById('cobertura-guardar');
         const mensaje = document.getElementById('cobertura-editar-error');
-        const estado = document.getElementById('cobertura-editar-estado').value;
-        let detalle = document.getElementById('cobertura-editar-publico').value.trim();
-        if (estado === 'Cobertura total' && !detalle) detalle = 'Zona con cobertura.';
         boton.disabled = true;
         mensaje.textContent = '';
         try {
-            const { error } = await supabaseClient.rpc('guardar_cobertura_vereda', {
-                p_vereda: coberturaEnEdicion, p_estado: estado, p_detalle: detalle,
+            const { error } = await supabaseClient.rpc('guardar_zona_cobertura', {
+                p_municipio: coberturaEnEdicion.municipio, p_vereda: coberturaEnEdicion.vereda,
+                p_estado: document.getElementById('cobertura-editar-estado').value,
+                p_detalle: document.getElementById('cobertura-editar-publico').value.trim(),
                 p_nota: document.getElementById('cobertura-editar-nota').value.trim()
             });
             if (error) throw error;
             document.getElementById('dialogo-cobertura').close();
+            coberturaEnEdicion = null;
             await cargarCoberturaConectado2();
         } catch (error) {
-            mensaje.textContent = 'No se pudo guardar. Revisa tu sesión y la instalación del SQL. ' + (error.message || '');
-        } finally {
-            boton.disabled = false;
-        }
+            mensaje.textContent = 'No se pudo guardar. Revisa tu sesión y el SQL. ' + (error.message || '');
+        } finally { boton.disabled = false; }
+    }
+
+    function actualizarMunicipiosSolicitud() {
+        const select = document.getElementById('sol-municipio');
+        if (!select) return;
+        const previo = select.value;
+        const disponibles = [...new Set(coberturaConectado2.filter(z => z.estado !== 'Sin cobertura').map(z => z.municipio))];
+        select.replaceChildren(new Option('Selecciona un municipio', ''), ...disponibles.map(m => new Option(m,m)));
+        if (disponibles.includes(previo)) select.value = previo;
+        actualizarVeredasSolicitud();
+    }
+
+    function actualizarVeredasSolicitud(preferida = '') {
+        const municipio = document.getElementById('sol-municipio').value;
+        const select = document.getElementById('sol-vereda');
+        const previa = typeof preferida === 'string' && preferida ? preferida : select.value;
+        const zonas = coberturaConectado2.filter(z => z.municipio === municipio && z.estado !== 'Sin cobertura');
+        select.replaceChildren(new Option('Selecciona una vereda', ''), ...zonas.map(z => new Option(z.vereda + (z.estado === 'Pendiente' ? ' (pendiente)' : ''), z.vereda)));
+        if (zonas.some(z => z.vereda === previa)) select.value = previa;
+        select.disabled = !municipio;
     }
 
     function cerrarInvitacionInicial() {
@@ -2765,13 +2839,11 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
             if (quiereReabrir) {
                 await supabaseClient.auth.signOut();
                 cerrarModalAuth();
-                await abrirModalSolicitud();
-                document.getElementById('sol-cedula').value = String(data.cedula);
-                document.getElementById('sol-nombre').value = data.nombre || '';
-                document.getElementById('sol-apellido').value = data.apellido || '';
-                document.getElementById('sol-celular').value = data.celular || '';
-                document.getElementById('sol-correo').value = data.correo || '';
-                document.getElementById('sol-vereda').value = data.vereda || '';
+                datosFormularioSolicitudGuardados = {
+                    cedula: String(data.cedula), nombre: data.nombre || '', apellido: data.apellido || '',
+                    celular: data.celular || '', correo: data.correo || '', acepto: false
+                };
+                await iniciarSolicitudDesdeTienda();
             } else {
                 await supabaseClient.auth.signOut();
             }
@@ -2855,7 +2927,7 @@ await liberarDispositivoAdmin();
 await supabaseClient.auth.signOut();
 usuarioActual = null;
 adminActual = null;
-coberturaConectado2 = coberturaConectado2.map(({vereda, estado, publico}) => ({vereda, estado, publico}));
+coberturaConectado2 = coberturaConectado2.map(({municipio, vereda, estado, publico}) => ({municipio, vereda, estado, publico}));
 mostrarCoberturaConectado2();
 document.body.classList.remove('admin-mode');
 document.getElementById('user-session-info').appendChild(document.getElementById('admin-actions-menu'));
@@ -2879,7 +2951,10 @@ history.replaceState(null, '', window.location.pathname + window.location.search
     async function abrirModalSolicitud(preservarDatos = false, flujoGuiado = false) {
         const modal = document.getElementById('modal-solicitud');
         const formulario = document.getElementById('form-solicitud-servicio');
+        if (!coberturaConectado2.length) await cargarCoberturaConectado2();
+        actualizarMunicipiosSolicitud();
         if (!preservarDatos) formulario.reset();
+        actualizarVeredasSolicitud();
         solicitudEnConfirmacion = false;
         solicitudExistenteEnEdicion = false;
         document.getElementById('solicitud-campos').classList.remove('hidden');
@@ -2897,12 +2972,18 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         actualizarResumenSolicitudFormulario();
         if (preservarDatos && datosFormularioSolicitudGuardados) {
             const guardados = datosFormularioSolicitudGuardados;
-            ['cedula', 'celular', 'nombre', 'apellido', 'correo', 'vereda'].forEach(campo => {
+            ['cedula', 'celular', 'nombre', 'apellido', 'correo'].forEach(campo => {
                 const elemento = document.getElementById(`sol-${campo}`);
                 if (elemento) elemento.value = guardados[campo] || '';
             });
+            document.getElementById('sol-municipio').value = guardados.municipio || '';
+            actualizarVeredasSolicitud(guardados.vereda || '');
             document.getElementById('sol-acepto').checked = Boolean(guardados.acepto);
             datosFormularioSolicitudGuardados = null;
+        }
+        if (zonaSolicitudVerificada) {
+            document.getElementById('sol-municipio').value = zonaSolicitudVerificada.municipio;
+            actualizarVeredasSolicitud(zonaSolicitudVerificada.vereda);
         }
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -2961,7 +3042,72 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         document.getElementById('solicitud-campos').classList.remove('hidden');
     }
 
-    function iniciarSolicitudDesdeTienda(categoriaInicial = 'Antenas Ubiquiti') {
+    let verificacionCategoria = 'Antenas Ubiquiti';
+    let zonaSolicitudVerificada = null;
+    let verificacionCoberturaLista = false;
+
+    async function iniciarSolicitudDesdeTienda(categoriaInicial = 'Antenas Ubiquiti') {
+        verificacionCategoria = categoriaInicial === 'Routers' ? 'Routers' : 'Antenas Ubiquiti';
+        zonaSolicitudVerificada = null;
+        verificacionCoberturaLista = false;
+        const dialogo = document.getElementById('dialogo-verificar-cobertura');
+        const municipio = document.getElementById('verificar-municipio');
+        municipio.replaceChildren(new Option('Selecciona un municipio', ''), ...municipiosCobertura.map(m => new Option(m, m)));
+        cambiarMunicipioVerificacion();
+        if (!dialogo.open) dialogo.showModal();
+        if (!await cargarCoberturaConectado2()) {
+            document.getElementById('resultado-verificar-cobertura').textContent = 'No pudimos consultar la cobertura. Intenta nuevamente o escríbenos por WhatsApp.';
+            const enlace = document.getElementById('whatsapp-verificar-cobertura');
+            enlace.href = 'https://wa.me/573024472764';
+            enlace.classList.remove('hidden');
+            return;
+        }
+        verificacionCoberturaLista = true;
+        cambiarMunicipioVerificacion();
+    }
+
+    function cambiarMunicipioVerificacion() {
+        const municipio = document.getElementById('verificar-municipio').value;
+        const select = document.getElementById('verificar-vereda');
+        const zonas = coberturaConectado2.filter(z => z.municipio === municipio);
+        select.replaceChildren(new Option('Selecciona una vereda', ''), ...zonas.map(z => new Option(z.vereda, z.vereda)));
+        select.disabled = !municipio || !verificacionCoberturaLista;
+        mostrarResultadoCobertura();
+    }
+
+    function mostrarResultadoCobertura() {
+        const municipio = document.getElementById('verificar-municipio').value;
+        const vereda = document.getElementById('verificar-vereda').value;
+        const zona = coberturaConectado2.find(z => z.municipio === municipio && z.vereda === vereda);
+        const resultado = document.getElementById('resultado-verificar-cobertura');
+        const enlace = document.getElementById('whatsapp-verificar-cobertura');
+        const continuar = document.getElementById('continuar-verificar-cobertura');
+        const habilitada = Boolean(verificacionCoberturaLista && zona && ['Con cobertura', 'Pendiente'].includes(zona.estado));
+        continuar.disabled = !habilitada;
+        enlace.classList.toggle('hidden', !zona || habilitada);
+        if (!verificacionCoberturaLista) { resultado.textContent = 'Consultando cobertura…'; return; }
+        if (!zona) { resultado.textContent = 'Elige tu ubicación para consultar el estado.'; return; }
+        if (!habilitada) {
+            resultado.textContent = 'Por ahora no hay cobertura en esta vereda. Escríbenos para consultar una ampliación. Se requieren al menos 5 personas interesadas y revisión técnica.';
+            enlace.href = 'https://wa.me/573024472764?text=' + encodeURIComponent('Hola Conectado2, quiero consultar cobertura en ' + vereda + ', ' + municipio + '.');
+        } else if (zona.estado === 'Pendiente') {
+            resultado.textContent = 'Cobertura pendiente. Puedes continuar con la solicitud; la instalación dependerá de la confirmación técnica. ' + (zona.publico || '');
+        } else {
+            resultado.textContent = 'Hay cobertura en tu vereda. Puedes continuar. ' + (zona.publico || '');
+        }
+    }
+
+    function continuarTrasVerificarCobertura() {
+        const municipio = document.getElementById('verificar-municipio').value;
+        const vereda = document.getElementById('verificar-vereda').value;
+        const zona = coberturaConectado2.find(z => z.municipio === municipio && z.vereda === vereda && ['Con cobertura', 'Pendiente'].includes(z.estado));
+        if (!verificacionCoberturaLista || !zona) return;
+        zonaSolicitudVerificada = { municipio, vereda };
+        document.getElementById('dialogo-verificar-cobertura').close();
+        abrirSeleccionEquiposTrasCobertura(verificacionCategoria);
+    }
+
+    function abrirSeleccionEquiposTrasCobertura(categoriaInicial = 'Antenas Ubiquiti') {
         modoSolicitudEquipos = true;
         categoriaSolicitudEquipos = categoriaInicial === 'Routers' ? 'Routers' : 'Antenas Ubiquiti';
         antenaSolicitudElegida = null;
@@ -2977,6 +3123,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
 
     function limpiarModoSolicitudTienda() {
         modoSolicitudEquipos = false;
+        zonaSolicitudVerificada = null;
         categoriaSolicitudEquipos = 'Antenas Ubiquiti';
         antenaSolicitudElegida = null;
         routerSolicitudElegido = null;
@@ -3091,7 +3238,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         const obtener = id => document.getElementById(id)?.value || '';
         datosFormularioSolicitudGuardados = {
             cedula: obtener('sol-cedula'), celular: obtener('sol-celular'), nombre: obtener('sol-nombre'),
-            apellido: obtener('sol-apellido'), correo: obtener('sol-correo'), vereda: obtener('sol-vereda'), acepto: Boolean(document.getElementById('sol-acepto')?.checked)
+            apellido: obtener('sol-apellido'), correo: obtener('sol-correo'), municipio: obtener('sol-municipio'), vereda: obtener('sol-vereda'), acepto: Boolean(document.getElementById('sol-acepto')?.checked)
         };
         const modal = document.getElementById('modal-solicitud');
         modal.classList.add('hidden');
@@ -3134,9 +3281,13 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         e.preventDefault();
         const formulario = e.currentTarget;
         const campoVereda = document.getElementById('sol-vereda');
-        if (!campoVereda.value.trim()) {
-            campoVereda.setCustomValidity('Escribe el nombre de tu vereda.');
-            campoVereda.reportValidity();
+        const municipioSolicitud = document.getElementById('sol-municipio').value;
+        if (!zonaSolicitudVerificada || zonaSolicitudVerificada.municipio !== municipioSolicitud || zonaSolicitudVerificada.vereda !== campoVereda.value) {
+            alert('Verifica primero la cobertura de tu municipio y vereda.');
+            return;
+        }
+        if (!municipioSolicitud || !campoVereda.value || !coberturaConectado2.some(z => z.municipio === municipioSolicitud && z.vereda === campoVereda.value && z.estado !== 'Sin cobertura')) {
+            alert('Selecciona un municipio y una vereda habilitados.');
             return;
         }
         const antena = obtenerProductoSolicitud('sol-antena-select');
@@ -3180,6 +3331,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
                 document.getElementById('solicitud-resumen-modal').innerHTML = `${avisoEdicion}
                     <p><strong>Nombre:</strong> ${escaparHtmlSolicitud(document.getElementById('sol-nombre').value)} ${escaparHtmlSolicitud(document.getElementById('sol-apellido').value)}</p>
                     <p><strong>Cédula:</strong> ${escaparHtmlSolicitud(cedula)}</p>
+                    <p><strong>Municipio:</strong> ${escaparHtmlSolicitud(municipioSolicitud)}</p>
                     <p><strong>Vereda:</strong> ${escaparHtmlSolicitud(campoVereda.value.trim())}</p>
                     <p><strong>Antena:</strong> ${escaparHtmlSolicitud(antena.nombre)} · ${moneda(precioActualProducto(antena))}</p>
                     <p><strong>Router:</strong> ${escaparHtmlSolicitud(router.nombre)} · ${moneda(precioActualProducto(router))}</p>
@@ -3209,19 +3361,21 @@ history.replaceState(null, '', window.location.pathname + window.location.search
                 apellido: document.getElementById('sol-apellido').value.trim(),
                 celular: document.getElementById('sol-celular').value.trim(),
                 correo: document.getElementById('sol-correo').value.trim(),
+                municipio: municipioSolicitud,
                 vereda: campoVereda.value.trim(),
                 equipos_seleccionados: seleccionados,
                 estado: 'Pendiente'
             };
             if (solicitudExistenteEnEdicion) {
-                const { data: actualizada, error } = await supabaseClient.rpc('actualizar_solicitud_con_vereda', {
+                const { data: actualizada, error } = await supabaseClient.rpc('actualizar_solicitud_con_zona', {
                     p_cedula: sol.cedula,
                     p_nombre: sol.nombre,
                     p_apellido: sol.apellido,
                     p_celular: sol.celular,
                     p_correo: sol.correo,
                     p_equipos: sol.equipos_seleccionados,
-                    p_vereda: sol.vereda
+                    p_vereda: sol.vereda,
+                    p_municipio: sol.municipio
                 });
                 if (error) throw error;
                 if (actualizada !== true) throw new Error('No encontramos la solicitud para actualizarla. Vuelve a revisar la cédula.');
@@ -4207,7 +4361,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
                         <a href="${escaparHtmlSolicitud(s.cedula_frontal_url || '#')}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline text-xs">Frontal</a> | 
                         <a href="${escaparHtmlSolicitud(s.cedula_trasera_url || '#')}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline text-xs">Trasera</a>
                     </td>
-                    <td class="p-3 font-medium">${escaparHtmlSolicitud(s.nombre)} ${escaparHtmlSolicitud(s.apellido)} (${escaparHtmlSolicitud(s.cedula)})<span class="mt-1 block text-xs font-normal text-slate-600">Vereda: ${escaparHtmlSolicitud(s.vereda || 'Sin registrar')}</span></td>
+                    <td class="p-3 font-medium">${escaparHtmlSolicitud(s.nombre)} ${escaparHtmlSolicitud(s.apellido)} (${escaparHtmlSolicitud(s.cedula)})<span class="mt-1 block text-xs font-normal text-slate-600">Vereda: ${escaparHtmlSolicitud(s.vereda || 'Sin registrar')} · ${escaparHtmlSolicitud(s.municipio || 'Municipio sin registrar')}</span></td>
                     <td class="p-3">
                         <span>${escaparHtmlSolicitud(s.celular || 'Sin celular')}</span>
                         ${enlaceWhatsAppSolicitud(s)
@@ -4255,6 +4409,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
                 apellido: solicitud.apellido,
                 celular: solicitud.celular,
                 correo: solicitud.correo || '',
+                municipio: solicitud.municipio || '',
                 vereda: solicitud.vereda || '',
                 cedula_frontal_url: solicitud.cedula_frontal_url,
                 cedula_trasera_url: solicitud.cedula_trasera_url,
