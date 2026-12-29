@@ -897,6 +897,13 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
           <div id="admin-tools-slot"></div>
         </div>
         <div id="admin-content">
+        <section id="panel-sesiones-admin" class="bg-white rounded-2xl border border-emerald-100 p-4 mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><h3 class="font-bold text-emerald-900">Sesiones del administrador</h3><p class="text-xs text-slate-600">Hasta 5 sesiones activas. Se consideran inactivas después de 15 minutos sin actividad.</p></div>
+            <button type="button" onclick="mostrarSesionesPrincipal()" class="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-bold text-white">Gestionar sesiones</button>
+          </div>
+          <div id="lista-sesiones-principal" class="mt-2 space-y-2" aria-live="polite"></div>
+        </section>
         <section id="admin-cobertura" aria-labelledby="admin-cobertura-titulo">
           <h3 id="admin-cobertura-titulo" class="text-lg font-bold text-emerald-900">Cobertura y ampliaciones</h3>
           <p class="text-sm text-slate-600">Estado de las veredas y puntos pendientes de instalación.</p>
@@ -2531,7 +2538,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
     let heartbeatAdmin = null;
     let actualizacionSolicitudesAdmin = null;
     async function reservarDispositivoAdmin() {
-        const {data,error}=await supabaseClient.rpc('claim_admin_device_slot');
+        const {data,error}=await supabaseClient.rpc('panel_principal_registrar_sesion');
         if(error) throw error;
         return data?.allowed === true;
     }
@@ -2547,8 +2554,36 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
     }
     async function liberarDispositivoAdmin() {
         if(heartbeatAdmin){clearInterval(heartbeatAdmin);heartbeatAdmin=null;}
-        if(adminActual){try{await supabaseClient.rpc('release_admin_device_slot');}catch(e){console.warn(e);}}
+        if(adminActual){try{await supabaseClient.rpc('panel_principal_liberar_sesion');}catch(e){console.warn(e);}}
     }
+    async function mostrarSesionesPrincipal() {
+        if (!verificarAdminUnico()) return;
+        const contenedor = document.getElementById('lista-sesiones-principal');
+        contenedor.textContent = 'Cargando sesiones…';
+        const {data,error} = await supabaseClient.rpc('panel_principal_listar_sesiones');
+        if (error) { contenedor.textContent = 'No se pudieron consultar las sesiones: ' + error.message; return; }
+        contenedor.replaceChildren();
+        for (const sesion of data || []) {
+            const fila = document.createElement('div');
+            fila.className = 'flex flex-wrap items-center justify-between gap-2 rounded-lg bg-emerald-50 p-2 text-sm';
+            const texto = document.createElement('span');
+            texto.textContent = (sesion.actual ? 'Esta sesión' : 'Otra sesión') + ' · Última actividad ' + new Date(sesion.actividad_en).toLocaleString('es-CO');
+            const boton = document.createElement('button');
+            boton.type = 'button'; boton.className = 'rounded-lg bg-red-100 px-3 py-1 text-red-800 font-semibold';
+            boton.textContent = 'Cerrar sesión';
+            boton.onclick = async () => {
+                if (!confirm(sesion.actual ? '¿Cerrar esta sesión y salir del panel?' : '¿Cerrar esta sesión del administrador?')) return;
+                boton.disabled = true;
+                const r = await supabaseClient.rpc('panel_principal_revocar_sesion', {p_id:sesion.id});
+                if (r.error || !r.data) { alert('No se pudo cerrar la sesión.'); boton.disabled = false; return; }
+                if (sesion.actual) await cerrarSesion();
+                else await mostrarSesionesPrincipal();
+            };
+            fila.append(texto, boton); contenedor.append(fila);
+        }
+        if (!contenedor.children.length) contenedor.textContent = 'No hay sesiones activas.';
+    }
+
     function activarSesionAdminUI(rol) {
         adminActual = rol.id;
         mostrarCoberturaConectado2();
@@ -2586,7 +2621,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
             const rol = obtenerRolAdmin(data.user.email);
             if (!rol) {
                 alert('Este usuario no tiene permisos de administrador.');
-                await supabaseClient.auth.signOut();
+                await supabaseClient.auth.signOut({scope:'local'});
                 return;
             }
 
@@ -2597,15 +2632,15 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
             }
 
             if (!await reservarDispositivoAdmin()) {
-                alert('Esta cuenta ya tiene dos dispositivos activos. Cierra sesión en uno de ellos o espera 15 minutos sin actividad.');
-                await supabaseClient.auth.signOut();
+                alert('Esta cuenta tiene 5 sesiones activas. Cierra una sesión o espera 15 minutos de inactividad.');
+                await supabaseClient.auth.signOut({scope:'local'});
                 return;
             }
             activarSesionAdminUI(rol);
         } catch (err) {
             console.error(err);
             alert('No se pudo verificar el límite de dispositivos: '+err.message);
-            await supabaseClient.auth.signOut();
+            await supabaseClient.auth.signOut({scope:'local'});
         } finally {
             btnSubmit.disabled = false;
             btnSubmit.innerText = 'Ingresar al Panel Admin';
@@ -2676,8 +2711,8 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
             const rol = obtenerRolAdmin(data.user.email);
             if (rol) {
                 if(!await reservarDispositivoAdmin()){
-                    alert('Ya hay dos dispositivos activos.');
-                    await supabaseClient.auth.signOut();
+                    alert('Ya hay 5 sesiones activas. Cierra una sesión antes de continuar.');
+                    await supabaseClient.auth.signOut({scope:'local'});
                     return;
                 }
                 activarSesionAdminUI(rol);
@@ -2781,7 +2816,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
                 .eq('auth_user_id', authData.user.id)
                 .maybeSingle();
         if (accesoError || !acceso || String(acceso.cedula).replace(/\D/g, '') !== cedula) {
-                await supabaseClient.auth.signOut();
+                await supabaseClient.auth.signOut({scope:'local'});
                 alert('No se pudo validar el acceso de esta cuenta. Comunícate con Conectado2.');
                 return;
             }
@@ -2804,7 +2839,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
 
     async function cancelarCambioClaveCliente() {
         const cedulaIngresada = document.getElementById('user-cedula').value.replace(/\D/g, '');
-        const {error} = await supabaseClient.auth.signOut();
+        const {error} = await supabaseClient.auth.signOut({scope:'local'});
         if (error) console.warn('No se pudo cerrar la sesión temporal:', error);
         const modal=document.getElementById('modal-cambio-clave-cliente');
         modal.classList.add('hidden');modal.classList.remove('flex');
@@ -2842,7 +2877,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
             if (error || !data?.ok) throw new Error(data?.error || error?.message || 'No se pudo guardar la contraseña.');
             // La clave se guardó; cerrar la sesión temporal y regresar al formulario de ingreso.
             const cedulaIngresada = document.getElementById('user-cedula').value.replace(/\D/g, '');
-            const { error: errorCerrarSesion } = await supabaseClient.auth.signOut();
+            const { error: errorCerrarSesion } = await supabaseClient.auth.signOut({scope:'local'});
             if (errorCerrarSesion) console.warn('No se pudo cerrar automáticamente la sesión temporal:', errorCerrarSesion);
             document.getElementById('modal-cambio-clave-cliente').classList.add('hidden');
             document.getElementById('modal-cambio-clave-cliente').classList.remove('flex');
@@ -2864,14 +2899,14 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
         const { data, error } = await supabaseClient
             .from('usuarios_conectado2').select('*').eq('cedula', String(cedula)).maybeSingle();
         if (error || !data) {
-            await supabaseClient.auth.signOut();
+            await supabaseClient.auth.signOut({scope:'local'});
             alert('No se pudieron cargar tus datos. Si tu clave es nueva, verifica que ya la cambiaste; si persiste, comunícate con Conectado2.');
             return;
         }
         if (data.estado_servicio && String(data.estado_servicio).toLowerCase() === 'cancelado') {
             const quiereReabrir = confirm('Tu servicio anterior está cancelado. ¿Deseas enviar una nueva solicitud?');
             if (quiereReabrir) {
-                await supabaseClient.auth.signOut();
+                await supabaseClient.auth.signOut({scope:'local'});
                 cerrarModalAuth();
                 datosFormularioSolicitudGuardados = {
                     cedula: String(data.cedula), nombre: data.nombre || '', apellido: data.apellido || '',
@@ -2879,7 +2914,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
                 };
                 await iniciarSolicitudDesdeTienda();
             } else {
-                await supabaseClient.auth.signOut();
+                await supabaseClient.auth.signOut({scope:'local'});
             }
             return;
         }
@@ -2958,7 +2993,7 @@ document.getElementById('form-cambio-clave-cliente').reset();
 document.getElementById('modal-cambio-clave-cliente').classList.add('hidden');
 document.getElementById('modal-cambio-clave-cliente').classList.remove('flex');
 await liberarDispositivoAdmin();
-await supabaseClient.auth.signOut();
+await supabaseClient.auth.signOut({scope:'local'});
 usuarioActual = null;
 adminActual = null;
 coberturaConectado2 = coberturaConectado2.map(({municipio, vereda, estado, publico}) => ({municipio, vereda, estado, publico}));
@@ -5793,8 +5828,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             } else if (rol) {
                 try {
                     if(await reservarDispositivoAdmin()) activarSesionAdminUI(rol);
-                    else {alert('Límite de dos dispositivos alcanzado.');await supabaseClient.auth.signOut();}
-                }catch(e){console.error(e);alert('No se pudo validar el límite de dispositivos: '+e.message);await supabaseClient.auth.signOut();}
+                    else {alert('Límite de 5 sesiones alcanzado.');await supabaseClient.auth.signOut({scope:'local'});}
+                }catch(e){console.error(e);alert('No se pudo validar el límite de dispositivos: '+e.message);await supabaseClient.auth.signOut({scope:'local'});}
             } else {
                 const { data: acceso, error: accesoError } = await supabaseClient
                     .from('cliente_auth_map')
@@ -5802,7 +5837,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     .eq('auth_user_id', session.user.id)
                     .maybeSingle();
                 if (accesoError || !acceso) {
-                    await supabaseClient.auth.signOut();
+                    await supabaseClient.auth.signOut({scope:'local'});
                 } else if (acceso.requiere_cambio_clave) {
                     document.getElementById('modal-cambio-clave-cliente').classList.remove('hidden');
                     document.getElementById('modal-cambio-clave-cliente').classList.add('flex');
