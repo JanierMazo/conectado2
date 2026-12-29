@@ -21,7 +21,7 @@
 </main>
 <dialog id="cliente-dialogo"><form id="cliente-form"><h2 id="cliente-titulo">Cliente</h2><label>Cédula<input id="c-cedula" required pattern="[0-9]{7,10}"></label><label>Nombre<input id="c-nombre" required></label><label>Apellido<input id="c-apellido" required></label><label>Celular<input id="c-celular"></label><div class="grid"><label>Municipio<input id="c-municipio"></label><label>Vereda<input id="c-vereda"></label></div><label>Dirección<input id="c-direccion_instalacion"></label><label>Megas<input id="c-cantidad_megas"></label><label>IP antena<input id="c-ip_antena"></label><label>IP router<input id="c-ip_router"></label><div class="actions"><button>Guardar</button><button type="button" class="secondary" onclick="document.getElementById('cliente-dialogo').close()">Cancelar</button></div></form></dialog>
 <script>
-const db=supabase.createClient('https://vebsnjvihcxigmkvcsem.supabase.co','sb_publishable_hTGwIFWA4k9Hp17yq4S9Ig_pey76aob');
+const db=supabase.createClient('https://vebsnjvihcxigmkvcsem.supabase.co','sb_publishable_hTGwIFWA4k9Hp17yq4S9Ig_pey76aob',{auth:{storageKey:'conectado2-portal-personal-auth'}});
 const $=id=>document.getElementById(id);
 const labels={consultar:'Consultar clientes',facturas:'Generar y compartir facturas',estados:'Cambiar estado del servicio',claves:'Restablecer claves de clientes',crear:'Crear clientes',editar:'Editar datos de clientes',antenas:'Consultar antenas'};
 let perfil=null,clientes=[],empleados=[],editando=null;
@@ -96,8 +96,8 @@ async function iniciar(){
  if(['consultar','facturas','estados','claves','crear','editar'].some(permiso)){$('gestion-clientes').classList.remove('hidden');nav.append(button('Actualizar clientes',cargarClientes));$('nuevo-cliente').classList.toggle('hidden',!permiso('crear'));await cargarClientes();}
  if(permiso('antenas')){$('gestion-antenas').classList.remove('hidden');nav.append(button('Actualizar antenas',cargarAntenas));await cargarAntenas();}
 }
-$('login-form').onsubmit=run(async()=>{const {error}=await db.auth.signInWithPassword({email:$('correo').value.trim(),password:$('clave').value});if(error)throw error;try{await iniciar();}catch(e){await db.auth.signOut();throw e;}});
+$('login-form').onsubmit=run(async()=>{const {error}=await db.auth.signInWithPassword({email:$('correo').value.trim(),password:$('clave').value});if(error)throw error;try{await iniciar();}catch(e){await db.auth.signOut({scope:'local'});throw e;}});
 $('cambio-form').onsubmit=run(async()=>{if($('nueva').value!==$('confirmar').value)throw Error('Las contraseñas no coinciden.');await api('cambiar_clave',{clave:$('nueva').value});await iniciar();});
-$('salir').onclick=run(async()=>{await db.auth.signOut();location.reload();});
-(async()=>{const {data}=await db.auth.getSession();if(data.session){try{await iniciar();}catch(e){await db.auth.signOut();mensaje(e.message);}}})();
+$('salir').onclick=run(async()=>{await db.auth.signOut({scope:'local'});location.reload();});
+(async()=>{const {data}=await db.auth.getSession();if(data.session){try{await iniciar();}catch(e){await db.auth.signOut({scope:'local'});mensaje(e.message);}}})();
 </script></body></html>

@@ -655,6 +655,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
                 <div id="admin-actions-list" class="hidden" style="position:absolute;right:0;top:calc(100% + 8px);z-index:100;min-width:290px;max-width:90vw;max-height:75vh;overflow-y:auto;background:white;border:1px solid #d1fae5;border-radius:14px;box-shadow:0 16px 36px #0002;padding:12px">
                     <div style="display:flex;flex-direction:column;gap:8px">
             <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="abrirPersonalAdmin()">Personal y permisos</button>
                 <button onclick="abrirModalNuevoCliente()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition shadow-sm flex items-center gap-1">
                     ➕ Crear cliente
                 </button>
@@ -684,6 +685,27 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
     </div>
 </header>
 
+
+<dialog id="dialogo-personal-admin" class="m-auto w-[min(94vw,560px)] max-h-[90dvh] overflow-auto rounded-2xl bg-white p-5 shadow-xl backdrop:bg-slate-900/60" aria-labelledby="titulo-personal-admin">
+  <div class="space-y-3">
+    <div class="flex items-center justify-between gap-2">
+      <h2 id="titulo-personal-admin" class="text-xl font-bold text-emerald-900">Personal y permisos</h2>
+      <button type="button" onclick="document.getElementById('dialogo-personal-admin').close()" class="rounded-lg border px-3 py-1">Cerrar</button>
+    </div>
+    <p class="text-sm text-slate-600">Crea accesos al Portal Interactivo y elige qué puede hacer cada empleado.</p>
+    <form id="personal-admin-form" class="space-y-3">
+      <input type="hidden" id="personal-admin-id">
+      <label class="block text-sm font-semibold">Nombre<input id="personal-admin-nombre" required class="mt-1 w-full rounded-lg border p-2"></label>
+      <label class="block text-sm font-semibold">Correo<input id="personal-admin-correo" type="email" required class="mt-1 w-full rounded-lg border p-2"></label>
+      <fieldset><legend class="text-sm font-semibold">Permisos</legend><div id="personal-admin-permisos" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2"></div></fieldset>
+      <label id="personal-admin-activo-wrap" class="hidden text-sm"><input id="personal-admin-activo" type="checkbox" checked> Acceso activo</label>
+      <div class="flex gap-2"><button id="personal-admin-guardar" class="rounded-lg bg-emerald-700 text-white px-3 py-2 font-semibold">Crear empleado</button>
+      <button type="button" onclick="limpiarPersonalAdmin()" class="rounded-lg border px-3 py-2">Limpiar</button></div>
+    </form>
+    <p id="personal-admin-mensaje" role="status" class="text-sm text-emerald-800"></p>
+    <div id="personal-admin-lista" class="space-y-2"></div>
+  </div>
+</dialog>
 
 <dialog id="dialogo-cobertura" class="m-auto w-[min(92vw,440px)] rounded-2xl bg-white p-5 shadow-xl backdrop:bg-slate-900/60" aria-labelledby="cobertura-editar-titulo">
   <form onsubmit="guardarEdicionCobertura(event)" class="space-y-3">
@@ -2556,6 +2578,85 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
         if(heartbeatAdmin){clearInterval(heartbeatAdmin);heartbeatAdmin=null;}
         if(adminActual){try{await supabaseClient.rpc('panel_principal_liberar_sesion');}catch(e){console.warn(e);}}
     }
+    const permisosPersonalAdmin = {consultar:'Consultar clientes',facturas:'Enviar facturas',estados:'Cambiar estados',claves:'Restablecer claves de clientes',crear:'Crear clientes',editar:'Editar clientes',antenas:'Consultar antenas'};
+    const personalEl = id => document.getElementById('personal-admin-'+id);
+    async function apiPersonalAdmin(action, body={}) {
+        if (!verificarAdminUnico()) throw new Error('Solo el administrador principal puede gestionar personal.');
+        const {data,error} = await supabaseClient.functions.invoke('portal-empleados',{body:{action,...body}});
+        if(error) {
+            let mensaje=error.message;
+            try { const detalle=await error.context.json(); mensaje=detalle.error||mensaje; } catch {}
+            throw new Error(mensaje);
+        }
+        if(!data?.ok) throw new Error(data?.error||'No se pudo completar la acción.');
+        return data;
+    }
+    function limpiarPersonalAdmin() {
+        personalEl('form').reset(); personalEl('id').value=''; personalEl('correo').disabled=false;
+        personalEl('activo-wrap').classList.add('hidden'); personalEl('guardar').textContent='Crear empleado';
+    }
+    function mensajePersonalAdmin(texto, error=false) {
+        const el=personalEl('mensaje'); el.textContent=texto;
+        el.className='text-sm '+(error?'text-red-700':'text-emerald-800');
+    }
+    async function abrirPersonalAdmin() {
+        if(!verificarAdminUnico()) return;
+        const permisos=personalEl('permisos');
+        if(!permisos.children.length) for(const [k,nombre] of Object.entries(permisosPersonalAdmin)) {
+            const label=document.createElement('label'); label.className='text-sm flex items-center gap-2';
+            const check=document.createElement('input'); check.type='checkbox'; check.value=k;
+            label.append(check,document.createTextNode(nombre)); permisos.append(label);
+        }
+        limpiarPersonalAdmin(); mensajePersonalAdmin('');
+        document.getElementById('dialogo-personal-admin').showModal();
+        await cargarPersonalAdmin();
+    }
+    function botonPersonalAdmin(texto,fn) {
+        const b=document.createElement('button'); b.type='button'; b.textContent=texto;
+        b.className='rounded-lg border border-emerald-200 bg-white px-2 py-1 text-xs font-semibold';
+        b.onclick=async()=>{try{await fn();}catch(e){mensajePersonalAdmin(e.message,true);}}; return b;
+    }
+    async function cargarPersonalAdmin() {
+        const lista=personalEl('lista'); lista.textContent='Cargando personal…';
+        try {
+            const r=await apiPersonalAdmin('empleados'); lista.replaceChildren();
+            for(const emp of r.empleados||[]) {
+                const fila=document.createElement('div'); fila.className='rounded-xl border border-emerald-100 p-3';
+                const titulo=document.createElement('p'); titulo.className='font-semibold'; titulo.textContent=emp.nombre+' · '+emp.correo;
+                const estado=document.createElement('p'); estado.className='text-xs text-slate-600'; estado.textContent=emp.activo?'Activo':'Inactivo';
+                const acciones=document.createElement('div'); acciones.className='flex flex-wrap gap-2 mt-2';
+                acciones.append(botonPersonalAdmin('Editar permisos',()=>{
+                    personalEl('id').value=emp.auth_user_id; personalEl('nombre').value=emp.nombre;
+                    personalEl('correo').value=emp.correo; personalEl('correo').disabled=true;
+                    personalEl('activo').checked=emp.activo; personalEl('activo-wrap').classList.remove('hidden');
+                    personalEl('guardar').textContent='Guardar permisos';
+                    for(const c of personalEl('permisos').querySelectorAll('input')) c.checked=emp.permisos?.[c.value]===true;
+                    personalEl('form').scrollIntoView({block:'nearest'});
+                }),botonPersonalAdmin('Restablecer clave',async()=>{
+                    if(!confirm('¿Restablecer la contraseña del empleado?')) return;
+                    const r=await apiPersonalAdmin('reset_empleado',{id:emp.auth_user_id});
+                    prompt('Clave temporal. Compártela por un canal privado.',r.clave);
+                }),botonPersonalAdmin('Eliminar acceso',async()=>{
+                    if(!confirm('¿Eliminar definitivamente el acceso de este empleado?')) return;
+                    await apiPersonalAdmin('eliminar_empleado',{id:emp.auth_user_id}); await cargarPersonalAdmin();
+                    mensajePersonalAdmin('Acceso eliminado.');
+                }));
+                fila.append(titulo,estado,acciones); lista.append(fila);
+            }
+            if(!lista.children.length) lista.textContent='Todavía no hay empleados registrados.';
+        } catch(e) { lista.textContent=''; mensajePersonalAdmin(e.message,true); }
+    }
+    document.getElementById('personal-admin-form').addEventListener('submit',async e=>{
+        e.preventDefault(); const boton=personalEl('guardar'); boton.disabled=true;
+        try {
+            const id=personalEl('id').value;
+            const permisos=Object.fromEntries([...personalEl('permisos').querySelectorAll('input')].map(c=>[c.value,c.checked]));
+            const r=await apiPersonalAdmin(id?'editar_empleado':'crear_empleado',{id,nombre:personalEl('nombre').value.trim(),correo:personalEl('correo').value.trim(),permisos,activo:personalEl('activo').checked});
+            if(r.clave) prompt('Clave temporal. Compártela por un canal privado.',r.clave);
+            limpiarPersonalAdmin(); await cargarPersonalAdmin(); mensajePersonalAdmin('Acceso guardado.');
+        } catch(err) { mensajePersonalAdmin(err.message,true); } finally { boton.disabled=false; }
+    });
+
     async function mostrarSesionesPrincipal() {
         if (!verificarAdminUnico()) return;
         const contenedor = document.getElementById('lista-sesiones-principal');
