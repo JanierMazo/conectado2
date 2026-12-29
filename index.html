@@ -726,8 +726,6 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
       <h2 id="titulo-invitacion-inicial">¿Quieres contratar Conectado2?</h2>
       <p id="texto-invitacion-inicial">Plan mensual de $50.000. Elige tu antena y router; sus precios e instalación se muestran aparte.</p>
       <section aria-label="Cobertura por vereda">
-        <h3 class="text-sm font-extrabold text-emerald-900">Cobertura por vereda</h3>
-        <div id="cobertura-publica" class="cobertura-lista"></div>
         <p class="cobertura-contacto">¿Tu vereda es diferente? <a href="https://wa.me/573024472764?text=Hola%20Conectado2%2C%20quiero%20consultar%20la%20cobertura%20de%20mi%20vereda." target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a>. Para instalar una antena en una nueva vereda se necesitan al menos 5 personas interesadas. La instalación está sujeta a revisión técnica.</p>
       </section>
       <button type="button" class="invite-primary" onclick="cerrarInvitacionInicial(); iniciarSolicitudDesdeTienda()">Verificar cobertura y contratar</button>
@@ -774,8 +772,8 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
         </section>
 
         <section class="home-equipment-section" aria-label="Cobertura disponible">
-            <div class="home-section-heading"><div><span class="home-eyebrow">COBERTURA</span><h2>Internet en tu vereda</h2><p>Consulta el estado de cada zona antes de solicitar el servicio.</p></div></div>
-            <div id="cobertura-inicio" class="cobertura-lista"></div>
+            <div class="home-section-heading"><div><span class="home-eyebrow">COBERTURA</span><h2>Internet en tu vereda</h2><p>Consulta la disponibilidad de tu municipio y vereda antes de solicitar el servicio.</p></div></div>
+            <button type="button" onclick="iniciarSolicitudDesdeTienda()" class="home-primary-button mt-3">Verificar cobertura</button>
             <p class="cobertura-contacto">Si tu vereda es diferente, <a href="https://wa.me/573024472764?text=Hola%20Conectado2%2C%20quiero%20consultar%20la%20cobertura%20de%20mi%20vereda." target="_blank" rel="noopener noreferrer">escríbenos por WhatsApp</a>. Se requieren al menos 5 personas interesadas para instalar una antena en una nueva vereda, previa revisión técnica.</p>
         </section>
         <section class="home-equipment-section" aria-labelledby="home-equipment-title">
@@ -842,6 +840,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
                 <button type="button" id="solicitud-tab-antena" onclick="cambiarCategoriaSolicitud('Antenas Ubiquiti')" class="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">📡 Antenas</button>
                 <button type="button" id="solicitud-tab-router" onclick="cambiarCategoriaSolicitud('Routers')" class="rounded-xl border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-900">📶 Routers</button>
             </div>
+            <p id="explicacion-antena-seleccionada" role="status" class="hidden rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900"></p>
             <div class="rounded-xl border border-emerald-200 bg-white p-3 text-sm" id="solicitud-resumen-tienda" aria-live="polite"></div>
             <div class="flex flex-wrap items-center justify-between gap-2 border-t border-emerald-200 pt-3">
                 <button type="button" onclick="cancelarSolicitudDesdeTienda()" class="rounded-xl px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-white">Cancelar solicitud</button>
@@ -2108,12 +2107,6 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
     const claveZona = z => JSON.stringify([z.municipio, z.vereda]);
 
     function mostrarCoberturaConectado2() {
-        const visibles = coberturaConectado2.filter(z => ['Con cobertura','Pendiente'].includes(z.estado));
-        ['cobertura-publica', 'cobertura-inicio'].forEach(id => {
-            const contenedor = document.getElementById(id);
-            if (!contenedor) return;
-            contenedor.innerHTML = visibles.map(z => `<div class="cobertura-fila"><div><strong>${escaparHtmlSolicitud(z.vereda)}</strong><small>${escaparHtmlSolicitud(z.municipio)}${z.publico ? ' · ' + escaparHtmlSolicitud(z.publico) : ''}</small></div><span class="cobertura-estado ${z.estado === 'Pendiente' ? 'pendiente' : ''}">${escaparHtmlSolicitud(z.estado)}</span></div>`).join('') || '<p class="text-sm">Consulta disponibilidad por WhatsApp.</p>';
-        });
         if (verificarAdminUnico()) actualizarSelectorAdminZonas();
         actualizarMunicipiosSolicitud();
     }
@@ -2989,6 +2982,11 @@ history.replaceState(null, '', window.location.pathname + window.location.search
             document.getElementById('sol-router-select').value = String(routerSolicitudElegido.id);
         }
         actualizarResumenSolicitudFormulario();
+        const detalleAntena = document.getElementById('sol-antena-detalle');
+        if (detalleAntena && antenaSolicitudElegida) {
+            const producto = listaProductosTienda.find(p => String(p.id) === String(antenaSolicitudElegida.id));
+            if (producto) detalleAntena.textContent = explicacionAntenaSolicitud(producto);
+        }
         if (preservarDatos && datosFormularioSolicitudGuardados) {
             const guardados = datosFormularioSolicitudGuardados;
             ['cedula', 'celular', 'nombre', 'apellido', 'correo'].forEach(campo => {
@@ -3214,6 +3212,12 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         const seleccionados = equiposElegidosSolicitud();
         const totalEquipos = seleccionados.reduce((total, equipo) => total + Number(equipo.precio || 0), 0);
         const moneda = valor => '$' + Number(valor).toLocaleString('es-CO') + ' COP';
+        const avisoAntena = document.getElementById('explicacion-antena-seleccionada');
+        if (avisoAntena) {
+            const producto = listaProductosTienda.find(p => String(p.id) === String(antenaSolicitudElegida?.id));
+            avisoAntena.classList.toggle('hidden', !producto);
+            avisoAntena.textContent = producto ? producto.nombre + ' · ' + explicacionAntenaSolicitud(producto) : '';
+        }
         const antenaTexto = antenaSolicitudElegida
             ? `<span class="font-semibold">${escaparHtmlSolicitud(antenaSolicitudElegida.nombre)}</span> · ${moneda(antenaSolicitudElegida.precio)}`
             : '<span class="text-amber-700">Falta elegir una antena</span>';
@@ -3228,6 +3232,17 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         routerSolicitudElegido = null;
         pintarResumenSolicitudTienda();
         renderTiendaGeneral('catalogo-productos-publico');
+    }
+
+    function explicacionAntenaSolicitud(producto) {
+        const texto = normalizarCategoriaEquipo([producto?.nombre, producto?.categoria, producto?.descripcion].join(' '));
+        if (/gen[\s-]*2|generacion[\s-]*2|segunda generacion|5ac|litebeam ac/.test(texto)) {
+            return 'LiteBeam 5AC Gen2 usa airMAX AC y Ethernet Gigabit. Tiene mayor capacidad de enlace con una base compatible. La velocidad real depende de la señal y de la red.';
+        }
+        if (/gen[\s-]*1|generacion[\s-]*1|primera generacion|lbe-m5|litebeam m5|m5 normal/.test(texto)) {
+            return 'LiteBeam M5 usa airMAX M y Ethernet 10/100. Es una opción para enlaces compatibles con equipos M5. La velocidad real depende de la señal y de la red.';
+        }
+        return 'La antena recibe la señal exterior de la red comunitaria. Confirmaremos la compatibilidad del modelo y la señal de tu finca antes de instalarla.';
     }
 
     function seleccionarEquipoSolicitud(id) {
