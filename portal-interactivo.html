@@ -10,11 +10,11 @@
 <main>
 <section id="login" class="card"><h1>Acceso de personal</h1><p class="muted">Ingresa con el correo y contraseña asignados.</p>
 <form id="login-form"><label>Correo<input id="correo" type="email" required autocomplete="username"></label><label>Contraseña<input id="clave" type="password" required autocomplete="current-password"></label><button>Ingresar</button></form><p id="login-error" class="err" role="alert"></p><a href="./">Volver al sitio</a></section>
-<section id="cambio" class="card hidden"><h2>Crea tu contraseña personal</h2><form id="cambio-form"><label>Nueva contraseña<input id="nueva" type="password" minlength="10" required autocomplete="new-password"></label><label>Confirmar<input id="confirmar" type="password" minlength="10" required autocomplete="new-password"></label><button>Guardar contraseña</button></form></section>
+<section id="cambio" class="card hidden"><h2>Crea tu contraseña personal</h2><form id="cambio-form"><label>Nueva contraseña<input id="nueva" type="password" minlength="10" required autocomplete="new-password"></label><label>Confirmar<input id="confirmar" type="password" minlength="10" required autocomplete="new-password"></label><button>Guardar contraseña</button></form><p id="cambio-error" class="err" role="alert"></p></section>
 <section id="portal" class="hidden"><div class="card"><h1 id="bienvenida">Portal Interactivo</h1><p class="muted" id="perfil"></p><nav id="nav"></nav></div>
 <section id="gestion-empleados" class="card hidden"><h2>Personal y permisos</h2><p class="muted">Solo tú puedes crear, editar y eliminar accesos de empleados.</p>
 <form id="empleado-form"><input id="emp-id" type="hidden"><div class="grid"><label>Nombre<input id="emp-nombre" required></label><label>Correo<input id="emp-correo" type="email" required></label></div><div id="permisos" class="grid"></div><label id="activo-wrap" class="hidden"><input id="emp-activo" type="checkbox" checked> Acceso activo</label><div class="actions"><button id="emp-guardar">Crear empleado</button><button type="button" class="secondary" id="emp-cancelar">Limpiar</button></div></form><div id="lista-empleados"></div></section>
-<section id="gestion-clientes" class="card hidden"><h2>Clientes y facturación</h2><button id="nuevo-cliente" class="hidden">Crear cliente</button><label>Buscar<input id="buscar" placeholder="Nombre o cédula"></label><div id="lista-clientes"></div></section>
+<section id="gestion-clientes" class="card hidden"><h2>Clientes y facturación</h2><button id="nuevo-cliente" class="hidden">Crear cliente</button><label>Buscar<input id="buscar" placeholder="Nombre o cédula"></label><label>Estado de pago<select id="filtro-pagos"><option value="todos">Todos</option><option value="Pagado">Pagados</option><option value="Pendiente">Pendientes de pago</option><option value="Sin factura">Sin factura</option></select></label><p id="resumen-pagos" class="muted" aria-live="polite"></p><div id="lista-clientes"></div></section>
 <section id="gestion-antenas" class="card hidden"><h2>Información de antenas</h2><div id="lista-antenas"></div></section>
 </section>
 <p id="mensaje" class="err" role="alert"></p>
@@ -27,8 +27,28 @@ const labels={consultar:'Consultar clientes',facturas:'Generar y compartir factu
 let perfil=null,clientes=[],empleados=[],editando=null;
 function mensaje(t=''){$('mensaje').textContent=t;}
 async function api(action,body={}){
- const {data,error}=await db.functions.invoke('portal-empleados',{body:{action,...body}});
- if(error){let m=error.message;try{const r=await error.context.json();m=r.error||m;}catch{}throw Error(m);}
+ const {data:ses,error:sessionError}=await db.auth.getSession();
+ if(sessionError||!ses.session)throw Error('Tu sesión terminó. Cierra sesión e ingresa nuevamente.');
+ let token=ses.session.access_token;
+ const invoke=()=>db.functions.invoke('portal-empleados',{
+   body:{action,...body},headers:{Authorization:'Bearer '+token}
+ });
+ let result=await invoke();
+ // Solo se repite si el servidor rechazó la autenticación antes de ejecutar la acción.
+ if(result.error?.context?.status===401){
+   const refreshed=await db.auth.refreshSession();
+   if(refreshed.error||!refreshed.data.session)throw Error('Tu sesión terminó. Cierra sesión e ingresa nuevamente.');
+   token=refreshed.data.session.access_token;
+   result=await invoke();
+ }
+ const {data,error}=result;
+ if(error){
+   let m=error.message;
+   try{const r=await error.context.json();m=r.error||r.message||m;}catch{}
+   if(error.context?.status===401||m==='Sesión inválida')
+     throw Error('Supabase rechazó la sesión. Cierra sesión e ingresa nuevamente. Si continúa, revisa la función portal-empleados.');
+   throw Error(m);
+ }
  if(!data?.ok)throw Error(data?.error||'Respuesta inválida');return data;
 }
 function run(fn){return async e=>{if(e?.preventDefault)e.preventDefault();mensaje();try{await fn(e);}catch(err){mensaje(err.message);}};}
@@ -51,17 +71,51 @@ $('empleado-form').onsubmit=run(async()=>{const id=$('emp-id').value;const body=
 $('emp-cancelar').onclick=limpiarEmpleado;
 async function cargarClientes(){const r=await api('clientes');clientes=r.clientes||[];renderClientes();}
 const cop=n=>'$ '+Number(n||0).toLocaleString('es-CO')+' COP';
+const avisosCliente=new Map();
+function resumenPago(c){
+ const mes=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota',year:'numeric',month:'2-digit'}).formatToParts(new Date());
+ const periodo=mes.find(x=>x.type==='year').value+'-'+mes.find(x=>x.type==='month').value;
+ const h=(Array.isArray(c.historial_facturas)?c.historial_facturas:[]).filter(f=>f&&/^\d{4}-(0[1-9]|1[0-2])$/.test(String(f.periodo))&&(f.periodo<'2026-12'||f.emitida_por_admin===true));
+ const pagada=f=>f.estado==='Pagado'&&!!f.pagado_en;
+ const pendientes=h.filter(f=>!pagada(f)&&f.estado!=='Anulado');
+ const actual=h.find(f=>f.periodo===periodo);
+ return {estado:pendientes.length?'Pendiente':actual&&pagada(actual)?'Pagado':'Sin factura',pendientes};
+}
+function avisoDeCliente(c,texto,error=false){
+ avisosCliente.set(String(c.cedula),{texto,error});
+ const el=$('aviso-cliente-'+c.cedula);
+ if(el){el.textContent=texto;el.className=error?'err':'muted';}
+}
 function renderClientes(){
- const cont=$('lista-clientes'),q=$('buscar').value.toLowerCase();cont.replaceChildren();
- for(const c of clientes.filter(c=>(c.nombre+' '+c.apellido+' '+c.cedula).toLowerCase().includes(q))){
- const row=elem('div','');row.className='row';row.append(elem('h3',c.nombre+' '+c.apellido),elem('small',c.cedula+' · '+c.estado_servicio+' · '+cop(c.valor_servicio)+' · '+(c.vereda||'')));
+ const cont=$('lista-clientes'),q=$('buscar').value.toLowerCase(),filtro=$('filtro-pagos').value;cont.replaceChildren();
+ const conteos={'Pagado':0,'Pendiente':0,'Sin factura':0};
+ for(const c of clientes)conteos[resumenPago(c).estado]++;
+ $('resumen-pagos').textContent='Pagados: '+conteos.Pagado+' · Pendientes: '+conteos.Pendiente+' · Sin factura: '+conteos['Sin factura'];
+ for(const c of clientes.filter(c=>(c.nombre+' '+c.apellido+' '+c.cedula).toLowerCase().includes(q)&&(filtro==='todos'||resumenPago(c).estado===filtro))){
+ const row=elem('div','');row.className='row';
+ const pago=resumenPago(c),cab=elem('div','');cab.className='actions';
+ cab.append(elem('h3',c.nombre+' '+c.apellido));
+ const badge=elem('span',pago.estado);badge.className='pill';badge.style.background=pago.estado==='Pendiente'?'#fef3c7':pago.estado==='Pagado'?'#d1fae5':'#e5e7eb';
+ cab.append(badge);row.append(cab,elem('small',c.cedula+' · '+c.estado_servicio+' · '+cop(c.valor_servicio)+' · '+(c.vereda||'')));
  const act=elem('div','');act.className='actions';
- if(permiso('facturas'))act.append(button('Generar factura',async()=>{await api('factura',{cedula:c.cedula});await cargarClientes();mensaje('Factura disponible.');}),button('Descargar PDF',()=>pdfFactura(c)),button('Enviar factura',()=>enviarFactura(c)));
- if(permiso('estados'))act.append(button(c.estado_servicio==='Activo'?'Suspender':'Reactivar',async()=>{const estado=c.estado_servicio==='Activo'?'Suspendido':'Activo';if(confirm('¿Cambiar estado a '+estado+'?')){await api('estado',{cedula:c.cedula,estado});await cargarClientes();}}));
- if(permiso('claves'))act.append(button('Restablecer clave',async()=>{if(confirm('¿Restablecer la clave del cliente?')){const r=await api('reset_cliente',{cedula:c.cedula});prompt('Clave temporal para compartir de forma privada',r.clave);}}));
- if(permiso('editar'))act.append(button('Editar datos',()=>abrirCliente(c)));
- if(perfil.owner)act.append(button('Eliminar cliente',async()=>{if(confirm('¿Eliminar este cliente? Esta acción es permanente.')){await api('eliminar_cliente',{cedula:c.cedula});await cargarClientes();}},'danger'));
- row.append(act);cont.append(row);}
+ const aviso=elem('p','');aviso.id='aviso-cliente-'+c.cedula;aviso.setAttribute('role','status');
+ const previo=avisosCliente.get(String(c.cedula));
+ if(previo){aviso.textContent=previo.texto;aviso.className=previo.error?'err':'muted';}
+ const accion=(texto,fn)=>{const b=elem('button',texto);b.type='button';b.className='secondary';b.onclick=async()=>{
+   avisoDeCliente(c,'');b.disabled=true;
+   try{await fn();}catch(e){avisoDeCliente(c,e.message,true);}finally{b.disabled=false;}
+ };return b;};
+ if(permiso('facturas'))act.append(
+   accion('Generar factura',async()=>{await api('factura',{cedula:c.cedula});await cargarClientes();avisoDeCliente(c,'Factura disponible.');}),
+   accion('Descargar PDF',()=>{pdfFactura(c);avisoDeCliente(c,'PDF preparado.');}),
+   accion('Enviar factura',()=>enviarFactura(c))
+ );
+ if(permiso('estados'))act.append(accion(c.estado_servicio==='Activo'?'Suspender':'Reactivar',async()=>{const estado=c.estado_servicio==='Activo'?'Suspendido':'Activo';if(confirm('¿Cambiar estado a '+estado+'?')){await api('estado',{cedula:c.cedula,estado});await cargarClientes();}}));
+ if(permiso('claves'))act.append(accion('Restablecer clave',async()=>{if(confirm('¿Restablecer la clave del cliente?')){const r=await api('reset_cliente',{cedula:c.cedula});prompt('Clave temporal para compartir de forma privada',r.clave);}}));
+ if(permiso('editar'))act.append(accion('Editar datos',()=>abrirCliente(c)));
+ if(perfil.owner)act.append(accion('Eliminar cliente',async()=>{if(confirm('¿Eliminar este cliente? Esta acción es permanente.')){await api('eliminar_cliente',{cedula:c.cedula});await cargarClientes();}},'danger'));
+ cab.append(aviso);row.append(act);cont.append(row);}
+ if(!cont.children.length)cont.append(elem('p','No hay clientes para este filtro.'));
 }
 function pdfFactura(c){
  const h=(Array.isArray(c.historial_facturas)?c.historial_facturas:[]).filter(f=>f.estado==='Pendiente'&&f.emitida_por_admin===true);
@@ -85,7 +139,7 @@ function enviarFactura(c){
 const campos=['cedula','nombre','apellido','celular','municipio','vereda','direccion_instalacion','cantidad_megas','ip_antena','ip_router'];
 function abrirCliente(c){editando=c||null;$('cliente-titulo').textContent=c?'Editar cliente':'Crear cliente';for(const k of campos)$('c-'+k).value=c?.[k]||'';$('c-cedula').readOnly=!!c;$('cliente-dialogo').showModal();}
 $('cliente-form').onsubmit=run(async()=>{const c=Object.fromEntries(campos.map(k=>[k,$('c-'+k).value.trim()]));await api(editando?'editar_cliente':'crear_cliente',{cedula:editando?.cedula,cliente:c});$('cliente-dialogo').close();await cargarClientes();});
-$('nuevo-cliente').onclick=()=>abrirCliente(null);$('buscar').oninput=renderClientes;
+$('nuevo-cliente').onclick=()=>abrirCliente(null);$('buscar').oninput=renderClientes;$('filtro-pagos').onchange=renderClientes;
 async function cargarAntenas(){const r=await api('antenas');const cont=$('lista-antenas');cont.replaceChildren();for(const a of r.antenas||[]){const row=elem('div','');row.className='row';row.append(elem('h3',a.nombre||'Equipo'),elem('small',(a.tipo||'')+' · '+(a.ip||'Sin IP')+' · '+(a.notas||'')));if(/^\d{1,3}(\.\d{1,3}){3}(:\d{1,5})?$/.test(a.ip||'')){const link=elem('a',' Abrir equipo');link.href='http://'+a.ip;link.target='_blank';link.rel='noopener noreferrer';row.append(link);}cont.append(row);}}
 async function iniciar(){
  const r=await api('perfil');perfil=r;$('login').classList.add('hidden');$('salir').classList.remove('hidden');
@@ -97,7 +151,16 @@ async function iniciar(){
  if(permiso('antenas')){$('gestion-antenas').classList.remove('hidden');nav.append(button('Actualizar antenas',cargarAntenas));await cargarAntenas();}
 }
 $('login-form').onsubmit=run(async()=>{const {error}=await db.auth.signInWithPassword({email:$('correo').value.trim(),password:$('clave').value});if(error)throw error;try{await iniciar();}catch(e){await db.auth.signOut({scope:'local'});throw e;}});
-$('cambio-form').onsubmit=run(async()=>{if($('nueva').value!==$('confirmar').value)throw Error('Las contraseñas no coinciden.');await api('cambiar_clave',{clave:$('nueva').value});await iniciar();});
+$('cambio-form').onsubmit=async e=>{
+ e.preventDefault();$('cambio-error').textContent='';
+ const button=e.currentTarget.querySelector('button');button.disabled=true;
+ try{
+   if($('nueva').value!==$('confirmar').value)throw Error('Las contraseñas no coinciden.');
+   await api('cambiar_clave',{clave:$('nueva').value});
+   $('cambio-form').reset();await iniciar();
+ }catch(err){$('cambio-error').textContent=err.message;}
+ finally{button.disabled=false;}
+};
 $('salir').onclick=run(async()=>{await db.auth.signOut({scope:'local'});location.reload();});
 (async()=>{const {data}=await db.auth.getSession();if(data.session){try{await iniciar();}catch(e){await db.auth.signOut({scope:'local'});mensaje(e.message);}}})();
 </script></body></html>

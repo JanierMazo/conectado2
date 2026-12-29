@@ -609,6 +609,14 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
  #admin-sticky-area #admin-tools-slot{padding:5px 10px!important}
 }
 </style>
+<style id="admin-herramientas-seccion">
+#panel-herramientas-admin #admin-tools-slot{padding:12px 0;border:0}
+#panel-herramientas-admin #admin-actions-menu{width:100%}
+#panel-herramientas-admin #admin-actions-trigger{display:none!important}
+#panel-herramientas-admin #admin-actions-list:not(.hidden){position:static!important;width:100%!important;max-width:none!important;max-height:none!important;min-width:0!important;box-shadow:none!important;margin:0!important;padding:12px!important}
+#panel-herramientas-admin #admin-actions-list .flex.flex-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+#panel-herramientas-admin #admin-actions-list button,#panel-herramientas-admin #admin-actions-list label{width:100%;text-align:left}
+</style>
 </head>
 <body class="bg-transparent text-slate-800 min-h-screen flex flex-col justify-between">
 
@@ -697,13 +705,17 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
       <input type="hidden" id="personal-admin-id">
       <label class="block text-sm font-semibold">Nombre<input id="personal-admin-nombre" required class="mt-1 w-full rounded-lg border p-2"></label>
       <label class="block text-sm font-semibold">Correo<input id="personal-admin-correo" type="email" required class="mt-1 w-full rounded-lg border p-2"></label>
+      <label id="personal-admin-clave-wrap" class="block text-sm font-semibold">Contraseña temporal
+        <input id="personal-admin-clave" type="password" minlength="10" autocomplete="new-password" placeholder="Opcional: dejar vacío para generar una" class="mt-1 w-full rounded-lg border p-2">
+        <span class="block text-xs font-normal text-slate-600">Mínimo 10 caracteres. El empleado deberá cambiarla al ingresar.</span>
+      </label>
       <fieldset><legend class="text-sm font-semibold">Permisos</legend><div id="personal-admin-permisos" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2"></div></fieldset>
       <label id="personal-admin-activo-wrap" class="hidden text-sm"><input id="personal-admin-activo" type="checkbox" checked> Acceso activo</label>
       <div class="flex gap-2"><button id="personal-admin-guardar" class="rounded-lg bg-emerald-700 text-white px-3 py-2 font-semibold">Crear empleado</button>
       <button type="button" onclick="limpiarPersonalAdmin()" class="rounded-lg border px-3 py-2">Limpiar</button></div>
     </form>
     <p id="personal-admin-mensaje" role="status" class="text-sm text-emerald-800"></p>
-    <div id="personal-admin-lista" class="space-y-2"></div>
+
   </div>
 </dialog>
 
@@ -902,6 +914,10 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
             <button onclick="cambiarTabAdmin('solicitudes')" id="tab-admin-solicitudes" aria-label="Solicitudes nuevas" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700"><span class="admin-nav-icon" aria-hidden="true">📋</span><span class="admin-nav-label">Solicitudes nuevas</span></button>
             <button onclick="cambiarTabAdmin('tienda')" id="tab-admin-tienda" aria-label="Tienda" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700"><span class="admin-nav-icon" aria-hidden="true">🛒</span><span class="admin-nav-label">Tienda</span></button>
             <button onclick="cambiarTabAdmin('camaras')" id="tab-admin-camaras" aria-label="Solicitudes cámaras" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700"><span class="admin-nav-icon" aria-hidden="true">📹</span><span class="admin-nav-label">Solicitudes cámaras <span id="contador-solicitudes-camaras"></span></span></button>
+            <button type="button" onclick="cambiarTabAdmin('personal')" id="tab-admin-personal" aria-label="Empleados" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700"><span class="admin-nav-icon" aria-hidden="true">♟</span><span class="admin-nav-label">Empleados</span></button>
+            <button type="button" onclick="cambiarTabAdmin('sesiones')" id="tab-admin-sesiones" aria-label="Sesiones" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700"><span class="admin-nav-icon" aria-hidden="true">🔐</span><span class="admin-nav-label">Sesiones</span></button>
+            <button type="button" onclick="cambiarTabAdmin('cobertura')" id="tab-admin-cobertura" aria-label="Cobertura" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700"><span class="admin-nav-icon" aria-hidden="true">📍</span><span class="admin-nav-label">Cobertura</span></button>
+            <button type="button" onclick="cambiarTabAdmin('herramientas')" id="tab-admin-herramientas" aria-label="Herramientas" class="px-6 py-3 font-medium text-sm text-slate-500"><span class="admin-nav-icon" aria-hidden="true">⚙</span><span class="admin-nav-label">Herramientas</span></button>
             <button onclick="cambiarTabAdmin('ips')" id="tab-admin-ips" aria-label="IPs sectoriales y servidor" class="px-6 py-3 font-medium text-sm text-slate-500 hover:text-slate-700"><span class="admin-nav-icon" aria-hidden="true">📡</span><span class="admin-nav-label">IPs sectoriales y servidor</span></button>
         </div>
         <div class="admin-sidebar-spacer"></div>
@@ -916,17 +932,30 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
             </div>
             <div class="admin-header-user"><span class="admin-header-dot"></span><span>Administrador</span><strong>Janier Mazo</strong></div>
           </div>
-          <div id="admin-tools-slot"></div>
+
         </div>
         <div id="admin-content">
-        <section id="panel-sesiones-admin" class="bg-white rounded-2xl border border-emerald-100 p-4 mb-4">
+        <section id="panel-herramientas-admin" class="hidden bg-white rounded-2xl border border-emerald-100 p-4 mb-4">
+          <h3 class="text-lg font-bold text-emerald-900">Herramientas</h3>
+          <p class="text-sm text-slate-600">Acciones de administración de Conectado2.</p>
+          <div id="admin-tools-slot"></div>
+        </section>
+        <section id="panel-personal-admin" class="hidden bg-white rounded-2xl border border-emerald-200 p-4 mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div><h3 class="font-bold text-emerald-900">Usuarios del Portal Interactivo</h3>
+              <p class="text-sm text-slate-600">Crea empleados y asigna sus permisos de acceso.</p></div>
+            <button type="button" onclick="abrirPersonalAdmin()" class="rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white hover:bg-emerald-800">Crear usuario de personal</button>
+          </div>
+          <div id="personal-admin-lista" class="space-y-2 mt-4" aria-live="polite"></div>
+        </section>
+        <section id="panel-sesiones-admin" class="hidden bg-white rounded-2xl border border-emerald-100 p-4 mb-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div><h3 class="font-bold text-emerald-900">Sesiones del administrador</h3><p class="text-xs text-slate-600">Hasta 5 sesiones activas. Se consideran inactivas después de 15 minutos sin actividad.</p></div>
             <button type="button" onclick="mostrarSesionesPrincipal()" class="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-bold text-white">Gestionar sesiones</button>
           </div>
           <div id="lista-sesiones-principal" class="mt-2 space-y-2" aria-live="polite"></div>
         </section>
-        <section id="admin-cobertura" aria-labelledby="admin-cobertura-titulo">
+        <section id="admin-cobertura" class="hidden" aria-labelledby="admin-cobertura-titulo">
           <h3 id="admin-cobertura-titulo" class="text-lg font-bold text-emerald-900">Cobertura y ampliaciones</h3>
           <p class="text-sm text-slate-600">Estado de las veredas y puntos pendientes de instalación.</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
@@ -2527,6 +2556,10 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
 
     function cambiarTabAdmin(seccion) {
      const tabs = {
+         herramientas: { btn: document.getElementById('tab-admin-herramientas'), sec: document.getElementById('panel-herramientas-admin') },
+         personal: { btn: document.getElementById('tab-admin-personal'), sec: document.getElementById('panel-personal-admin') },
+         sesiones: { btn: document.getElementById('tab-admin-sesiones'), sec: document.getElementById('panel-sesiones-admin') },
+         cobertura: { btn: document.getElementById('tab-admin-cobertura'), sec: document.getElementById('admin-cobertura') },
          activos: { btn: document.getElementById('tab-admin-activos'), sec: document.getElementById('seccion-admin-activos') },
          solicitudes: { btn: document.getElementById('tab-admin-solicitudes'), sec: document.getElementById('seccion-admin-solicitudes') },
          tienda: { btn: document.getElementById('tab-admin-tienda'), sec: document.getElementById('seccion-admin-tienda') },
@@ -2542,6 +2575,9 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
      if (tabs[seccion]) {
          tabs[seccion].btn.className = "px-6 py-3 font-bold text-sm border-b-2 border-emerald-600 text-emerald-700";
          tabs[seccion].sec.classList.remove('hidden');
+         if (seccion === 'personal') cargarPersonalAdmin();
+         if (seccion === 'sesiones') mostrarSesionesPrincipal();
+         if (seccion === 'cobertura') cargarCoberturaConectado2();
          if (seccion === 'solicitudes') cargarSolicitudesNuevasAdmin();
          if (seccion === 'ips') cargarEquiposRed();
          if (seccion === 'camaras') cargarSolicitudesCamaras();
@@ -2585,7 +2621,10 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
         const {data,error} = await supabaseClient.functions.invoke('portal-empleados',{body:{action,...body}});
         if(error) {
             let mensaje=error.message;
-            try { const detalle=await error.context.json(); mensaje=detalle.error||mensaje; } catch {}
+            if(error.name==='FunctionsFetchError' || error.name==='FunctionsRelayError') {
+                mensaje='No se pudo conectar con portal-empleados. Verifica que esté desplegada en este proyecto de Supabase y revisa sus registros.';
+            }
+            try { const detalle=await error.context.json(); mensaje=detalle.error||detalle.message||mensaje; } catch {}
             throw new Error(mensaje);
         }
         if(!data?.ok) throw new Error(data?.error||'No se pudo completar la acción.');
@@ -2593,20 +2632,23 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
     }
     function limpiarPersonalAdmin() {
         personalEl('form').reset(); personalEl('id').value=''; personalEl('correo').disabled=false;
-        personalEl('activo-wrap').classList.add('hidden'); personalEl('guardar').textContent='Crear empleado';
+        personalEl('activo-wrap').classList.add('hidden'); personalEl('clave-wrap').classList.remove('hidden'); personalEl('clave').value=''; personalEl('guardar').textContent='Crear empleado';
     }
     function mensajePersonalAdmin(texto, error=false) {
         const el=personalEl('mensaje'); el.textContent=texto;
         el.className='text-sm '+(error?'text-red-700':'text-emerald-800');
     }
-    async function abrirPersonalAdmin() {
-        if(!verificarAdminUnico()) return;
+    function inicializarPermisosPersonal() {
         const permisos=personalEl('permisos');
         if(!permisos.children.length) for(const [k,nombre] of Object.entries(permisosPersonalAdmin)) {
             const label=document.createElement('label'); label.className='text-sm flex items-center gap-2';
             const check=document.createElement('input'); check.type='checkbox'; check.value=k;
             label.append(check,document.createTextNode(nombre)); permisos.append(label);
         }
+    }
+    async function abrirPersonalAdmin() {
+        if(!verificarAdminUnico()) return;
+        inicializarPermisosPersonal();
         limpiarPersonalAdmin(); mensajePersonalAdmin('');
         document.getElementById('dialogo-personal-admin').showModal();
         await cargarPersonalAdmin();
@@ -2626,15 +2668,20 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
                 const estado=document.createElement('p'); estado.className='text-xs text-slate-600'; estado.textContent=emp.activo?'Activo':'Inactivo';
                 const acciones=document.createElement('div'); acciones.className='flex flex-wrap gap-2 mt-2';
                 acciones.append(botonPersonalAdmin('Editar permisos',()=>{
+                    const dialogo=document.getElementById('dialogo-personal-admin');
+                    if(!dialogo.open) dialogo.showModal();
+                    inicializarPermisosPersonal(); limpiarPersonalAdmin();
                     personalEl('id').value=emp.auth_user_id; personalEl('nombre').value=emp.nombre;
-                    personalEl('correo').value=emp.correo; personalEl('correo').disabled=true;
+                    personalEl('correo').value=emp.correo; personalEl('correo').disabled=true; personalEl('clave').value=''; personalEl('clave-wrap').classList.add('hidden');
                     personalEl('activo').checked=emp.activo; personalEl('activo-wrap').classList.remove('hidden');
                     personalEl('guardar').textContent='Guardar permisos';
                     for(const c of personalEl('permisos').querySelectorAll('input')) c.checked=emp.permisos?.[c.value]===true;
                     personalEl('form').scrollIntoView({block:'nearest'});
                 }),botonPersonalAdmin('Restablecer clave',async()=>{
                     if(!confirm('¿Restablecer la contraseña del empleado?')) return;
-                    const r=await apiPersonalAdmin('reset_empleado',{id:emp.auth_user_id});
+                    const clave=prompt('Nueva clave temporal (mínimo 10 caracteres). Déjala vacía para generar una automáticamente.');
+                    if(clave===null) return;
+                    const r=await apiPersonalAdmin('reset_empleado',{id:emp.auth_user_id,clave_temporal:clave});
                     prompt('Clave temporal. Compártela por un canal privado.',r.clave);
                 }),botonPersonalAdmin('Eliminar acceso',async()=>{
                     if(!confirm('¿Eliminar definitivamente el acceso de este empleado?')) return;
@@ -2644,14 +2691,14 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
                 fila.append(titulo,estado,acciones); lista.append(fila);
             }
             if(!lista.children.length) lista.textContent='Todavía no hay empleados registrados.';
-        } catch(e) { lista.textContent=''; mensajePersonalAdmin(e.message,true); }
+        } catch(e) { lista.textContent='No se pudo cargar el personal: '+e.message; mensajePersonalAdmin(e.message,true); }
     }
     document.getElementById('personal-admin-form').addEventListener('submit',async e=>{
         e.preventDefault(); const boton=personalEl('guardar'); boton.disabled=true;
         try {
             const id=personalEl('id').value;
             const permisos=Object.fromEntries([...personalEl('permisos').querySelectorAll('input')].map(c=>[c.value,c.checked]));
-            const r=await apiPersonalAdmin(id?'editar_empleado':'crear_empleado',{id,nombre:personalEl('nombre').value.trim(),correo:personalEl('correo').value.trim(),permisos,activo:personalEl('activo').checked});
+            const r=await apiPersonalAdmin(id?'editar_empleado':'crear_empleado',{id,nombre:personalEl('nombre').value.trim(),correo:personalEl('correo').value.trim(),clave_temporal:id?undefined:personalEl('clave').value,permisos,activo:personalEl('activo').checked});
             if(r.clave) prompt('Clave temporal. Compártela por un canal privado.',r.clave);
             limpiarPersonalAdmin(); await cargarPersonalAdmin(); mensajePersonalAdmin('Acceso guardado.');
         } catch(err) { mensajePersonalAdmin(err.message,true); } finally { boton.disabled=false; }
@@ -2877,8 +2924,11 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
         document.getElementById('welcome-msg').innerText = 'Bienvenido, Janier';
         document.getElementById('admin-actions-menu').classList.remove('hidden');
         document.getElementById('admin-tools-slot').appendChild(document.getElementById('admin-actions-menu'));
+        document.getElementById('admin-actions-list').classList.remove('hidden');
+        document.getElementById('admin-actions-trigger').setAttribute('aria-expanded','true');
         document.body.classList.add('admin-mode');
         document.getElementById('admin-title-panel').innerText = 'Panel de Administración (Janier Mazo)';
+        cambiarTabAdmin('activos');
 
         cargarDatosAdmin();
         cargarSolicitudesNuevasAdmin();
@@ -5904,6 +5954,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const menuHerramientas = document.getElementById('admin-actions-list');
         const botonHerramientas = document.getElementById('admin-actions-trigger');
         const cerrarHerramientas = () => {
+            if (document.getElementById('admin-tools-slot')?.contains(document.getElementById('admin-actions-menu'))) return;
             if (menuHerramientas && !menuHerramientas.classList.contains('hidden')) menuHerramientas.classList.add('hidden');
             if (botonHerramientas) botonHerramientas.setAttribute('aria-expanded', 'false');
         };
