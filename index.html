@@ -893,7 +893,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
             </div>
             <div class="admin-header-user"><span class="admin-header-dot"></span><span>Administrador</span><strong>Janier Mazo</strong></div>
           </div>
-          <div id="admin-tools-slot"></div>
+          <div id="admin-tools-slot"><a href="portal-interactivo.html" class="mr-3 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white">Portal Interactivo · Personal</a></div>
         </div>
         <div id="admin-content">
         <section id="admin-cobertura" aria-labelledby="admin-cobertura-titulo">
@@ -1591,6 +1591,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
                 <h4 class="font-bold text-white text-sm">Enlaces rápidos</h4>
                 <ul class="space-y-1.5 text-emerald-300/80">
                     <li><a href="#" onclick="irInicio(); return false;" class="hover:text-white transition">Inicio</a></li>
+                    <li><a href="portal-interactivo.html" class="hover:text-white transition">Portal Interactivo · Personal</a></li>
                     <li><a href="#" onclick="iniciarSolicitudDesdeTienda(); return false;" class="hover:text-white transition">Solicitar Servicio</a></li>
                     <li><a href="#" onclick="abrirTiendaPublica(); return false;" class="hover:text-white transition">Tienda y Equipos</a></li>
                     <li><a href="#" onclick="abrirModalAuthExclusivo('user'); return false;" class="hover:text-white transition">Portal Usuarios</a></li>
@@ -4368,15 +4369,33 @@ history.replaceState(null, '', window.location.pathname + window.location.search
 
     let ultimaConsultaSolicitudes = 0;
     let filasSolicitudesRenderizadas;
+    function equiposSolicitudConPreciosActuales(valor) {
+        let items = valor;
+        if (typeof items === 'string') {
+            try { items = JSON.parse(items); } catch (_) { items = []; }
+        }
+        if (!Array.isArray(items)) return [];
+        return items.map(item => {
+            const producto = item.id != null
+                ? listaProductosTienda.find(p => String(p.id) === String(item.id))
+                : listaProductosTienda.find(p => String(p.nombre || '').trim().toLowerCase() === String(item.nombre || '').trim().toLowerCase());
+            const vigente = producto ? precioActualProducto(producto) : NaN;
+            const disponible = Number.isFinite(vigente) && vigente >= 0;
+            return { ...item, precio_guardado: Number(item.precio || 0),
+                precio: disponible ? vigente : Number(item.precio || 0), precio_vigente: disponible };
+        });
+    }
+
     function resumenEquiposSolicitudAdmin(valor) {
         let items = valor;
         if (typeof items === 'string') {
             try { items = JSON.parse(items); } catch (_) { items = []; }
         }
-        if (!Array.isArray(items) || !items.length) return '<span class="text-slate-400">Sin equipos indicados</span>';
+        items = equiposSolicitudConPreciosActuales(items);
+        if (!items.length) return '<span class="text-slate-400">Sin equipos indicados</span>';
         const formato = importe => '$' + Number(importe || 0).toLocaleString('es-CO') + ' COP';
         const total = items.reduce((sum, item) => sum + Number(item.precio || 0), 0);
-        return `<div class="space-y-1">${items.map(item => `<div>${escaparHtmlSolicitud(item.nombre)} <span class="font-semibold">${formato(item.precio)}</span></div>`).join('')}<div class="border-t pt-1 font-bold text-emerald-700">Equipos: ${formato(total)}</div><div class="text-slate-500">Instalación aparte: ${formato(50000)}</div></div>`;
+        return `<div class="space-y-1">${items.map(item => `<div>${escaparHtmlSolicitud(item.nombre)} <span class="font-semibold">${formato(item.precio)}</span>${!item.precio_vigente ? '<small class="block text-amber-700">Precio original · verificar catálogo</small>' : item.precio !== item.precio_guardado ? `<small class="block text-emerald-700">Antes: ${formato(item.precio_guardado)}</small>` : ''}</div>`).join('')}<div class="border-t pt-1 font-bold text-emerald-700">Equipos: ${formato(total)}</div><div class="text-slate-500">Instalación aparte: ${formato(50000)}</div></div>`;
     }
 
     function enlaceWhatsAppSolicitud(solicitud) {
@@ -4402,6 +4421,8 @@ history.replaceState(null, '', window.location.pathname + window.location.search
     async function cargarSolicitudesNuevasAdmin() {
         if (!adminActual) return;
         const consulta = ++ultimaConsultaSolicitudes;
+        await cargarProductosTienda();
+        if (!adminActual || consulta !== ultimaConsultaSolicitudes) return;
         const { data, count, error } = await supabaseClient.from('solicitudes_nuevas').select('*', { count: 'exact' });
         if (!adminActual || consulta !== ultimaConsultaSolicitudes) return;
 
@@ -4479,7 +4500,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
                 fecha_corte: '24',
                 promocion: 'No',
                 solicitud_tienda: Array.isArray(solicitud.equipos_seleccionados)
-                    ? solicitud.equipos_seleccionados.map(item => `${item.nombre} ($${Number(item.precio || 0).toLocaleString('es-CO')})`).join(' + ')
+                    ? equiposSolicitudConPreciosActuales(solicitud.equipos_seleccionados).map(item => `${item.nombre} ($${Number(item.precio || 0).toLocaleString('es-CO')})`).join(' + ')
                     : '',
                 aprobado: true
             };
@@ -4994,15 +5015,14 @@ cargarDatosAdmin();
                 descripcion: document.getElementById('prod-desc').value.trim()
             };
 
-            if(id) {
-                await supabaseClient.from('productos_tienda').update(producto).eq('id', id);
-            } else {
-                await supabaseClient.from('productos_tienda').insert([producto]);
-            }
-
-            alert('¡Producto guardado!');
+            const resultado = id
+                ? await supabaseClient.from('productos_tienda').update(producto).eq('id', id)
+                : await supabaseClient.from('productos_tienda').insert([producto]);
+            if (resultado.error) throw resultado.error;
+            await cargarProductosTienda();
+            await cargarSolicitudesNuevasAdmin();
+            alert('¡Producto guardado! Las solicitudes pendientes muestran el precio vigente.');
             cerrarModalProducto();
-            cargarProductosTienda();
         } catch(err) {
             alert('⚠️ Error: ' + err.message);
         } finally {
