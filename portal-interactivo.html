@@ -15,6 +15,7 @@
 <section id="gestion-empleados" class="card hidden"><h2>Personal y permisos</h2><p class="muted">Solo tú puedes crear, editar y eliminar accesos de empleados.</p>
 <form id="empleado-form"><input id="emp-id" type="hidden"><div class="grid"><label>Nombre<input id="emp-nombre" required></label><label>Correo<input id="emp-correo" type="email" required></label></div><div id="permisos" class="grid"></div><label id="activo-wrap" class="hidden"><input id="emp-activo" type="checkbox" checked> Acceso activo</label><div class="actions"><button id="emp-guardar">Crear empleado</button><button type="button" class="secondary" id="emp-cancelar">Limpiar</button></div></form><div id="lista-empleados"></div></section>
 <section id="gestion-clientes" class="card hidden"><h2>Clientes y facturación</h2><button id="nuevo-cliente" class="hidden">Crear cliente</button><label>Buscar<input id="buscar" placeholder="Nombre o cédula"></label><label>Estado de pago<select id="filtro-pagos"><option value="todos">Todos</option><option value="Pagado">Pagados</option><option value="Pendiente">Pendientes de pago</option><option value="Sin factura">Sin factura</option></select></label><p id="resumen-pagos" class="muted" aria-live="polite"></p><div id="lista-clientes"></div></section>
+<section id="gestion-solicitudes" class="card hidden"><h2>Solicitudes nuevas</h2><p class="muted">Consulta los datos de contacto y coordina por WhatsApp.</p><button id="actualizar-solicitudes" type="button" class="secondary">Actualizar</button><div id="lista-solicitudes"></div></section>
 <section id="gestion-antenas" class="card hidden"><h2>Información de antenas</h2><div id="lista-antenas"></div></section>
 </section>
 <p id="mensaje" class="err" role="alert"></p>
@@ -23,7 +24,7 @@
 <script>
 const db=supabase.createClient('https://vebsnjvihcxigmkvcsem.supabase.co','sb_publishable_hTGwIFWA4k9Hp17yq4S9Ig_pey76aob',{auth:{storageKey:'conectado2-portal-personal-auth'}});
 const $=id=>document.getElementById(id);
-const labels={consultar:'Consultar clientes',facturas:'Generar y compartir facturas',estados:'Cambiar estado del servicio',claves:'Restablecer claves de clientes',crear:'Crear clientes',editar:'Editar datos de clientes',antenas:'Consultar antenas'};
+const labels={solicitudes:'Solicitudes nuevas y WhatsApp',consultar:'Consultar clientes',facturas:'Generar y compartir facturas',estados:'Cambiar estado del servicio',claves:'Restablecer claves de clientes',crear:'Crear clientes',editar:'Editar datos de clientes',antenas:'Consultar antenas'};
 let perfil=null,clientes=[],empleados=[],editando=null;
 function mensaje(t=''){$('mensaje').textContent=t;}
 async function api(action,body={}){
@@ -140,6 +141,28 @@ const campos=['cedula','nombre','apellido','celular','municipio','vereda','direc
 function abrirCliente(c){editando=c||null;$('cliente-titulo').textContent=c?'Editar cliente':'Crear cliente';for(const k of campos)$('c-'+k).value=c?.[k]||'';$('c-cedula').readOnly=!!c;$('cliente-dialogo').showModal();}
 $('cliente-form').onsubmit=run(async()=>{const c=Object.fromEntries(campos.map(k=>[k,$('c-'+k).value.trim()]));await api(editando?'editar_cliente':'crear_cliente',{cedula:editando?.cedula,cliente:c});$('cliente-dialogo').close();await cargarClientes();});
 $('nuevo-cliente').onclick=()=>abrirCliente(null);$('buscar').oninput=renderClientes;$('filtro-pagos').onchange=renderClientes;
+async function cargarSolicitudes(){
+ const r=await api('solicitudes'),cont=$('lista-solicitudes');cont.replaceChildren();
+ for(const s of r.solicitudes||[]){
+   const row=elem('div','');row.className='row';
+   row.append(elem('h3',[s.nombre,s.apellido].filter(Boolean).join(' ')),elem('small','CC '+s.cedula+' · '+(s.municipio||'Sin municipio')+' · '+(s.vereda||'Sin vereda')));
+   const telRaw=String(s.celular||'').replace(/\D/g,''),tel=telRaw.length===10?'57'+telRaw:telRaw;
+   row.append(elem('p',s.celular||'Sin celular'));
+   if(/^57\d{10}$/.test(tel)){
+     const b=elem('button','Contactar por WhatsApp');b.type='button';
+     b.onclick=async()=>{
+       // Abrir desde el clic conserva el permiso del navegador para abrir pestañas.
+       const nombre=String(s.nombre||'vecino').trim().split(/\s+/)[0];
+       const texto='Hola, '+nombre+'. Gracias por tu solicitud de internet en Conectado2. ¿Nos confirmas si estás de acuerdo con las condiciones? Puedes leerlas en https://conectado2.com/. Si estás de acuerdo, coordinamos la consignación de los equipos y la visita. ¿Nos compartes también tu ubicación?';
+       window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(texto),'_blank','noopener,noreferrer');
+       try{await api('contactar_solicitud',{cedula:s.cedula});}catch(e){aviso.textContent='No se pudo registrar el contacto: '+e.message;aviso.className='err';}
+     };row.append(b);
+   }
+   const aviso=elem('p','');aviso.setAttribute('role','status');row.append(aviso);cont.append(row);
+ }
+ if(!cont.children.length)cont.textContent='No hay solicitudes nuevas.';
+}
+$('actualizar-solicitudes').onclick=run(cargarSolicitudes);
 async function cargarAntenas(){const r=await api('antenas');const cont=$('lista-antenas');cont.replaceChildren();for(const a of r.antenas||[]){const row=elem('div','');row.className='row';row.append(elem('h3',a.nombre||'Equipo'),elem('small',(a.tipo||'')+' · '+(a.ip||'Sin IP')+' · '+(a.notas||'')));if(/^\d{1,3}(\.\d{1,3}){3}(:\d{1,5})?$/.test(a.ip||'')){const link=elem('a',' Abrir equipo');link.href='http://'+a.ip;link.target='_blank';link.rel='noopener noreferrer';row.append(link);}cont.append(row);}}
 async function iniciar(){
  const r=await api('perfil');perfil=r;$('login').classList.add('hidden');$('salir').classList.remove('hidden');
@@ -148,6 +171,7 @@ async function iniciar(){
  const nav=$('nav');nav.replaceChildren();
  if(r.owner){$('gestion-empleados').classList.remove('hidden');nav.append(button('Personal y permisos',cargarEmpleados));await cargarEmpleados();}
  if(['consultar','facturas','estados','claves','crear','editar'].some(permiso)){$('gestion-clientes').classList.remove('hidden');nav.append(button('Actualizar clientes',cargarClientes));$('nuevo-cliente').classList.toggle('hidden',!permiso('crear'));await cargarClientes();}
+ if(permiso('solicitudes')){$('gestion-solicitudes').classList.remove('hidden');nav.append(button('Solicitudes nuevas',cargarSolicitudes));await cargarSolicitudes();}
  if(permiso('antenas')){$('gestion-antenas').classList.remove('hidden');nav.append(button('Actualizar antenas',cargarAntenas));await cargarAntenas();}
 }
 $('login-form').onsubmit=run(async()=>{const {error}=await db.auth.signInWithPassword({email:$('correo').value.trim(),password:$('clave').value});if(error)throw error;try{await iniciar();}catch(e){await db.auth.signOut({scope:'local'});throw e;}});

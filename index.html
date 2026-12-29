@@ -2628,7 +2628,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
         if(heartbeatAdmin){clearInterval(heartbeatAdmin);heartbeatAdmin=null;}
         if(adminActual){try{await supabaseClient.rpc('panel_principal_liberar_sesion');}catch(e){console.warn(e);}}
     }
-    const permisosPersonalAdmin = {consultar:'Consultar clientes',facturas:'Enviar facturas',estados:'Cambiar estados',claves:'Restablecer claves de clientes',crear:'Crear clientes',editar:'Editar clientes',antenas:'Consultar antenas'};
+    const permisosPersonalAdmin = {solicitudes:'Consultar solicitudes nuevas y contactar por WhatsApp',consultar:'Consultar clientes',facturas:'Enviar facturas',estados:'Cambiar estados',claves:'Restablecer claves de clientes',crear:'Crear clientes',editar:'Editar clientes',antenas:'Consultar antenas'};
     const personalEl = id => document.getElementById('personal-admin-'+id);
     async function apiPersonalAdmin(action, body={}) {
         if (!verificarAdminUnico()) throw new Error('Solo el administrador principal puede gestionar personal.');
