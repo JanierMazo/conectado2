@@ -107,8 +107,8 @@ function renderClientes(){
  };return b;};
  if(permiso('facturas'))act.append(
    accion('Generar factura',async()=>{await api('factura',{cedula:c.cedula});await cargarClientes();avisoDeCliente(c,'Factura disponible.');}),
-   accion('Descargar PDF',()=>{pdfFactura(c);avisoDeCliente(c,'PDF preparado.');}),
-   accion('Enviar factura',()=>enviarFactura(c))
+   accion('Descargar PDF',async()=>{await api('actividad_cliente',{tipo:'pdf',cedula:c.cedula});pdfFactura(c);avisoDeCliente(c,'PDF preparado.');}),
+   accion('Enviar factura',async()=>{enviarFactura(c);await api('actividad_cliente',{tipo:'whatsapp',cedula:c.cedula});})
  );
  if(permiso('estados'))act.append(accion(c.estado_servicio==='Activo'?'Suspender':'Reactivar',async()=>{const estado=c.estado_servicio==='Activo'?'Suspendido':'Activo';if(confirm('¿Cambiar estado a '+estado+'?')){await api('estado',{cedula:c.cedula,estado});await cargarClientes();}}));
  if(permiso('claves'))act.append(accion('Restablecer clave',async()=>{if(confirm('¿Restablecer la clave del cliente?')){const r=await api('reset_cliente',{cedula:c.cedula});prompt('Clave temporal para compartir de forma privada',r.clave);}}));

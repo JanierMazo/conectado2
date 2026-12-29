@@ -935,6 +935,20 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
 
         </div>
         <div id="admin-content">
+<dialog id="dialogo-actividad-empleado" class="m-auto w-[min(94vw,680px)] max-h-[90dvh] overflow-auto rounded-2xl bg-white p-5 shadow-xl backdrop:bg-slate-900/60">
+ <div class="space-y-3">
+  <div class="flex items-center justify-between gap-3"><h2 class="text-xl font-bold text-emerald-900" id="actividad-titulo">Actividad del empleado</h2>
+   <button type="button" onclick="document.getElementById('dialogo-actividad-empleado').close()" class="rounded-lg border px-3 py-1">Cerrar</button></div>
+  <p id="actividad-resumen" class="text-sm font-semibold text-emerald-800"></p>
+  <div id="actividad-lista" class="space-y-2" aria-live="polite"></div>
+  <div class="flex items-center gap-3">
+   <button id="actividad-anterior" type="button" class="rounded-lg border px-3 py-1">Anterior</button>
+   <span id="actividad-pagina" class="text-sm"></span>
+   <button id="actividad-siguiente" type="button" class="rounded-lg border px-3 py-1">Siguiente</button>
+  </div>
+  <p class="text-xs text-slate-500">Hora de Colombia. Se registran las acciones realizadas mediante el portal.</p>
+ </div>
+</dialog>
         <section id="panel-herramientas-admin" class="hidden bg-white rounded-2xl border border-emerald-100 p-4 mb-4">
           <h3 class="text-lg font-bold text-emerald-900">Herramientas</h3>
           <p class="text-sm text-slate-600">Acciones de administración de Conectado2.</p>
@@ -2658,6 +2672,39 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
         b.className='rounded-lg border border-emerald-200 bg-white px-2 py-1 text-xs font-semibold';
         b.onclick=async()=>{try{await fn();}catch(e){mensajePersonalAdmin(e.message,true);}}; return b;
     }
+    let empleadoActividadActual=null, paginaActividadActual=0;
+    async function abrirActividadEmpleado(emp) {
+        if(!verificarAdminUnico()) return;
+        empleadoActividadActual=emp;
+        document.getElementById('actividad-titulo').textContent='Actividad · '+emp.nombre;
+        const dialogo=document.getElementById('dialogo-actividad-empleado');
+        if(!dialogo.open) dialogo.showModal();
+        await cargarActividadEmpleado(0);
+    }
+    async function cargarActividadEmpleado(pagina) {
+        if(!verificarAdminUnico()||!empleadoActividadActual) return;
+        const lista=document.getElementById('actividad-lista');
+        const resumen=document.getElementById('actividad-resumen');
+        const anterior=document.getElementById('actividad-anterior'), siguiente=document.getElementById('actividad-siguiente');
+        lista.textContent='Cargando actividad…'; resumen.textContent=''; anterior.disabled=true; siguiente.disabled=true;
+        try {
+            const r=await apiPersonalAdmin('historial_empleado',{id:empleadoActividadActual.auth_user_id,pagina});
+            paginaActividadActual=pagina; lista.replaceChildren();
+            resumen.textContent='Ingresos registrados: '+r.ingresos+' · Eventos: '+r.total;
+            for(const evento of r.actividades) {
+                const fila=document.createElement('div'); fila.className='rounded-lg border border-emerald-100 p-3';
+                const titulo=document.createElement('p'); titulo.className='font-semibold'; titulo.textContent=evento.accion;
+                const fecha=document.createElement('p'); fecha.className='text-xs text-slate-600';
+                fecha.textContent=new Date(evento.creado_en).toLocaleString('es-CO',{timeZone:'America/Bogota'})+' · '+evento.resultado+(evento.detalle?' · '+evento.detalle:'');
+                fila.append(titulo,fecha); lista.append(fila);
+            }
+            if(!r.actividades.length) lista.textContent='Aún no hay actividad registrada.';
+            document.getElementById('actividad-pagina').textContent='Página '+(pagina+1);
+            anterior.disabled=pagina===0; siguiente.disabled=(pagina+1)*100>=r.total;
+            anterior.onclick=()=>cargarActividadEmpleado(pagina-1);
+            siguiente.onclick=()=>cargarActividadEmpleado(pagina+1);
+        } catch(e) { lista.textContent='No se pudo cargar la actividad: '+e.message; }
+    }
     async function cargarPersonalAdmin() {
         const lista=personalEl('lista'); lista.textContent='Cargando personal…';
         try {
@@ -2667,7 +2714,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
                 const titulo=document.createElement('p'); titulo.className='font-semibold'; titulo.textContent=emp.nombre+' · '+emp.correo;
                 const estado=document.createElement('p'); estado.className='text-xs text-slate-600'; estado.textContent=emp.activo?'Activo':'Inactivo';
                 const acciones=document.createElement('div'); acciones.className='flex flex-wrap gap-2 mt-2';
-                acciones.append(botonPersonalAdmin('Editar permisos',()=>{
+                acciones.append(botonPersonalAdmin('Ver actividad',()=>abrirActividadEmpleado(emp)),botonPersonalAdmin('Editar permisos',()=>{
                     const dialogo=document.getElementById('dialogo-personal-admin');
                     if(!dialogo.open) dialogo.showModal();
                     inicializarPermisosPersonal(); limpiarPersonalAdmin();
