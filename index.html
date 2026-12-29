@@ -596,6 +596,19 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
 #modal-registrar-pago > div, #modal-boveda-comprobantes > div { position:relative; max-height:92dvh; overflow-y:auto; }
 #pago-historico-actions.hidden, #pago-mes-wrap.hidden, #pago-metodo-wrap.hidden, #pago-comprobante-wrap.hidden, #btn-guardar-pago.hidden { display:none!important; }
 </style>
+<style id="encabezado-admin-compacto">
+#admin-title-card{min-height:0!important;padding:12px clamp(16px,2.5vw,32px)!important;gap:8px!important;align-items:center!important}
+#admin-title-card h2{font-size:19px!important;line-height:1.2}
+#admin-title-card p{font-size:12px;line-height:1.3;margin-top:3px}
+#admin-sticky-area #admin-tools-slot{padding:5px clamp(16px,2.5vw,32px)!important}
+#admin-sticky-area #admin-actions-trigger{padding:7px 10px!important;font-size:12px}
+@media(max-width:760px){
+ #admin-title-card{padding:10px 12px!important;align-items:flex-start!important;gap:5px!important}
+ #admin-title-card h2{font-size:16px!important}
+ #admin-title-card p{font-size:11px}
+ #admin-sticky-area #admin-tools-slot{padding:5px 10px!important}
+}
+</style>
 </head>
 <body class="bg-transparent text-slate-800 min-h-screen flex flex-col justify-between">
 
@@ -1467,7 +1480,7 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
 
 <!-- MODAL EDITAR USUARIO -->
 <div id="modal-editar" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-100 space-y-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-100 space-y-4" style="max-height:90dvh;overflow-y:auto">
         <h3 class="text-xl font-bold text-slate-900">Editar Usuario y Factura</h3>
         <form onsubmit="guardarEdicionAdmin(event)" class="space-y-3">
             <input type="hidden" id="edit-cedula-original">
@@ -1485,6 +1498,13 @@ body.admin-mode>main{width:100%!important;max-width:none!important;margin:0!impo
              <input type="text" id="edit-celular" class="w-full px-3 py-2 border rounded-lg text-sm" placeholder="Ej: 3024472764">
          </div>
             </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label for="edit-municipio" class="block text-xs font-semibold text-slate-500 uppercase">Municipio</label>
+                    <select id="edit-municipio" onchange="cargarVeredasEdicionCliente()" class="w-full px-3 py-2 border rounded-lg text-sm"></select></div>
+                <div><label for="edit-vereda" class="block text-xs font-semibold text-slate-500 uppercase">Vereda</label>
+                    <select id="edit-vereda" class="w-full px-3 py-2 border rounded-lg text-sm"></select></div>
+            </div>
+            <p class="text-xs text-slate-500">La dirección de instalación puede incluir el nombre de la finca y otras indicaciones.</p>
             <div class="grid grid-cols-3 gap-3">
                 <div><label for="edit-fecha-inicio-contrato" class="block text-xs font-semibold text-slate-500 uppercase">Fecha de inicio del servicio</label><input type="date" id="edit-fecha-inicio-contrato" class="w-full px-3 py-2 border rounded-lg text-sm"></div>
                 <div><label for="edit-direccion-instalacion" class="block text-xs font-semibold text-slate-500 uppercase">Dirección de instalación</label><input type="text" id="edit-direccion-instalacion" class="w-full px-3 py-2 border rounded-lg text-sm"></div>
@@ -4546,6 +4566,28 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         await cargarDatosAdmin();
     }
 
+    function cargarVeredasEdicionCliente(preferida = '') {
+        const municipio = document.getElementById('edit-municipio').value;
+        const select = document.getElementById('edit-vereda');
+        const veredas = catalogoVeredas[municipio] || [];
+        const previa = typeof preferida === 'string' && preferida ? preferida : '';
+        select.replaceChildren(new Option('Selecciona una vereda', ''), ...veredas.map(v => new Option(v, v)));
+        // Conserva nombres antiguos hasta que el administrador elija otro.
+        if (previa && !veredas.includes(previa)) select.add(new Option(previa, previa));
+        if (previa) select.value = previa;
+        select.disabled = !municipio;
+    }
+
+    function cargarUbicacionEdicionCliente(user) {
+        const select = document.getElementById('edit-municipio');
+        const actual = String(user.municipio || '').trim();
+        const municipio = municipiosCobertura.find(m => m.toLocaleLowerCase() === actual.toLocaleLowerCase()) || actual;
+        select.replaceChildren(new Option('Sin seleccionar', ''), ...municipiosCobertura.map(m => new Option(m, m)));
+        if (municipio && !municipiosCobertura.includes(municipio)) select.add(new Option(municipio, municipio));
+        select.value = municipio;
+        cargarVeredasEdicionCliente(String(user.vereda || '').trim());
+    }
+
     function abrirModalEditar(user) {
         if(!verificarAdminUnico('editar')) return;
         document.getElementById('edit-cedula-original').value = user.cedula;
@@ -4557,6 +4599,7 @@ history.replaceState(null, '', window.location.pathname + window.location.search
         document.getElementById('edit-megas').value = user.cantidad_megas || '20 Mbps';
         document.getElementById('edit-fecha-inicio-contrato').value = user.fecha_inicio_contrato || '';
         document.getElementById('edit-direccion-instalacion').value = user.direccion_instalacion || '';
+        cargarUbicacionEdicionCliente(user);
         document.getElementById('edit-valor').value = user.valor_servicio || 0;
         document.getElementById('edit-promocion').value = user.promocion || 'No';
         document.getElementById('modal-editar').classList.add('flex');
@@ -4689,6 +4732,8 @@ Por favor envíanos el comprobante por este medio una vez realices el pago. ¡Gr
             cantidad_megas: document.getElementById('edit-megas').value,
             fecha_inicio_contrato: document.getElementById('edit-fecha-inicio-contrato').value || null,
             direccion_instalacion: document.getElementById('edit-direccion-instalacion').value.trim() || null,
+            municipio: document.getElementById('edit-municipio').value || null,
+            vereda: document.getElementById('edit-vereda').value || null,
             valor_servicio: parseFloat(document.getElementById('edit-valor').value),
             promocion: document.getElementById('edit-promocion').value,
             ip_antena: document.getElementById('edit-ip-antena').value.trim(),
