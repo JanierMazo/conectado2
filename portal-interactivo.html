@@ -27,9 +27,23 @@ const $=id=>document.getElementById(id);
 const labels={solicitudes:'Solicitudes nuevas y WhatsApp',consultar:'Consultar clientes',facturas:'Generar y compartir facturas',estados:'Cambiar estado del servicio',claves:'Restablecer claves de clientes',crear:'Crear clientes',editar:'Editar datos de clientes',antenas:'Consultar antenas'};
 let perfil=null,clientes=[],empleados=[],editando=null;
 function mensaje(t=''){$('mensaje').textContent=t;}
+function sesionTerminada(){
+ const e=Error('Tu sesión terminó. Ingresa nuevamente.');e.sesionTerminada=true;return e;
+}
+async function volverAlIngreso(texto){
+ try{await db.auth.signOut({scope:'local'});}catch{}
+ // El portal tiene su propia clave de almacenamiento.
+ try{localStorage.removeItem('conectado2-portal-personal-auth');
+     sessionStorage.setItem('c2-portal-aviso',texto);}catch{}
+ location.replace(location.pathname);
+}
+try{
+ const aviso=sessionStorage.getItem('c2-portal-aviso');
+ if(aviso){mensaje(aviso);sessionStorage.removeItem('c2-portal-aviso');}
+}catch{}
 async function api(action,body={}){
  const {data:ses,error:sessionError}=await db.auth.getSession();
- if(sessionError||!ses.session)throw Error('Tu sesión terminó. Cierra sesión e ingresa nuevamente.');
+ if(sessionError||!ses.session)throw sesionTerminada();
  let token=ses.session.access_token;
  const invoke=()=>db.functions.invoke('portal-empleados',{
    body:{action,...body},headers:{Authorization:'Bearer '+token}
@@ -38,7 +52,7 @@ async function api(action,body={}){
  // Solo se repite si el servidor rechazó la autenticación antes de ejecutar la acción.
  if(result.error?.context?.status===401){
    const refreshed=await db.auth.refreshSession();
-   if(refreshed.error||!refreshed.data.session)throw Error('Tu sesión terminó. Cierra sesión e ingresa nuevamente.');
+   if(refreshed.error||!refreshed.data.session)throw sesionTerminada();
    token=refreshed.data.session.access_token;
    result=await invoke();
  }
@@ -47,7 +61,7 @@ async function api(action,body={}){
    let m=error.message;
    try{const r=await error.context.json();m=r.error||r.message||m;}catch{}
    if(error.context?.status===401||m==='Sesión inválida')
-     throw Error('Supabase rechazó la sesión. Cierra sesión e ingresa nuevamente. Si continúa, revisa la función portal-empleados.');
+     throw sesionTerminada();
    throw Error(m);
  }
  if(!data?.ok)throw Error(data?.error||'Respuesta inválida');return data;
@@ -181,10 +195,14 @@ $('cambio-form').onsubmit=async e=>{
  try{
    if($('nueva').value!==$('confirmar').value)throw Error('Las contraseñas no coinciden.');
    await api('cambiar_clave',{clave:$('nueva').value});
-   $('cambio-form').reset();await iniciar();
- }catch(err){$('cambio-error').textContent=err.message;}
+   $('cambio-form').reset();
+   await volverAlIngreso('Contraseña guardada. Inicia sesión con tu nueva contraseña.');
+ }catch(err){
+   if(err.sesionTerminada){await volverAlIngreso('Tu sesión terminó. Ingresa nuevamente con tu contraseña.');return;}
+   $('cambio-error').textContent=err.message;
+ }
  finally{button.disabled=false;}
 };
 $('salir').onclick=run(async()=>{await db.auth.signOut({scope:'local'});location.reload();});
-(async()=>{const {data}=await db.auth.getSession();if(data.session){try{await iniciar();}catch(e){await db.auth.signOut({scope:'local'});mensaje(e.message);}}})();
+(async()=>{const {data}=await db.auth.getSession();if(data.session){try{await iniciar();}catch(e){if(e.sesionTerminada){await volverAlIngreso('Tu sesión terminó. Ingresa nuevamente.');return;}await db.auth.signOut({scope:'local'});mensaje(e.message);}}})();
 </script></body></html>
