@@ -4,29 +4,122 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#eef6f1;color:#183b30;font:15px system-ui,sans-serif}header{background:linear-gradient(110deg,#059669,#064e3b);color:white;padding:16px max(16px,4vw);display:flex;align-items:center;justify-content:space-between;gap:12px}header strong{font-size:23px}small{color:#526b61}header small{color:#d1fae5}main{max-width:1100px;margin:24px auto;padding:0 16px}.card{background:white;border:1px solid #d4e5db;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 3px 12px #17482b0b}h1,h2,h3{margin:0 0 10px}button,.btn{border:0;background:#047857;color:white;border-radius:9px;padding:9px 14px;font-weight:650;cursor:pointer}button.secondary{background:#e5f2e9;color:#065f46}button.danger{background:#fee2e2;color:#991b1b}button:disabled{opacity:.5;cursor:wait}input,select,textarea{width:100%;padding:9px;border:1px solid #c8d9ce;border-radius:8px;background:white;color:#183b30;font:inherit}label{display:block;font-size:13px;font-weight:650;margin:6px 0}label input[type=checkbox]{width:auto}form{display:grid;gap:10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.actions,nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hidden{display:none!important}.err{color:#a12424;white-space:pre-wrap}.muted{color:#526b61}dialog{width:min(94vw,480px);max-height:90dvh;overflow:auto;border:1px solid #c8d9ce;border-radius:16px;padding:20px;color:#183b30}dialog::backdrop{background:#142d25aa}.row{border-bottom:1px solid #e2ece5;padding:12px 0}.pill{background:#d1fae5;color:#065f46;border-radius:20px;padding:3px 8px;font-size:12px}a{color:#047857}#login{max-width:420px;margin:36px auto}
+*{box-sizing:border-box}
+:root{--green:#047857;--dark:#065f46;--ink:#243247;--muted:#64748b;--line:#dce5e2;--bg:#eef2f4;--soft:#e6f5ee}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+.hidden{display:none!important}
+button,input,select,textarea{font:inherit}
+button,.btn{border:1px solid transparent;background:var(--green);color:#fff;border-radius:8px;padding:8px 13px;font-weight:600;cursor:pointer}
+button:hover{background:var(--dark)}
+button.secondary{background:#edf6f1;color:var(--dark);border-color:#d3e8db}
+button.secondary:hover{background:#d9eee2}
+button.danger{background:#fff1f2;color:#9f1239;border-color:#fecdd3}
+button:disabled{opacity:.55;cursor:wait}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid #cbd5d1;border-radius:8px;background:white;color:var(--ink)}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid #059669;outline-offset:2px}
+label{display:block;font-size:13px;font-weight:600;margin:4px 0}
+label input[type=checkbox]{width:auto}
+form{display:grid;gap:10px}
+h1,h2,h3,p{margin:0 0 8px}
+h1{font-size:22px;line-height:1.25}h2{font-size:18px}h3{font-size:15px}
+small,.muted{color:var(--muted)}a{color:var(--green)}
+.err{color:#a12424;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+#login,#cambio{max-width:420px;margin:8vh auto;padding:24px}
+#login h1,#cambio h2{color:var(--dark)}
+#login form,#cambio form{margin:16px 0}
+#login-brand{font-size:22px;font-weight:800;letter-spacing:-.05em;color:var(--dark);margin-bottom:12px}
+#portal-shell{min-height:100dvh;display:grid;grid-template-columns:56px minmax(0,1fr)}
+#portal-sidebar{position:sticky;top:0;height:100dvh;width:56px;z-index:5;background:#fff;border-right:1px solid var(--line);padding:10px 6px;display:flex;flex-direction:column;gap:5px;overflow:auto;transition:width .18s}
+#portal-sidebar.abierto{width:220px;box-shadow:4px 0 14px #203b301c}
+#portal-sidebar button{display:flex;align-items:center;gap:11px;min-height:40px;width:100%;padding:9px;background:transparent;color:#475569;border:0;text-align:left;white-space:nowrap}
+#portal-sidebar button:hover,#portal-sidebar button[aria-current=page]{background:var(--soft);color:var(--dark)}
+#portal-sidebar .nav-icon{width:24px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:18px;line-height:1}
+#portal-sidebar .nav-icon svg{width:19px;height:19px}
+#portal-sidebar:not(.abierto) .nav-text,#portal-sidebar:not(.abierto) .side-brand{display:none}
+#portal-sidebar .side-brand{font-weight:800;color:var(--dark);padding:8px 5px;letter-spacing:-.04em}
+#portal-sidebar #nav{display:flex;flex-direction:column;gap:3px}
+#portal-sidebar #salir{margin-top:auto;color:#a12424}
+#portal-main{min-width:0}
+#portal-header{background:linear-gradient(110deg,#047857,#065f46);color:white;padding:13px clamp(16px,3vw,36px);display:flex;align-items:center;justify-content:center;gap:12px;text-align:center}
+#portal-header h1{font-size:19px;margin:0}#portal-header p{font-size:12px;margin:3px 0 0;color:#d1fae5}
+#perfil{font-size:12px;white-space:normal}
+#portal-content{max-width:1500px;margin:auto;padding:clamp(12px,2.5vw,32px)}
+.row{border-bottom:1px solid var(--line);padding:13px 0}
+.row:last-child{border-bottom:0}
+.row .actions{margin-top:8px}
+.pill{background:var(--soft);color:var(--dark);border-radius:20px;padding:3px 8px;font-size:12px}
+dialog{width:min(94vw,480px);max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:20px;color:var(--ink)}
+dialog::backdrop{background:#142d25aa}
+@media(max-width:650px){
+ #portal-shell{display:block}
+ #portal-sidebar,#portal-sidebar.abierto{position:relative;top:auto;width:100%;height:auto;flex-direction:row;align-items:center;overflow:auto;padding:6px 8px;box-shadow:none;border-right:0;border-bottom:1px solid var(--line)}
+ #portal-sidebar #nav{flex-direction:row}
+ #portal-sidebar button{width:auto;flex:none;padding:8px}
+ #portal-sidebar .nav-text{display:inline!important;font-size:12px}
+ #portal-sidebar .side-brand,#portal-menu-toggle{display:none!important}
+ #portal-sidebar #salir{margin:0}
+ #portal-header{padding:12px}
+ .card{padding:13px}
+}
+@media(prefers-reduced-motion:reduce){#portal-sidebar{transition:none}}
 </style></head><body>
-<header><div><strong>Conectado2</strong><br><small>Portal Interactivo</small></div><button id="salir" class="secondary hidden">Cerrar sesión</button></header>
-<main>
-<section id="login" class="card"><h1>Acceso de personal</h1><p class="muted">Ingresa con el correo y contraseña asignados.</p>
+<main id="acceso-portal">
+<section id="login" class="card"><div id="login-brand">Conectado<span style="color:#10b981">2</span></div><h1>Acceso de personal</h1><p class="muted">Ingresa con tu correo y contraseña.</p>
 <form id="login-form"><label>Correo<input id="correo" type="email" required autocomplete="username"></label><label>Contraseña<input id="clave" type="password" required autocomplete="current-password"></label><button>Ingresar</button></form><p id="login-error" class="err" role="alert"></p><a href="./">Volver al sitio</a></section>
-<section id="cambio" class="card hidden"><h2>Crea tu contraseña personal</h2><form id="cambio-form"><label>Nueva contraseña<input id="nueva" type="password" minlength="10" required autocomplete="new-password"></label><label>Confirmar<input id="confirmar" type="password" minlength="10" required autocomplete="new-password"></label><button>Guardar contraseña</button></form><p id="cambio-error" class="err" role="alert"></p></section>
-<section id="portal" class="hidden"><div class="card"><h1 id="bienvenida">Portal Interactivo</h1><p class="muted" id="perfil"></p><nav id="nav"></nav></div>
+<section id="cambio" class="card hidden"><h2>Crea tu contraseña personal</h2><form id="cambio-form"><label>Nueva contraseña<input id="nueva" type="password" minlength="10" required autocomplete="new-password"></label><label>Confirmar<input id="confirmar" type="password" minlength="10" required autocomplete="new-password"></label><button>Guardar contraseña</button></form><p id="cambio-error" class="err" role="alert"></p><button type="button" id="salir-cambio" class="secondary">Cerrar sesión</button></section>
+</main>
+<div id="portal" class="hidden">
+<div id="portal-shell">
+<aside id="portal-sidebar" aria-label="Navegación del portal">
+ <button type="button" id="portal-menu-toggle" aria-label="Expandir menú" aria-expanded="false"><span class="nav-icon" aria-hidden="true">☰</span><span class="nav-text">Menú</span></button>
+ <div class="side-brand">Conectado2</div>
+ <nav id="nav" aria-label="Secciones"></nav>
+ <button type="button" id="salir" aria-label="Cerrar sesión"><span class="nav-icon" aria-hidden="true">↪</span><span class="nav-text">Cerrar sesión</span></button>
+</aside>
+<div id="portal-main">
+<header id="portal-header"><div><h1 id="bienvenida">Portal Interactivo</h1><p>Portal Interactivo · Conectado2</p></div></header>
+<main id="portal-content">
 <section id="gestion-empleados" class="card hidden"><h2>Personal y permisos</h2><p class="muted">Solo tú puedes crear, editar y eliminar accesos de empleados.</p>
 <form id="empleado-form"><input id="emp-id" type="hidden"><div class="grid"><label>Nombre<input id="emp-nombre" required></label><label>Correo<input id="emp-correo" type="email" required></label></div><div id="permisos" class="grid"></div><label id="activo-wrap" class="hidden"><input id="emp-activo" type="checkbox" checked> Acceso activo</label><div class="actions"><button id="emp-guardar">Crear empleado</button><button type="button" class="secondary" id="emp-cancelar">Limpiar</button></div></form><div id="lista-empleados"></div></section>
 <section id="gestion-clientes" class="card hidden"><h2>Clientes y facturación</h2><button id="nuevo-cliente" class="hidden">Crear cliente</button><label>Buscar<input id="buscar" placeholder="Nombre o cédula"></label><label>Estado de pago<select id="filtro-pagos"><option value="todos">Todos</option><option value="Pagado">Pagados</option><option value="Pendiente">Pendientes de pago</option><option value="Sin factura">Sin factura</option></select></label><p id="resumen-pagos" class="muted" aria-live="polite"></p><div id="lista-clientes"></div></section>
 <section id="gestion-solicitudes" class="card hidden"><h2>Solicitudes nuevas</h2><p class="muted">Consulta los datos de contacto y coordina por WhatsApp.</p><button id="actualizar-solicitudes" type="button" class="secondary">Actualizar</button><div id="lista-solicitudes"></div></section>
 <section id="gestion-antenas" class="card hidden"><h2>Información de antenas</h2><div id="lista-antenas"></div></section>
-</section>
 <p id="mensaje" class="err" role="alert"></p>
 </main>
-<dialog id="cliente-dialogo"><form id="cliente-form"><h2 id="cliente-titulo">Cliente</h2><label>Cédula<input id="c-cedula" required pattern="[0-9]{7,10}"></label><label>Nombre<input id="c-nombre" required></label><label>Apellido<input id="c-apellido" required></label><label>Celular<input id="c-celular"></label><div class="grid"><label>Municipio<input id="c-municipio"></label><label>Vereda<input id="c-vereda"></label></div><label>Dirección<input id="c-direccion_instalacion"></label><label>Megas<input id="c-cantidad_megas"></label><label>IP antena<input id="c-ip_antena"></label><label>IP router<input id="c-ip_router"></label><div class="actions"><button>Guardar</button><button type="button" class="secondary" onclick="document.getElementById('cliente-dialogo').close()">Cancelar</button></div></form></dialog>
+</div>
+</div>
+</div>
+<dialog id="cliente-dialogo" aria-labelledby="cliente-titulo">
+<form id="cliente-form">
+ <h2 id="cliente-titulo">Crear cliente</h2>
+ <p class="muted" id="cliente-ayuda">Completa los datos del servicio.</p>
+ <div class="grid">
+  <label>Cédula<input id="c-cedula" required pattern="[0-9]{7,10}" inputmode="numeric"></label>
+  <label>Celular<input id="c-celular" type="tel"></label>
+  <label>Nombre<input id="c-nombre" required></label>
+  <label>Apellido<input id="c-apellido" required></label>
+  <label>Municipio<input id="c-municipio"></label>
+  <label>Vereda<input id="c-vereda"></label>
+ </div>
+ <label>Dirección de instalación<input id="c-direccion_instalacion"></label>
+ <label>Megas<input id="c-cantidad_megas" placeholder="20 Mbps"></label>
+ <div class="grid">
+  <label>IP antena<input id="c-ip_antena"></label>
+  <label>IP router<input id="c-ip_router"></label>
+ </div>
+ <p id="cliente-error" class="err" role="alert"></p>
+ <div class="actions"><button id="cliente-guardar" type="submit">Guardar cliente</button><button type="button" class="secondary" id="cliente-cancelar">Cancelar</button></div>
+</form>
+</dialog>
 <script>
 const db=supabase.createClient('https://vebsnjvihcxigmkvcsem.supabase.co','sb_publishable_hTGwIFWA4k9Hp17yq4S9Ig_pey76aob',{auth:{storageKey:'conectado2-portal-personal-auth'}});
 const $=id=>document.getElementById(id);
 const labels={solicitudes:'Solicitudes nuevas y WhatsApp',consultar:'Consultar clientes',facturas:'Generar y compartir facturas',estados:'Cambiar estado del servicio',claves:'Restablecer claves de clientes',crear:'Crear clientes',editar:'Editar datos de clientes',antenas:'Consultar antenas'};
 let perfil=null,clientes=[],empleados=[],editando=null;
-function mensaje(t=''){$('mensaje').textContent=t;}
+function mensaje(t=''){$('mensaje').textContent=t;$('login-error').textContent=$('portal').classList.contains('hidden')?t:'';}
 function sesionTerminada(){
  const e=Error('Tu sesión terminó. Ingresa nuevamente.');e.sesionTerminada=true;return e;
 }
@@ -152,9 +245,33 @@ function enviarFactura(c){
  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(texto),'_blank','noopener,noreferrer');
 }
 const campos=['cedula','nombre','apellido','celular','municipio','vereda','direccion_instalacion','cantidad_megas','ip_antena','ip_router'];
-function abrirCliente(c){editando=c||null;$('cliente-titulo').textContent=c?'Editar cliente':'Crear cliente';for(const k of campos)$('c-'+k).value=c?.[k]||'';$('c-cedula').readOnly=!!c;$('cliente-dialogo').showModal();}
-$('cliente-form').onsubmit=run(async()=>{const c=Object.fromEntries(campos.map(k=>[k,$('c-'+k).value.trim()]));await api(editando?'editar_cliente':'crear_cliente',{cedula:editando?.cedula,cliente:c});$('cliente-dialogo').close();await cargarClientes();});
-$('nuevo-cliente').onclick=()=>abrirCliente(null);$('buscar').oninput=renderClientes;$('filtro-pagos').onchange=renderClientes;
+function abrirCliente(c){
+ if(!permiso(c?'editar':'crear'))return;
+ editando=c||null;
+ $('cliente-titulo').textContent=c?'Editar cliente':'Crear cliente';
+ $('cliente-error').textContent='';
+ for(const k of campos)$('c-'+k).value=c?.[k]||'';
+ $('c-cedula').readOnly=!!c;
+ const dialogo=$('cliente-dialogo');
+ if(!dialogo.open)dialogo.showModal();
+ $('c-cedula').focus();
+}
+$('cliente-cancelar').onclick=()=>$('cliente-dialogo').close();
+$('cliente-form').onsubmit=async e=>{
+ e.preventDefault();
+ const guardar=$('cliente-guardar');guardar.disabled=true;$('cliente-error').textContent='';
+ try{
+   const c=Object.fromEntries(campos.map(k=>[k,$('c-'+k).value.trim()]));
+   await api(editando?'editar_cliente':'crear_cliente',{cedula:editando?.cedula,cliente:c});
+   $('cliente-dialogo').close();
+   mensaje('Cliente guardado correctamente.');
+   try{await cargarClientes();}catch(err){mensaje('Cliente guardado. No se pudo actualizar la lista: '+err.message);}
+ }catch(err){$('cliente-error').textContent=err.message||'No se pudo guardar el cliente.';}
+ finally{guardar.disabled=false;}
+};
+$('nuevo-cliente').type='button';
+$('nuevo-cliente').onclick=()=>abrirCliente(null);
+$('buscar').oninput=renderClientes;$('filtro-pagos').onchange=renderClientes;
 async function cargarSolicitudes(){
  const r=await api('solicitudes'),cont=$('lista-solicitudes');cont.replaceChildren();
  for(const s of r.solicitudes||[]){
@@ -178,15 +295,68 @@ async function cargarSolicitudes(){
 }
 $('actualizar-solicitudes').onclick=run(cargarSolicitudes);
 async function cargarAntenas(){const r=await api('antenas');const cont=$('lista-antenas');cont.replaceChildren();for(const a of r.antenas||[]){const row=elem('div','');row.className='row';row.append(elem('h3',a.nombre||'Equipo'),elem('small',(a.tipo||'')+' · '+(a.ip||'Sin IP')+' · '+(a.notas||'')));if(/^\d{1,3}(\.\d{1,3}){3}(:\d{1,5})?$/.test(a.ip||'')){const link=elem('a',' Abrir equipo');link.href='http://'+a.ip;link.target='_blank';link.rel='noopener noreferrer';row.append(link);}cont.append(row);}}
+const seccionesPortal={
+ 'gestion-clientes':{nombre:'Clientes',icono:'clientes',permiso:()=>['consultar','facturas','estados','claves','crear','editar'].some(permiso),cargar:cargarClientes},
+ 'gestion-solicitudes':{nombre:'Solicitudes nuevas',icono:'solicitudes',permiso:()=>permiso('solicitudes'),cargar:cargarSolicitudes},
+ 'gestion-antenas':{nombre:'Antenas',icono:'antenas',permiso:()=>permiso('antenas'),cargar:cargarAntenas},
+ 'gestion-empleados':{nombre:'Personal y permisos',icono:'personal',permiso:()=>!!perfil?.owner,cargar:cargarEmpleados}
+};
+let seccionActual='';
+async function abrirSeccionPortal(id){
+ const sec=seccionesPortal[id];if(!sec||!sec.permiso())return;
+ seccionActual=id;mensaje();
+ for(const key of Object.keys(seccionesPortal))$(key).classList.toggle('hidden',key!==id);
+ for(const b of $('nav').querySelectorAll('button'))b.setAttribute('aria-current',b.dataset.seccion===id?'page':'false');
+ try{await sec.cargar();}catch(e){mensaje(e.message);}
+}
+const trazosIconos={
+ clientes:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+ solicitudes:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 10h8M8 14h8M8 18h5"/>',
+ antenas:'<path d="M5 12a10 10 0 0 1 14 0M8 15a6 6 0 0 1 8 0M11 18a2 2 0 0 1 2 0"/><circle cx="12" cy="21" r="1"/>',
+ personal:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v2"/>'
+};
+function iconoPortal(tipo){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);
+ svg.innerHTML=trazosIconos[tipo]||'';return svg;
+}
+function crearBotonSeccion(id){
+ const sec=seccionesPortal[id],b=document.createElement('button');b.type='button';b.dataset.seccion=id;b.setAttribute('aria-label',sec.nombre);
+ const icon=elem('span','');icon.className='nav-icon';icon.setAttribute('aria-hidden','true');icon.append(iconoPortal(sec.icono));
+ const label=elem('span',sec.nombre);label.className='nav-text';b.append(icon,label);
+ b.onclick=()=>abrirSeccionPortal(id);return b;
+}
+const sidebar=$('portal-sidebar'),toggle=$('portal-menu-toggle');
+function expandirPortal(abierto){
+ sidebar.classList.toggle('abierto',abierto);toggle.setAttribute('aria-expanded',String(abierto));
+ toggle.setAttribute('aria-label',abierto?'Contraer menú':'Expandir menú');
+}
+let menuFijo=false;
+toggle.onclick=()=>{menuFijo=!menuFijo;expandirPortal(menuFijo);};
+sidebar.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')expandirPortal(true);});
+sidebar.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!menuFijo)expandirPortal(false);});
+sidebar.addEventListener('keydown',e=>{if(e.key==='Escape'){menuFijo=false;expandirPortal(false);toggle.focus();}});
 async function iniciar(){
- const r=await api('perfil');perfil=r;$('login').classList.add('hidden');$('salir').classList.remove('hidden');
+ const r=await api('perfil');perfil=r;$('login').classList.add('hidden');
  if(r.requiere_cambio){$('cambio').classList.remove('hidden');return;}
- $('cambio').classList.add('hidden');$('portal').classList.remove('hidden');$('bienvenida').textContent='Hola, '+r.nombre;$('perfil').textContent=r.owner?'Administrador principal':'Acceso de empleado · permisos asignados por administración';
+ $('cambio').classList.add('hidden');$('portal').classList.remove('hidden');
+ $('acceso-portal').classList.add('hidden');
+ const nombre=r.owner?'Janier Mazo':String(r.nombre||'').trim();
+ $('bienvenida').textContent=nombre?'Te damos la bienvenida, '+nombre:'Te damos la bienvenida';
+ $('nuevo-cliente').classList.toggle('hidden',!permiso('crear'));
  const nav=$('nav');nav.replaceChildren();
- if(r.owner){$('gestion-empleados').classList.remove('hidden');nav.append(button('Personal y permisos',cargarEmpleados));await cargarEmpleados();}
- if(['consultar','facturas','estados','claves','crear','editar'].some(permiso)){$('gestion-clientes').classList.remove('hidden');nav.append(button('Actualizar clientes',cargarClientes));$('nuevo-cliente').classList.toggle('hidden',!permiso('crear'));await cargarClientes();}
- if(permiso('solicitudes')){$('gestion-solicitudes').classList.remove('hidden');nav.append(button('Solicitudes nuevas',cargarSolicitudes));await cargarSolicitudes();}
- if(permiso('antenas')){$('gestion-antenas').classList.remove('hidden');nav.append(button('Actualizar antenas',cargarAntenas));await cargarAntenas();}
+ const disponibles=Object.keys(seccionesPortal).filter(id=>seccionesPortal[id].permiso());
+ for(const id of disponibles)nav.append(crearBotonSeccion(id));
+ if(permiso('crear')){
+   const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Crear cliente');
+   const icon=elem('span','');icon.className='nav-icon';icon.setAttribute('aria-hidden','true');
+   const svg=iconoPortal('clientes');icon.append(svg);
+   const label=elem('span','Crear cliente');label.className='nav-text';b.append(icon,label);
+   b.onclick=()=>abrirCliente(null);nav.append(b);
+ }
+
+ if(disponibles.length)await abrirSeccionPortal(disponibles[0]);
+ else mensaje('Tu cuenta no tiene secciones asignadas. Consulta al administrador.');
 }
 $('login-form').onsubmit=run(async()=>{const {error}=await db.auth.signInWithPassword({email:$('correo').value.trim(),password:$('clave').value});if(error)throw error;try{await iniciar();}catch(e){await db.auth.signOut({scope:'local'});throw e;}});
 $('cambio-form').onsubmit=async e=>{
@@ -204,5 +374,6 @@ $('cambio-form').onsubmit=async e=>{
  finally{button.disabled=false;}
 };
 $('salir').onclick=run(async()=>{await db.auth.signOut({scope:'local'});location.reload();});
+$('salir-cambio').onclick=run(async()=>{await db.auth.signOut({scope:'local'});location.reload();});
 (async()=>{const {data}=await db.auth.getSession();if(data.session){try{await iniciar();}catch(e){if(e.sesionTerminada){await volverAlIngreso('Tu sesión terminó. Ingresa nuevamente.');return;}await db.auth.signOut({scope:'local'});mensaje(e.message);}}})();
 </script></body></html>
